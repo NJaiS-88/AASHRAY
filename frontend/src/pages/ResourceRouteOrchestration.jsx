@@ -1,24 +1,25 @@
 import React, { useState, useEffect } from 'react';
+import { Link } from 'react-router-dom';
 import RouteMapComponent from '../components/RouteMapComponent';
 import Navbar from '../components/Navbar';
-import { 
-  FileSpreadsheet, 
-  Play, 
-  MapPin, 
-  Truck, 
-  Route as RouteIcon, 
-  ShieldAlert, 
-  CheckCircle2, 
-  AlertTriangle, 
-  RefreshCw, 
-  ArrowRight, 
-  Layers, 
-  Compass, 
-  Activity, 
-  Clock, 
-  Navigation, 
-  Box, 
-  HeartHandshake, 
+import {
+  FileSpreadsheet,
+  Play,
+  MapPin,
+  Truck,
+  Route as RouteIcon,
+  ShieldAlert,
+  CheckCircle2,
+  AlertTriangle,
+  RefreshCw,
+  ArrowRight,
+  Layers,
+  Compass,
+  Activity,
+  Clock,
+  Navigation,
+  Box,
+  HeartHandshake,
   Download,
   RotateCcw,
   UploadCloud,
@@ -68,7 +69,7 @@ export default function ResourceRouteOrchestration() {
   const [parsedRows, setParsedRows] = useState([]);
   const [selectedIncidentIndex, setSelectedIncidentIndex] = useState(0);
   const [activeTab, setActiveTab] = useState('overview'); // overview, allocation, route, raw
-  
+
   // Execution state (isolated per incident ID to prevent route/allocation leakage)
   const [isRunning, setIsRunning] = useState(false);
   const [resultsByIncident, setResultsByIncident] = useState({});
@@ -238,8 +239,7 @@ export default function ResourceRouteOrchestration() {
             [current.incident_id]: data
           }));
           setErrorMsg(
-            `Operational Notice [HTTP ${response.status}]: ${data.status} — ${
-              data.error?.message || 'Operational constraint reached in pipeline'
+            `Operational Notice [HTTP ${response.status}]: ${data.status} — ${data.error?.message || 'Operational constraint reached in pipeline'
             }`
           );
           setExecutionHistory(prev => [
@@ -276,7 +276,7 @@ export default function ResourceRouteOrchestration() {
     } catch (err) {
       console.error("Orchestration error:", err);
       setErrorMsg(`API Offline Notice: ${err.message}. Showing simulated data for offline UI testing only.`);
-      
+
       const pop = payload.locality.affected_population;
       const simResult = {
         orchestration_id: `ORCH-${Math.random().toString(36).substring(2, 8).toUpperCase()}`,
@@ -436,15 +436,15 @@ export default function ResourceRouteOrchestration() {
             <Download className="w-3.5 h-3.5" style={{ color: 'var(--muted-text)' }} />
             Sample CSV
           </button>
-          
+
           <label className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg border transition shadow-sm cursor-pointer" style={{ background: 'var(--surface-white)', borderColor: 'var(--border)', color: 'var(--heading-text)' }}>
             <UploadCloud className="w-3.5 h-3.5" style={{ color: 'var(--muted-text)' }} />
             Upload CSV
-            <input 
-              type="file" 
-              accept=".csv" 
-              onChange={handleFileUpload} 
-              className="hidden" 
+            <input
+              type="file"
+              accept=".csv"
+              onChange={handleFileUpload}
+              className="hidden"
             />
           </label>
 
@@ -474,10 +474,10 @@ export default function ResourceRouteOrchestration() {
 
       {/* Main Grid Content */}
       <div className="flex-1 p-6 grid grid-cols-1 xl:grid-cols-12 gap-6 max-w-[1440px] mx-auto w-full">
-        
+
         {/* LEFT PANEL: CSV Input & Incident Selector (4 cols) */}
         <div className="xl:col-span-4 flex flex-col gap-6">
-          
+
           {/* CSV Input Card */}
           <div className="p-5 rounded-2xl border flex flex-col shadow-sm" style={{ background: 'var(--surface-white)', borderColor: 'var(--border)', borderRadius: 'var(--radius-card)' }}>
             <div className="flex items-center justify-between mb-3">
@@ -720,8 +720,8 @@ export default function ResourceRouteOrchestration() {
                         <div className="flex flex-col">
                           <span className="text-xs font-bold" style={{ color: 'var(--heading-text)' }}>{s.name}</span>
                           <span className="text-[10px] font-medium" style={{
-                            color: isDone 
-                              ? (executionResult.is_simulated ? 'var(--warning, #F59E0B)' : 'var(--success)') 
+                            color: isDone
+                              ? (executionResult.is_simulated ? 'var(--warning, #F59E0B)' : 'var(--success)')
                               : (executionResult.error?.stage === s.stage ? 'var(--danger, #EF4444)' : 'var(--muted-text)')
                           }}>
                             {isDone ? (executionResult.is_simulated ? 'SIMULATED' : 'COMPLETED') : (executionResult.error?.stage === s.stage ? 'BLOCKED' : 'PENDING')}
@@ -823,7 +823,7 @@ export default function ResourceRouteOrchestration() {
 
                       // Only positively allocated resources
                       const allocatedEntries = Object.entries(alloc).filter(([_, qty]) => (Number(qty) || 0) > 0);
-                      
+
                       // Demanded resources that received 0 allocation
                       const unfulfilledEntries = Object.entries(req).filter(([resId, demanded]) => {
                         const d = Number(demanded) || 0;
@@ -847,9 +847,9 @@ export default function ResourceRouteOrchestration() {
                                 const unit = RESOURCE_UNITS[resId] || 'units';
 
                                 return (
-                                  <div 
-                                    key={resId} 
-                                    className="p-3 rounded-xl border flex items-center justify-between gap-3 transition-all hover:border-slate-300 shadow-2xs" 
+                                  <div
+                                    key={resId}
+                                    className="p-3 rounded-xl border flex items-center justify-between gap-3 transition-all hover:border-slate-300 shadow-2xs"
                                     style={{ background: 'var(--bg-secondary)', borderColor: 'var(--border)' }}
                                   >
                                     <div className="flex flex-col min-w-0 pr-2">
@@ -874,12 +874,12 @@ export default function ResourceRouteOrchestration() {
                                           {unit}
                                         </span>
                                       </div>
-                                      <span 
-                                        className="text-[10px] font-mono font-bold px-2 py-0.5 rounded-full border whitespace-nowrap" 
-                                        style={{ 
-                                          background: isFull ? '#ECFDF5' : (pct !== null ? '#FEF3C7' : '#EFF6FF'), 
+                                      <span
+                                        className="text-[10px] font-mono font-bold px-2 py-0.5 rounded-full border whitespace-nowrap"
+                                        style={{
+                                          background: isFull ? '#ECFDF5' : (pct !== null ? '#FEF3C7' : '#EFF6FF'),
                                           borderColor: isFull ? '#A7F3D0' : (pct !== null ? '#FDE68A' : '#BFDBFE'),
-                                          color: isFull ? 'var(--success)' : (pct !== null ? '#D97706' : 'var(--brand)') 
+                                          color: isFull ? 'var(--success)' : (pct !== null ? '#D97706' : 'var(--brand)')
                                         }}
                                       >
                                         {pct !== null ? `${pct}%` : 'PROACTIVE'}
@@ -1000,10 +1000,22 @@ export default function ResourceRouteOrchestration() {
                         Section 2: Route Optimization Output
                       </h3>
                     </div>
-                    <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full border flex items-center gap-1" style={{ background: 'var(--primary-soft)', borderColor: 'var(--border-soft)', color: 'var(--brand)' }}>
-                      <ShieldAlert className="w-3.5 h-3.5" />
-                      Live Hazard-Aware Scoring Applied
-                    </span>
+                    <div className="flex items-center gap-2">
+                      {executionResult.route?.route?.route_engine_mission_id && (
+                        <Link
+                          to={`/admin/routes/${executionResult.route.route.route_engine_mission_id.replace(/-LEG-\d+$/, '')}`}
+                          className="text-xs font-semibold px-2.5 py-1 rounded-lg border flex items-center gap-1.5 transition hover:opacity-90 shadow-2xs"
+                          style={{ background: 'var(--brand)', color: 'white', borderColor: 'var(--brand)' }}
+                        >
+                          <Navigation className="w-3.5 h-3.5" />
+                          View Complete Candidate Route Analysis
+                        </Link>
+                      )}
+                      <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full border flex items-center gap-1" style={{ background: 'var(--primary-soft)', borderColor: 'var(--border-soft)', color: 'var(--brand)' }}>
+                        <ShieldAlert className="w-3.5 h-3.5" />
+                        Live Hazard-Aware Scoring Applied
+                      </span>
+                    </div>
                   </div>
 
                   {/* Route Summary Metric Pills */}
@@ -1072,7 +1084,7 @@ export default function ResourceRouteOrchestration() {
                     <span className="text-[11px] font-bold uppercase tracking-wider" style={{ color: 'var(--muted-text)' }}>
                       Multi-Leg Navigation Corridor &amp; Hazard Validation:
                     </span>
-                    
+
                     <div className="space-y-3">
                       {(executionResult.route?.route?.legs || [
                         {
@@ -1098,7 +1110,7 @@ export default function ResourceRouteOrchestration() {
                           reasons: ["Avoided flooded low-lying bottleneck near Kurla S-link"]
                         }
                       ]).map((leg, index) => (
-                        <div 
+                        <div
                           key={leg.leg_index ?? index}
                           className="p-4 rounded-xl border flex flex-col md:flex-row md:items-center justify-between gap-4"
                           style={{ background: 'var(--bg-secondary)', borderColor: 'var(--border)' }}

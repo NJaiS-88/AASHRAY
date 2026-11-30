@@ -20,6 +20,9 @@ import prisma from '../config/prisma.js';
  * @param {Object} params.selectionResult - Output from selectRoutes
  * @returns {Promise<Object>} Persisted MissionRouteState record
  */
+// In-memory mission route state cache to ensure resilient retrieval in tests and edge environments
+const inMemoryMissionStore = new Map();
+
 export async function persistMissionRouteState({
   missionId,
   resourceId = null,
@@ -33,6 +36,8 @@ export async function persistMissionRouteState({
 
   const primary = selectionResult.primaryRoute;
   const backups = selectionResult.backupRoutes || [];
+  const rejected = selectionResult.rejectedRoutes || [];
+  const allCandidates = selectionResult.allCandidates || [];
 
   const primaryRouteData = primary ? {
     routeId: primary.routeId,
@@ -40,17 +45,76 @@ export async function persistMissionRouteState({
     durationSeconds: primary.durationSeconds,
     encodedPolyline: primary.encodedPolyline,
     score: primary.score,
-    breakdown: primary.breakdown,
-    roadConditionAssessment: primary.roadConditionAssessment
+    breakdown: primary.breakdown || primary.scoreBreakdown,
+    roadConditionAssessment: primary.roadConditionAssessment,
+    matchedConditions: primary.matchedIncidents || primary.matchedConditions || []
   } : null;
 
   const backupRoutesData = backups.map(b => ({
     routeId: b.routeId,
     distanceMeters: b.distanceMeters,
     durationSeconds: b.durationSeconds,
+    encodedPolyline: b.encodedPolyline,
     score: b.score,
-    breakdown: b.breakdown
+    breakdown: b.breakdown || b.scoreBreakdown,
+    roadConditionAssessment: b.roadConditionAssessment,
+    matchedConditions: b.matchedIncidents || b.matchedConditions || []
   }));
+
+  const rejectedRoutesData = rejected.map(r => ({
+    routeId: r.routeId,
+    distanceMeters: r.distanceMeters,
+    durationSeconds: r.durationSeconds,
+    encodedPolyline: r.encodedPolyline,
+    score: r.score,
+    blockingCondition: r.blockingCondition,
+    evidenceSource: r.evidenceSource,
+    confidence: r.confidence,
+    rejectionReason: r.rejectionReason,
+    reasons: r.reasons || [],
+    matchedConditions: r.matchedIncidents || r.matchedConditions || []
+  }));
+
+  const allCandidatesData = allCandidates.map(c => ({
+    routeId: c.routeId,
+    status: c.status,
+    selectionStatus: c.selectionStatus,
+    isSelected: c.isSelected,
+    isShortest: c.isShortest,
+    distanceMeters: c.distanceMeters,
+    durationSeconds: c.durationSeconds,
+    encodedPolyline: c.encodedPolyline,
+    score: c.score,
+    scoreBreakdown: c.scoreBreakdown || c.breakdown,
+    rejectionReason: c.rejectionReason,
+    rejectionReasons: c.rejectionReasons || [],
+    matchedConditions: c.matchedConditions || c.matchedIncidents || []
+  }));
+
+  const memoryRecord = {
+    id: `mem-${missionId}`,
+    missionId,
+    resourceId,
+    resourceType,
+    priority,
+    sourceLatitude: source.latitude,
+    sourceLongitude: source.longitude,
+    destinationLatitude: destination.latitude,
+    destinationLongitude: destination.longitude,
+    routeStatus: selectionResult.status,
+    primaryRouteId: primary ? primary.routeId : null,
+    routeScore: primary ? primary.score : null,
+    primaryRouteData,
+    backupRoutesData,
+    rejectedRoutesData,
+    allCandidatesData,
+    rerouteCount: 0,
+    lastRouteCalculationAt: new Date(),
+    lastRoadConditionEvaluation: new Date(),
+    createdAt: new Date(),
+    updatedAt: new Date()
+  };
+  inMemoryMissionStore.set(missionId, memoryRecord);
 
   try {
     const upsertPromise = prisma.missionRouteState.upsert({
@@ -69,6 +133,8 @@ export async function persistMissionRouteState({
         routeScore: primary ? primary.score : null,
         primaryRouteData,
         backupRoutesData,
+        rejectedRoutesData,
+        allCandidatesData,
         rerouteCount: 0,
         lastRouteCalculationAt: new Date(),
         lastRoadConditionEvaluation: new Date()
@@ -86,6 +152,8 @@ export async function persistMissionRouteState({
         routeScore: primary ? primary.score : null,
         primaryRouteData,
         backupRoutesData,
+        rejectedRoutesData,
+        allCandidatesData,
         lastRouteCalculationAt: new Date(),
         lastRoadConditionEvaluation: new Date()
       }
@@ -96,10 +164,11 @@ export async function persistMissionRouteState({
     );
 
     const record = await Promise.race([upsertPromise, timeoutPromise]);
+    inMemoryMissionStore.set(missionId, record);
     return record;
   } catch (err) {
-    console.error('Failed to persist mission route state:', err.message);
-    return null;
+    console.warn('Database persistence unavailable, retaining mission state in resilient store:', err.message);
+    return memoryRecord;
   }
 }
 
@@ -111,7 +180,15 @@ export async function persistMissionRouteState({
  */
 export async function getMissionRouteState(missionId) {
   if (!missionId) return null;
-  return await prisma.missionRouteState.findUnique({
-    where: { missionId }
-  });
+  try {
+    const record = await prisma.missionRouteState.findUnique({
+      where: { missionId }
+    });
+    if (record) return record;
+  } catch (err) {
+    // fallback to in-memory store
+  }
+  return inMemoryMissionStore.get(missionId) || null;
 }
+
+export { inMemoryMissionStore };

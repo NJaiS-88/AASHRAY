@@ -11,10 +11,13 @@ console.log('=============================================\n');
 // Route B: Slightly longer (1200s), no incidents (UNKNOWN)
 // Route C: Longest (1500s), affected by moderate TRAFFIC (RISKY)
 
+const dummyPolyline = 'ib_`F`p}bMj@?_@?';
+
 const routeA = {
   routeId: 'route-A',
   distanceMeters: 8000,
   durationSeconds: 900,
+  encodedPolyline: dummyPolyline,
   roadConditionAssessment: {
     status: 'BLOCKED',
     confidence: 'HIGH',
@@ -36,6 +39,7 @@ const routeB = {
   routeId: 'route-B',
   distanceMeters: 10000,
   durationSeconds: 1200,
+  encodedPolyline: dummyPolyline,
   roadConditionAssessment: {
     status: 'UNKNOWN',
     confidence: 'UNKNOWN',
@@ -48,6 +52,7 @@ const routeC = {
   routeId: 'route-C',
   distanceMeters: 13000,
   durationSeconds: 1500,
+  encodedPolyline: dummyPolyline,
   roadConditionAssessment: {
     status: 'RISKY',
     confidence: 'MEDIUM',

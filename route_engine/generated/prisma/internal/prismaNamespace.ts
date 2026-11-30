@@ -641,6 +641,8 @@ export const MissionRouteStateScalarFieldEnum = {
   routeScore: 'routeScore',
   primaryRouteData: 'primaryRouteData',
   backupRoutesData: 'backupRoutesData',
+  rejectedRoutesData: 'rejectedRoutesData',
+  allCandidatesData: 'allCandidatesData',
   rerouteCount: 'rerouteCount',
   lastRerouteAt: 'lastRerouteAt',
   lastRouteCalculationAt: 'lastRouteCalculationAt',

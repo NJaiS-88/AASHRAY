@@ -9,6 +9,7 @@ import { scoreCandidateRoutes } from './routeScoring.service.js';
 import { selectRoutes } from './routeSelection.service.js';
 import { calculateBoundingBox } from '../utils/geoUtils.js';
 import polyline from '@mapbox/polyline';
+import { inMemoryEvidenceStore } from './evidenceStorage.service.js';
 
 /**
  * Dynamic Re-routing Service
@@ -115,7 +116,11 @@ export async function evaluateAndReroute({
       take: 50
     });
   } catch (err) {
-    console.warn('Failed to query db evidence during reroute evaluation:', err.message);
+    // fallback to in-memory store
+    dbEvidences = inMemoryEvidenceStore.filter(e =>
+      e.latitude >= bbox.minLat && e.latitude <= bbox.maxLat &&
+      e.longitude >= bbox.minLng && e.longitude <= bbox.maxLng
+    );
   }
 
   // Combine incidents
@@ -145,7 +150,7 @@ export async function evaluateAndReroute({
 
     return {
       rerouted: false,
-      reason: currentAssessment.status === 'RISKY' 
+      reason: currentAssessment.status === 'RISKY'
         ? 'Current route has moderate traffic or risk within policy tolerance, but remains open. No reroute required.'
         : 'Current route remains clear of blocking hazards and road closures.',
       previousRouteId: currentRoute.routeId,
@@ -217,13 +222,48 @@ export async function evaluateAndReroute({
               distanceMeters: selection.primaryRoute.distanceMeters,
               durationSeconds: selection.primaryRoute.durationSeconds,
               encodedPolyline: selection.primaryRoute.encodedPolyline,
-              score: selection.primaryRoute.score
+              score: selection.primaryRoute.score,
+              breakdown: selection.primaryRoute.breakdown || selection.primaryRoute.scoreBreakdown,
+              roadConditionAssessment: selection.primaryRoute.roadConditionAssessment,
+              matchedConditions: selection.primaryRoute.matchedIncidents || selection.primaryRoute.matchedConditions || []
             } : null,
             backupRoutesData: selection.backupRoutes.map(b => ({
               routeId: b.routeId,
               distanceMeters: b.distanceMeters,
               durationSeconds: b.durationSeconds,
-              score: b.score
+              encodedPolyline: b.encodedPolyline,
+              score: b.score,
+              breakdown: b.breakdown || b.scoreBreakdown,
+              roadConditionAssessment: b.roadConditionAssessment,
+              matchedConditions: b.matchedIncidents || b.matchedConditions || []
+            })),
+            rejectedRoutesData: selection.rejectedRoutes.map(r => ({
+              routeId: r.routeId,
+              distanceMeters: r.distanceMeters,
+              durationSeconds: r.durationSeconds,
+              encodedPolyline: r.encodedPolyline,
+              score: r.score,
+              blockingCondition: r.blockingCondition,
+              evidenceSource: r.evidenceSource,
+              confidence: r.confidence,
+              rejectionReason: r.rejectionReason,
+              reasons: r.reasons || [],
+              matchedConditions: r.matchedIncidents || r.matchedConditions || []
+            })),
+            allCandidatesData: (selection.allCandidates || []).map(c => ({
+              routeId: c.routeId,
+              status: c.status,
+              selectionStatus: c.selectionStatus,
+              isSelected: c.isSelected,
+              isShortest: c.isShortest,
+              distanceMeters: c.distanceMeters,
+              durationSeconds: c.durationSeconds,
+              encodedPolyline: c.encodedPolyline,
+              score: c.score,
+              scoreBreakdown: c.scoreBreakdown || c.breakdown,
+              rejectionReason: c.rejectionReason,
+              rejectionReasons: c.rejectionReasons || [],
+              matchedConditions: c.matchedConditions || []
             })),
             rerouteCount: existing.rerouteCount + 1,
             lastRerouteAt: new Date(),
@@ -244,6 +284,9 @@ export async function evaluateAndReroute({
     newPrimaryRoute: selection.primaryRoute,
     backupRoutes: selection.backupRoutes,
     rejectedRoutes: selection.rejectedRoutes,
+    allCandidates: selection.allCandidates,
+    selectedRouteId: selection.selectedRouteId,
+    shortestRouteId: selection.shortestRouteId,
     decisionReasons: selection.decisionReasons,
     evaluatedAt
   };

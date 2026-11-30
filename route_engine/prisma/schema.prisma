@@ -96,8 +96,10 @@ model MissionRouteState {
   routeScore     Float?
 
   // Compact route references (preserving external provider IDs without storing redundant raw blobs)
-  primaryRouteData Json?
-  backupRoutesData Json?
+  primaryRouteData   Json?
+  backupRoutesData   Json?
+  rejectedRoutesData Json?
+  allCandidatesData  Json?
 
   // Re-routing & Tracking counters
   rerouteCount                Int       @default(0)

@@ -55,11 +55,11 @@ function Login() {
 
   return (
     <div className="flex min-h-screen flex-col items-center justify-center px-4 py-12" style={{ background: 'var(--bg-primary)' }}>
-      
+
       {/* Return to Landing Link */}
       <div className="w-full max-w-md mb-4">
-        <Link 
-          to="/" 
+        <Link
+          to="/"
           className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-500 hover:text-slate-800 transition"
         >
           <ArrowLeft className="w-3.5 h-3.5" />
@@ -68,7 +68,7 @@ function Login() {
       </div>
 
       <div className="w-full max-w-md">
-        
+
         {/* Brand Header */}
         <div className="text-center mb-6">
           <div className="inline-flex items-center justify-center w-12 h-12 rounded-2xl text-white shadow-sm mb-3" style={{ background: 'var(--brand)' }}>
@@ -83,7 +83,7 @@ function Login() {
         </div>
 
         {/* Card */}
-        <div 
+        <div
           className="p-6 sm:p-8 rounded-3xl border shadow-sm"
           style={{
             background: 'var(--bg-card)',
@@ -111,11 +111,10 @@ function Login() {
             <button
               type="button"
               onClick={() => { setIsAdminMode(false); setError(''); }}
-              className={`py-2 px-3 rounded-lg flex items-center justify-center gap-1.5 transition cursor-pointer ${
-                !isAdminMode 
-                  ? 'bg-white text-emerald-800 shadow-2xs font-bold' 
+              className={`py-2 px-3 rounded-lg flex items-center justify-center gap-1.5 transition cursor-pointer ${!isAdminMode
+                  ? 'bg-white text-emerald-800 shadow-2xs font-bold'
                   : 'text-slate-600 hover:text-slate-900'
-              }`}
+                }`}
             >
               <HeartHandshake className="w-3.5 h-3.5 text-emerald-600" />
               <span>Citizen Access</span>
@@ -124,11 +123,10 @@ function Login() {
             <button
               type="button"
               onClick={() => { setIsAdminMode(true); setError(''); }}
-              className={`py-2 px-3 rounded-lg flex items-center justify-center gap-1.5 transition cursor-pointer ${
-                isAdminMode 
-                  ? 'bg-white text-indigo-800 shadow-2xs font-bold' 
+              className={`py-2 px-3 rounded-lg flex items-center justify-center gap-1.5 transition cursor-pointer ${isAdminMode
+                  ? 'bg-white text-indigo-800 shadow-2xs font-bold'
                   : 'text-slate-600 hover:text-slate-900'
-              }`}
+                }`}
             >
               <Lock className="w-3.5 h-3.5 text-indigo-600" />
               <span>Administrator</span>
@@ -218,8 +216,25 @@ function Login() {
 
           {/* Admin Helper Notice */}
           {isAdminMode && (
-            <div className="mt-5 pt-4 border-t border-slate-100 text-center text-[11px] text-slate-400">
-              Administrative credentials are provided to registered regional emergency coordination offices.
+            <div className="mt-5 pt-4 border-t border-slate-100 flex flex-col gap-2 text-center text-[11px] text-slate-500">
+              <span>Administrative credentials are provided to registered regional emergency coordination offices.</span>
+              <button
+                type="button"
+                onClick={() => {
+                  const demoAdmin = {
+                    id: 'admin-coordinator-1',
+                    name: 'Disaster Operations Commander',
+                    email: 'admin@aashray.local',
+                    role: 'admin',
+                    token: 'admin-token'
+                  };
+                  setUser(demoAdmin);
+                  navigate('/admin');
+                }}
+                className="py-1.5 px-3 rounded-lg border border-indigo-200 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-semibold transition cursor-pointer text-xs"
+              >
+                ⚡ Quick Demo Access: Launch as Operations Commander
+              </button>
             </div>
           )}
         </div>

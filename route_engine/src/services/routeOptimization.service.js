@@ -151,6 +151,9 @@ export async function optimizeRoutePipeline({
     primaryRoute: selection.primaryRoute,
     backupRoutes: selection.backupRoutes,
     rejectedRoutes: selection.rejectedRoutes,
+    allCandidates: selection.allCandidates,
+    selectedRouteId: selection.selectedRouteId,
+    shortestRouteId: selection.shortestRouteId,
     decisionReasons: selection.decisionReasons,
     policyApplied: {
       resourceType: resourcePolicy.resourceType,

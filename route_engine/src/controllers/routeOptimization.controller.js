@@ -2,6 +2,7 @@ import { z } from 'zod';
 import { optimizeRoutePipeline } from '../services/routeOptimization.service.js';
 import { evaluateAndReroute } from '../services/rerouting.service.js';
 import { getMissionRouteState } from '../services/missionTracking.service.js';
+import { getAdminRouteAnalysis, getUserRouteResult } from '../services/routeQuery.service.js';
 
 const optimizeRouteSchema = z.object({
   source: z.object({
@@ -120,5 +121,88 @@ export const reroute = async (req, res, next) => {
     next(error);
   }
 };
+
+/**
+ * GET /api/routes/admin/:missionId
+ * Retrieves full candidate route analysis, rejection reasons, geometries, scores for Admin.
+ */
+export const getAdminRoute = async (req, res, next) => {
+  try {
+    const { missionId } = req.params;
+    if (!missionId) {
+      return res.status(400).json({
+        success: false,
+        message: 'missionId parameter is required'
+      });
+    }
+
+    const analysis = await getAdminRouteAnalysis(missionId);
+    if (!analysis) {
+      return res.status(404).json({
+        success: false,
+        message: `No route analysis found for mission ${missionId}`
+      });
+    }
+
+    res.status(200).json({
+      success: true,
+      data: analysis
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+/**
+ * GET /api/routes/user/:missionId
+ * Retrieves ONLY selected route information for the authenticated user frontend.
+ * Never exposes rejected routes, rejection reasons, or score internals.
+ */
+export const getUserRoute = async (req, res, next) => {
+  try {
+    const { missionId } = req.params;
+    if (!missionId) {
+      return res.status(400).json({
+        success: false,
+        message: 'missionId parameter is required'
+      });
+    }
+
+    const routeData = await getUserRouteResult(missionId);
+    if (!routeData) {
+      return res.status(404).json({
+        success: false,
+        message: `No selected route found for mission ${missionId}`
+      });
+    }
+
+    // Authorization check: if non-admin and resourceId is bound, ensure user context matches if specified
+    if (req.user && req.user.role !== 'ADMIN') {
+      const allowedRoles = ['USER', 'CITIZEN', 'RESPONDER'];
+      const userRole = (req.user.role || '').toUpperCase();
+      if (!allowedRoles.includes(userRole)) {
+        return res.status(403).json({
+          success: false,
+          message: 'Access denied: not authorized to view route'
+        });
+      }
+      // If user has specific resource assignment/id, ensure they can only access their assigned mission
+      if (req.user.resourceId && routeData.resourceId && req.user.resourceId !== routeData.resourceId) {
+        return res.status(403).json({
+          success: false,
+          message: 'Access denied: you are not assigned to this mission'
+        });
+      }
+    }
+
+    res.status(200).json({
+      success: true,
+      data: routeData
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
 
 

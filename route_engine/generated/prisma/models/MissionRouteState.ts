@@ -101,6 +101,8 @@ export type MissionRouteStateCountAggregateOutputType = {
   routeScore: number
   primaryRouteData: number
   backupRoutesData: number
+  rejectedRoutesData: number
+  allCandidatesData: number
   rerouteCount: number
   lastRerouteAt: number
   lastRouteCalculationAt: number
@@ -186,6 +188,8 @@ export type MissionRouteStateCountAggregateInputType = {
   routeScore?: true
   primaryRouteData?: true
   backupRoutesData?: true
+  rejectedRoutesData?: true
+  allCandidatesData?: true
   rerouteCount?: true
   lastRerouteAt?: true
   lastRouteCalculationAt?: true
@@ -296,6 +300,8 @@ export type MissionRouteStateGroupByOutputType = {
   routeScore: number | null
   primaryRouteData: runtime.JsonValue | null
   backupRoutesData: runtime.JsonValue | null
+  rejectedRoutesData: runtime.JsonValue | null
+  allCandidatesData: runtime.JsonValue | null
   rerouteCount: number
   lastRerouteAt: Date | null
   lastRouteCalculationAt: Date
@@ -342,6 +348,8 @@ export type MissionRouteStateWhereInput = {
   routeScore?: Prisma.FloatNullableFilter<"MissionRouteState"> | number | null
   primaryRouteData?: Prisma.JsonNullableFilter<"MissionRouteState">
   backupRoutesData?: Prisma.JsonNullableFilter<"MissionRouteState">
+  rejectedRoutesData?: Prisma.JsonNullableFilter<"MissionRouteState">
+  allCandidatesData?: Prisma.JsonNullableFilter<"MissionRouteState">
   rerouteCount?: Prisma.IntFilter<"MissionRouteState"> | number
   lastRerouteAt?: Prisma.DateTimeNullableFilter<"MissionRouteState"> | Date | string | null
   lastRouteCalculationAt?: Prisma.DateTimeFilter<"MissionRouteState"> | Date | string
@@ -365,6 +373,8 @@ export type MissionRouteStateOrderByWithRelationInput = {
   routeScore?: Prisma.SortOrderInput | Prisma.SortOrder
   primaryRouteData?: Prisma.SortOrderInput | Prisma.SortOrder
   backupRoutesData?: Prisma.SortOrderInput | Prisma.SortOrder
+  rejectedRoutesData?: Prisma.SortOrderInput | Prisma.SortOrder
+  allCandidatesData?: Prisma.SortOrderInput | Prisma.SortOrder
   rerouteCount?: Prisma.SortOrder
   lastRerouteAt?: Prisma.SortOrderInput | Prisma.SortOrder
   lastRouteCalculationAt?: Prisma.SortOrder
@@ -391,6 +401,8 @@ export type MissionRouteStateWhereUniqueInput = Prisma.AtLeast<{
   routeScore?: Prisma.FloatNullableFilter<"MissionRouteState"> | number | null
   primaryRouteData?: Prisma.JsonNullableFilter<"MissionRouteState">
   backupRoutesData?: Prisma.JsonNullableFilter<"MissionRouteState">
+  rejectedRoutesData?: Prisma.JsonNullableFilter<"MissionRouteState">
+  allCandidatesData?: Prisma.JsonNullableFilter<"MissionRouteState">
   rerouteCount?: Prisma.IntFilter<"MissionRouteState"> | number
   lastRerouteAt?: Prisma.DateTimeNullableFilter<"MissionRouteState"> | Date | string | null
   lastRouteCalculationAt?: Prisma.DateTimeFilter<"MissionRouteState"> | Date | string
@@ -414,6 +426,8 @@ export type MissionRouteStateOrderByWithAggregationInput = {
   routeScore?: Prisma.SortOrderInput | Prisma.SortOrder
   primaryRouteData?: Prisma.SortOrderInput | Prisma.SortOrder
   backupRoutesData?: Prisma.SortOrderInput | Prisma.SortOrder
+  rejectedRoutesData?: Prisma.SortOrderInput | Prisma.SortOrder
+  allCandidatesData?: Prisma.SortOrderInput | Prisma.SortOrder
   rerouteCount?: Prisma.SortOrder
   lastRerouteAt?: Prisma.SortOrderInput | Prisma.SortOrder
   lastRouteCalculationAt?: Prisma.SortOrder
@@ -445,6 +459,8 @@ export type MissionRouteStateScalarWhereWithAggregatesInput = {
   routeScore?: Prisma.FloatNullableWithAggregatesFilter<"MissionRouteState"> | number | null
   primaryRouteData?: Prisma.JsonNullableWithAggregatesFilter<"MissionRouteState">
   backupRoutesData?: Prisma.JsonNullableWithAggregatesFilter<"MissionRouteState">
+  rejectedRoutesData?: Prisma.JsonNullableWithAggregatesFilter<"MissionRouteState">
+  allCandidatesData?: Prisma.JsonNullableWithAggregatesFilter<"MissionRouteState">
   rerouteCount?: Prisma.IntWithAggregatesFilter<"MissionRouteState"> | number
   lastRerouteAt?: Prisma.DateTimeNullableWithAggregatesFilter<"MissionRouteState"> | Date | string | null
   lastRouteCalculationAt?: Prisma.DateTimeWithAggregatesFilter<"MissionRouteState"> | Date | string
@@ -468,6 +484,8 @@ export type MissionRouteStateCreateInput = {
   routeScore?: number | null
   primaryRouteData?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   backupRoutesData?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  rejectedRoutesData?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  allCandidatesData?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   rerouteCount?: number
   lastRerouteAt?: Date | string | null
   lastRouteCalculationAt?: Date | string
@@ -491,6 +509,8 @@ export type MissionRouteStateUncheckedCreateInput = {
   routeScore?: number | null
   primaryRouteData?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   backupRoutesData?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  rejectedRoutesData?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  allCandidatesData?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   rerouteCount?: number
   lastRerouteAt?: Date | string | null
   lastRouteCalculationAt?: Date | string
@@ -514,6 +534,8 @@ export type MissionRouteStateUpdateInput = {
   routeScore?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   primaryRouteData?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   backupRoutesData?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  rejectedRoutesData?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  allCandidatesData?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   rerouteCount?: Prisma.IntFieldUpdateOperationsInput | number
   lastRerouteAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastRouteCalculationAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -537,6 +559,8 @@ export type MissionRouteStateUncheckedUpdateInput = {
   routeScore?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   primaryRouteData?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   backupRoutesData?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  rejectedRoutesData?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  allCandidatesData?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   rerouteCount?: Prisma.IntFieldUpdateOperationsInput | number
   lastRerouteAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastRouteCalculationAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -560,6 +584,8 @@ export type MissionRouteStateCreateManyInput = {
   routeScore?: number | null
   primaryRouteData?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   backupRoutesData?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  rejectedRoutesData?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  allCandidatesData?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   rerouteCount?: number
   lastRerouteAt?: Date | string | null
   lastRouteCalculationAt?: Date | string
@@ -583,6 +609,8 @@ export type MissionRouteStateUpdateManyMutationInput = {
   routeScore?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   primaryRouteData?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   backupRoutesData?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  rejectedRoutesData?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  allCandidatesData?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   rerouteCount?: Prisma.IntFieldUpdateOperationsInput | number
   lastRerouteAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastRouteCalculationAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -606,6 +634,8 @@ export type MissionRouteStateUncheckedUpdateManyInput = {
   routeScore?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   primaryRouteData?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   backupRoutesData?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  rejectedRoutesData?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  allCandidatesData?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   rerouteCount?: Prisma.IntFieldUpdateOperationsInput | number
   lastRerouteAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastRouteCalculationAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -629,6 +659,8 @@ export type MissionRouteStateCountOrderByAggregateInput = {
   routeScore?: Prisma.SortOrder
   primaryRouteData?: Prisma.SortOrder
   backupRoutesData?: Prisma.SortOrder
+  rejectedRoutesData?: Prisma.SortOrder
+  allCandidatesData?: Prisma.SortOrder
   rerouteCount?: Prisma.SortOrder
   lastRerouteAt?: Prisma.SortOrder
   lastRouteCalculationAt?: Prisma.SortOrder
@@ -730,6 +762,8 @@ export type MissionRouteStateSelect<ExtArgs extends runtime.Types.Extensions.Int
   routeScore?: boolean
   primaryRouteData?: boolean
   backupRoutesData?: boolean
+  rejectedRoutesData?: boolean
+  allCandidatesData?: boolean
   rerouteCount?: boolean
   lastRerouteAt?: boolean
   lastRouteCalculationAt?: boolean
@@ -753,6 +787,8 @@ export type MissionRouteStateSelectCreateManyAndReturn<ExtArgs extends runtime.T
   routeScore?: boolean
   primaryRouteData?: boolean
   backupRoutesData?: boolean
+  rejectedRoutesData?: boolean
+  allCandidatesData?: boolean
   rerouteCount?: boolean
   lastRerouteAt?: boolean
   lastRouteCalculationAt?: boolean
@@ -776,6 +812,8 @@ export type MissionRouteStateSelectUpdateManyAndReturn<ExtArgs extends runtime.T
   routeScore?: boolean
   primaryRouteData?: boolean
   backupRoutesData?: boolean
+  rejectedRoutesData?: boolean
+  allCandidatesData?: boolean
   rerouteCount?: boolean
   lastRerouteAt?: boolean
   lastRouteCalculationAt?: boolean
@@ -799,6 +837,8 @@ export type MissionRouteStateSelectScalar = {
   routeScore?: boolean
   primaryRouteData?: boolean
   backupRoutesData?: boolean
+  rejectedRoutesData?: boolean
+  allCandidatesData?: boolean
   rerouteCount?: boolean
   lastRerouteAt?: boolean
   lastRouteCalculationAt?: boolean
@@ -807,7 +847,7 @@ export type MissionRouteStateSelectScalar = {
   updatedAt?: boolean
 }
 
-export type MissionRouteStateOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "missionId" | "resourceId" | "resourceType" | "priority" | "sourceLatitude" | "sourceLongitude" | "destinationLatitude" | "destinationLongitude" | "routeStatus" | "primaryRouteId" | "routeScore" | "primaryRouteData" | "backupRoutesData" | "rerouteCount" | "lastRerouteAt" | "lastRouteCalculationAt" | "lastRoadConditionEvaluation" | "createdAt" | "updatedAt", ExtArgs["result"]["missionRouteState"]>
+export type MissionRouteStateOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "missionId" | "resourceId" | "resourceType" | "priority" | "sourceLatitude" | "sourceLongitude" | "destinationLatitude" | "destinationLongitude" | "routeStatus" | "primaryRouteId" | "routeScore" | "primaryRouteData" | "backupRoutesData" | "rejectedRoutesData" | "allCandidatesData" | "rerouteCount" | "lastRerouteAt" | "lastRouteCalculationAt" | "lastRoadConditionEvaluation" | "createdAt" | "updatedAt", ExtArgs["result"]["missionRouteState"]>
 
 export type $MissionRouteStatePayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "MissionRouteState"
@@ -827,6 +867,8 @@ export type $MissionRouteStatePayload<ExtArgs extends runtime.Types.Extensions.I
     routeScore: number | null
     primaryRouteData: runtime.JsonValue | null
     backupRoutesData: runtime.JsonValue | null
+    rejectedRoutesData: runtime.JsonValue | null
+    allCandidatesData: runtime.JsonValue | null
     rerouteCount: number
     lastRerouteAt: Date | null
     lastRouteCalculationAt: Date
@@ -1270,6 +1312,8 @@ export interface MissionRouteStateFieldRefs {
   readonly routeScore: Prisma.FieldRef<"MissionRouteState", 'Float'>
   readonly primaryRouteData: Prisma.FieldRef<"MissionRouteState", 'Json'>
   readonly backupRoutesData: Prisma.FieldRef<"MissionRouteState", 'Json'>
+  readonly rejectedRoutesData: Prisma.FieldRef<"MissionRouteState", 'Json'>
+  readonly allCandidatesData: Prisma.FieldRef<"MissionRouteState", 'Json'>
   readonly rerouteCount: Prisma.FieldRef<"MissionRouteState", 'Int'>
   readonly lastRerouteAt: Prisma.FieldRef<"MissionRouteState", 'DateTime'>
   readonly lastRouteCalculationAt: Prisma.FieldRef<"MissionRouteState", 'DateTime'>

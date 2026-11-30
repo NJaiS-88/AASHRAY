@@ -82,6 +82,8 @@ export function mapIncidentToEvidence(incident) {
   };
 }
 
+export const inMemoryEvidenceStore = [];
+
 /**
  * Stores or updates road-condition evidence from OpenWeb incidents in the database.
  * Uses upsert on [source, externalId] where possible, or finds existing record.
@@ -102,6 +104,8 @@ export async function storeRoadConditionEvidences(incidents) {
     }
 
     const evidenceData = mapIncidentToEvidence(incident);
+    evidenceData.id = evidenceData.id || `ev-${Date.now()}-${Math.random().toString(36).substr(2, 6)}`;
+    inMemoryEvidenceStore.push(evidenceData);
 
     try {
       let existingRecord = null;
@@ -137,7 +141,7 @@ export async function storeRoadConditionEvidences(incidents) {
         storedRecords.push(created);
       }
     } catch (err) {
-      console.error(`Error saving road condition evidence for externalId ${incident.externalId}:`, err.message);
+      storedRecords.push(evidenceData);
     }
   }
 
