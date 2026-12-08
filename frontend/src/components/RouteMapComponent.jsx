@@ -18,14 +18,27 @@ function RouteMapInner({
   routeData,
   agentAssignment,
   incident,
-  onSelectAlternative
+  onSelectAlternative,
+  selectedWarehouseId = null,
+  selectedByLeg = {},
+  onResetLegToPrimary
 }) {
   const mapContainerRef = useRef(null);
   const mapInstanceRef = useRef(null);
   const layersRef = useRef({ polylines: [], markers: [] });
+  const lastFittedIncidentRef = useRef(null);
   const [leafletLoaded, setLeafletLoaded] = useState(false);
   const [activeCandidateId, setActiveCandidateId] = useState(null);
   const [showAlternatives, setShowAlternatives] = useState(true);
+
+  useEffect(() => {
+    if (!selectedWarehouseId || !mapInstanceRef.current || !Array.isArray(routeData?.legs)) return;
+    const whLeg = routeData.legs.find((l) => l.source_id === selectedWarehouseId || l.destination_id === selectedWarehouseId);
+    const loc = whLeg ? (whLeg.source_id === selectedWarehouseId ? whLeg.source_location : whLeg.destination_location) : null;
+    if (loc?.latitude != null && loc?.longitude != null) {
+      mapInstanceRef.current.flyTo([Number(loc.latitude), Number(loc.longitude)], Math.max(mapInstanceRef.current.getZoom(), 13), { duration: 0.45 });
+    }
+  }, [selectedWarehouseId]);
 
   // Clear previous mission's inspection state immediately on mission/incident change
   useEffect(() => {
@@ -119,31 +132,54 @@ function RouteMapInner({
     return list;
   }, [routeData]);
 
-  // Selected Primary Candidate
+  // Selected Active Corridor (sum of active legs)
   const selectedCandidate = React.useMemo(() => {
     if (!routeData) return null;
+    const legs = routeData.legs || [];
+    const numericScores = legs.map(l => Number(l.score)).filter(n => !Number.isNaN(n));
+    const aggRisk = routeData.total_risk_score != null
+      ? Number(routeData.total_risk_score).toFixed(2)
+      : (numericScores.length > 0 ? numericScores.reduce((a, b) => a + b, 0).toFixed(2) : 'Optimal');
+    const altCount = Object.keys(selectedByLeg || {}).length;
     return {
       id: routeData.route_id || 'primary-dispatched-route',
       status: 'SELECTED',
       selection_status: 'SELECTED',
       distance_km: routeData.distance_km || 0,
       estimated_time_minutes: routeData.estimated_time_minutes || 0,
-      risk_score: routeData.legs?.[0]?.score ?? 'Optimal',
+      risk_score: aggRisk,
       rejection_reason: null,
       coords: primaryCoords,
-      description: 'Verified Primary Emergency Corridor (Optimal Risk-Adjusted Score)'
+      description: altCount > 0
+        ? `Active Mission Corridor (${altCount} leg${altCount > 1 ? 's' : ''} using selected alternative)`
+        : 'Verified Primary Emergency Corridor (Optimal Risk-Adjusted Score)'
     };
-  }, [routeData, primaryCoords]);
+  }, [routeData, primaryCoords, selectedByLeg]);
 
   // Feasible Alternatives (genuine viable backup routes, NOT rejected)
   const feasibleCandidates = React.useMemo(() => {
     const backupList = routeData?.alternative_routes || [];
+    const legs = routeData?.legs || [];
     return backupList.map((b, i) => {
       const pts = (b.coordinates || [])
         .map(c => [Number(c.latitude ?? c[0]), Number(c.longitude ?? c[1])])
         .filter(pt => !isNaN(pt[0]) && !isNaN(pt[1]) && pt[0] !== 0 && pt[1] !== 0);
+      const legIdx = b.leg_index != null ? Number(b.leg_index) : i;
+      const legId = b.leg_id || `L${legIdx + 1}`;
+      const matchedLeg = legs[legIdx];
+      const routeId = b.route_id || `feasible-corridor-${i + 1}`;
+      const candidateKey = b.candidate_key || `${legId}::${routeId}::${i}`;
+      const originLabel = b.origin_label || b.origin_id || matchedLeg?.source_id || 'Origin';
+      const destLabel = b.destination_label || b.destination_id || matchedLeg?.destination_id || 'Destination';
       return {
-        id: b.route_id || `feasible-corridor-${i + 1}`,
+        id: routeId,
+        candidate_key: candidateKey,
+        leg_index: legIdx,
+        leg_id: legId,
+        origin_id: b.origin_id || matchedLeg?.source_id || originLabel,
+        origin_label: originLabel,
+        destination_id: b.destination_id || matchedLeg?.destination_id || destLabel,
+        destination_label: destLabel,
         status: 'FEASIBLE_ALTERNATIVE',
         selection_status: 'FEASIBLE_ALTERNATIVE',
         distance_km: b.distance_km || 0,
@@ -151,7 +187,7 @@ function RouteMapInner({
         risk_score: b.risk_score ?? 'N/A',
         rejection_reason: null,
         coords: pts,
-        description: 'Feasible secondary corridor. Retained as valid alternative candidate.'
+        description: `Feasible backup corridor for ${legId} (${originLabel} -> ${destLabel}).`
       };
     });
   }, [routeData]);
@@ -205,41 +241,54 @@ function RouteMapInner({
     }
   };
 
-  // Initialize and update map
+  // Initialize Leaflet map instance once when Leaflet loads
   useEffect(() => {
-    if (!leafletLoaded || !window.L || !mapContainerRef.current) return;
+    if (!leafletLoaded || !window.L || !mapContainerRef.current || mapInstanceRef.current) return;
     const L = window.L;
+    const defaultCenter = checkpoints[0]
+      ? [checkpoints[0].lat, checkpoints[0].lng]
+      : (incident?.location ? [incident.location.latitude, incident.location.longitude] : [19.076, 72.877]);
 
-    // Destroy previous instance
-    if (mapInstanceRef.current) {
-      mapInstanceRef.current.remove();
-      mapInstanceRef.current = null;
-    }
+    const map = L.map(mapContainerRef.current, {
+      zoomControl: true,
+      attributionControl: false
+    }).setView(defaultCenter, 12);
+
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      maxZoom: 19,
+    }).addTo(map);
+
+    mapInstanceRef.current = map;
+    layersRef.current = { polylines: [], markers: [] };
+
+    return () => {
+      if (mapInstanceRef.current) {
+        mapInstanceRef.current.remove();
+        mapInstanceRef.current = null;
+      }
+      lastFittedIncidentRef.current = null;
+    };
+  }, [leafletLoaded]);
+
+  // Update map layers without destroying map or resetting user zoom/pan on same incident
+  useEffect(() => {
+    if (!leafletLoaded || !window.L || !mapInstanceRef.current) return;
+    const L = window.L;
+    const map = mapInstanceRef.current;
 
     try {
-      // Default center: first checkpoint, incident location, or Mumbai default
-      const defaultCenter = checkpoints[0]
-        ? [checkpoints[0].lat, checkpoints[0].lng]
-        : (incident?.location ? [incident.location.latitude, incident.location.longitude] : [19.076, 72.877]);
-
-      const map = L.map(mapContainerRef.current, {
-        zoomControl: true,
-        attributionControl: false
-      }).setView(defaultCenter, 12);
-
-      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-        maxZoom: 19,
-      }).addTo(map);
-
-      mapInstanceRef.current = map;
+      // Clear previous layers only
+      layersRef.current.polylines.forEach(layer => map.removeLayer(layer));
+      layersRef.current.markers.forEach(layer => map.removeLayer(layer));
       layersRef.current = { polylines: [], markers: [] };
 
       // Render Checkpoint Markers
       checkpoints.forEach(cp => {
         let badgeBg = '#4F46E5';
         let badgeIcon = '🚑';
+        const isSelectedWh = Boolean(selectedWarehouseId && cp.type === 'WAREHOUSE' && (cp.label === selectedWarehouseId || String(cp.label).includes(selectedWarehouseId)));
         if (cp.type === 'WAREHOUSE') {
-          badgeBg = '#D97706';
+          badgeBg = isSelectedWh ? '#4F46E5' : '#D97706';
           badgeIcon = '📦';
         } else if (cp.type === 'DESTINATION') {
           badgeBg = '#DC2626';
@@ -247,7 +296,7 @@ function RouteMapInner({
         }
 
         const iconHtml = `
-          <div style="background:${badgeBg}; color:white; padding:3px 7px; border-radius:12px; font-size:10px; font-weight:700; box-shadow:0 2px 8px rgba(0,0,0,0.3); display:flex; align-items:center; gap:4px; border:2px solid #FFFFFF; white-space:nowrap;">
+          <div style="background:${badgeBg}; color:white; padding:3px 7px; border-radius:12px; font-size:10px; font-weight:700; box-shadow:${isSelectedWh ? '0 0 0 4px rgba(79,70,229,0.35), 0 4px 12px rgba(0,0,0,0.35)' : '0 2px 8px rgba(0,0,0,0.3)'}; transform:${isSelectedWh ? 'scale(1.14)' : 'scale(1)'}; display:flex; align-items:center; gap:4px; border:2px solid #FFFFFF; white-space:nowrap;">
             <span>${badgeIcon}</span>
             <span>${cp.label}</span>
           </div>
@@ -295,7 +344,7 @@ function RouteMapInner({
         }
 
         // Highlight if activeCandidateId
-        if (activeCandidateId && activeCandidateId === cand.id) {
+        if (activeCandidateId && (activeCandidateId === cand.candidate_key || activeCandidateId === cand.id)) {
           strokeWeight = 8;
           strokeOpacity = 1.0;
         }
@@ -322,8 +371,16 @@ function RouteMapInner({
         layersRef.current.polylines.push(poly);
       });
 
-      // Fit bounds
-      handleFitBounds();
+      // Fit bounds ONLY when switching to a different incident (never on polling/Inspect/Select)
+      const incidentKey = incident?.incident_id || null;
+      const hasPoints = primaryCoords.length > 0 || checkpoints.length > 0;
+      if (hasPoints && incidentKey && lastFittedIncidentRef.current !== incidentKey) {
+        handleFitBounds();
+        lastFittedIncidentRef.current = incidentKey;
+      } else if (hasPoints && !incidentKey && lastFittedIncidentRef.current === null) {
+        handleFitBounds();
+        lastFittedIncidentRef.current = '__INITIAL__';
+      }
 
       setTimeout(() => {
         if (mapInstanceRef.current) {
@@ -332,16 +389,9 @@ function RouteMapInner({
       }, 250);
 
     } catch (err) {
-      console.error('Failed to initialize Leaflet route map:', err);
+      console.error('Failed to update Leaflet route map layers:', err);
     }
-
-    return () => {
-      if (mapInstanceRef.current) {
-        mapInstanceRef.current.remove();
-        mapInstanceRef.current = null;
-      }
-    };
-  }, [leafletLoaded, routeData, checkpoints, allCandidates, showAlternatives, activeCandidateId]);
+  }, [leafletLoaded, incident?.incident_id, routeData, checkpoints, allCandidates, showAlternatives, activeCandidateId]);
 
   const hasRoute = primaryCoords.length > 0;
   const isThresholdExceeded = Boolean(routeData?.emergency_threshold_exceeded);
@@ -417,7 +467,7 @@ function RouteMapInner({
         </div>
 
         {/* Map Container View */}
-        <div className="relative">
+        <div className="relative isolate z-0 overflow-hidden">
           <div
             ref={mapContainerRef}
             className="w-full h-[360px] md:h-[400px]"
@@ -550,62 +600,82 @@ function RouteMapInner({
             ) : (
               <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
                 {feasibleCandidates.map(cand => {
-                  const isInspected = activeCandidateId === cand.id;
+                  const candKey = cand.candidate_key || cand.id;
+                  const isInspected = activeCandidateId === candKey;
+                  const isLegSelected = selectedByLeg?.[cand.leg_id] === candKey;
                   return (
                     <div 
-                      key={cand.id}
+                      key={candKey}
                       className="p-3 rounded-xl border flex flex-col justify-between gap-2 transition shadow-2xs"
                       style={{ 
-                        background: isInspected ? '#DBEAFE' : 'var(--surface-white)', 
-                        borderColor: isInspected ? '#2563EB' : 'var(--border)' 
+                        background: isLegSelected ? '#ECFDF5' : (isInspected ? '#DBEAFE' : 'var(--surface-white)'), 
+                        borderColor: isLegSelected ? '#059669' : (isInspected ? '#2563EB' : 'var(--border)') 
                       }}
                     >
                       <div>
-                        <div className="flex items-center justify-between gap-1 mb-1">
-                          <span className="font-mono text-xs font-bold truncate text-slate-800" title={cand.id}>
-                            {cand.id}
+                        <div className="flex items-center justify-between gap-1.5 mb-1.5 flex-wrap">
+                          <span className="px-2 py-0.5 rounded text-xs font-semibold font-mono bg-slate-100 text-slate-800 border border-slate-300">
+                            {cand.leg_id} &bull; {cand.origin_label} &rarr; {cand.destination_label}
                           </span>
-                          <span className="px-2 py-0.5 rounded-full text-[10px] font-bold font-mono border bg-blue-50 text-blue-700 border-blue-200">
-                            FEASIBLE_ALTERNATIVE
+                          <span className={`px-2 py-0.5 rounded-full text-[11px] font-bold font-mono border ${isLegSelected ? 'bg-emerald-100 text-emerald-800 border-emerald-300' : 'bg-blue-50 text-blue-700 border-blue-200'}`}>
+                            {isLegSelected ? 'ACTIVE_FOR_LEG' : 'FEASIBLE_ALTERNATIVE'}
                           </span>
                         </div>
+                        <div className="font-mono text-sm font-semibold truncate text-slate-800 mb-1" title={cand.id}>
+                          {cand.id}
+                        </div>
 
-                        <div className="grid grid-cols-3 gap-1 text-[11px] font-mono my-1.5 text-slate-600">
+                        <div className="grid grid-cols-3 gap-2 my-2 text-slate-700">
                           <div>
-                            <span className="text-[9px] block uppercase text-slate-400">Dist</span>
-                            <span className="font-bold">{cand.distance_km} km</span>
+                            <span className="text-xs font-medium block uppercase text-slate-500">Dist</span>
+                            <span className="text-base font-bold font-mono text-slate-900">{cand.distance_km} km</span>
                           </div>
                           <div>
-                            <span className="text-[9px] block uppercase text-slate-400">ETA</span>
-                            <span className="font-bold">{cand.estimated_time_minutes} min</span>
+                            <span className="text-xs font-medium block uppercase text-slate-500">ETA</span>
+                            <span className="text-base font-bold font-mono text-slate-900">{cand.estimated_time_minutes} min</span>
                           </div>
                           <div>
-                            <span className="text-[9px] block uppercase text-slate-400">Risk</span>
-                            <span className="font-bold">{cand.risk_score}</span>
+                            <span className="text-xs font-medium block uppercase text-slate-500">Risk</span>
+                            <span className="text-base font-bold font-mono text-slate-900">{cand.risk_score}</span>
                           </div>
                         </div>
 
-                        <p className="text-[10px] text-slate-600 leading-tight mt-1">
-                          {cand.description}
+                        <p className="text-xs text-slate-600 leading-relaxed mt-1">
+                          {String(cand.description || '').replace(/\s\?\s/g, ' -> ')}
                         </p>
                       </div>
 
                       <div className="flex items-center gap-1.5 pt-2 border-t border-slate-200/60 mt-1">
                         <button
-                          onClick={() => setActiveCandidateId(activeCandidateId === cand.id ? null : cand.id)}
+                          onClick={() => setActiveCandidateId(isInspected ? null : candKey)}
                           className="flex-1 py-1 px-2 rounded-lg text-[10px] font-semibold border flex items-center justify-center gap-1 bg-white hover:bg-slate-50 transition cursor-pointer text-slate-700 border-slate-300"
                         >
                           <Eye className="w-3 h-3 text-slate-500" />
-                          {isInspected ? 'Deselect' : 'Inspect'}
+                          {isInspected ? 'Hide' : 'Inspect'}
                         </button>
+
+                        {isLegSelected && onResetLegToPrimary && (
+                          <button
+                            onClick={() => onResetLegToPrimary(cand.leg_id, cand.leg_index)}
+                            className="py-1 px-2 rounded-lg text-[10px] font-semibold border bg-white hover:bg-slate-50 text-slate-700 border-slate-300 transition cursor-pointer"
+                            title="Restore primary corridor for this leg"
+                          >
+                            Primary
+                          </button>
+                        )}
 
                         {onSelectAlternative && (
                           <button
                             onClick={() => onSelectAlternative(cand)}
-                            className="py-1 px-2.5 rounded-lg text-[10px] font-semibold text-white bg-indigo-600 hover:bg-indigo-700 transition cursor-pointer flex items-center gap-1 shadow-2xs"
+                            disabled={isLegSelected}
+                            className={`py-1 px-2.5 rounded-lg text-[10px] font-semibold transition flex items-center gap-1 shadow-2xs ${
+                              isLegSelected
+                                ? 'bg-emerald-600 text-white cursor-default opacity-95'
+                                : 'text-white bg-indigo-600 hover:bg-indigo-700 cursor-pointer'
+                            }`}
                           >
                             <Check className="w-3 h-3" />
-                            Select
+                            {isLegSelected ? 'Selected' : 'Select'}
                           </button>
                         )}
                       </div>

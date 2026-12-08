@@ -1,4 +1,4 @@
-import prisma from '../config/prisma.js';
+import prisma, { isPrismaCircuitOpen, tripPrismaCircuit } from '../config/prisma.js';
 
 /**
  * Maps OpenWeb/Waze incident condition to database ConditionType and RoadStatus.
@@ -107,6 +107,7 @@ export async function storeRoadConditionEvidences(incidents) {
     evidenceData.id = evidenceData.id || `ev-${Date.now()}-${Math.random().toString(36).substr(2, 6)}`;
     inMemoryEvidenceStore.push(evidenceData);
 
+    if (isPrismaCircuitOpen()) continue;
     try {
       let existingRecord = null;
       if (evidenceData.externalId) {

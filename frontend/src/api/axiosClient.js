@@ -3,6 +3,7 @@ import axios from 'axios';
 const axiosClient = axios.create({
     baseURL: (typeof import.meta !== 'undefined' && import.meta.env?.VITE_API_URL) || 'http://localhost:5000/api',
     withCredentials: true,
+    timeout: 55000,
 });
 
 axiosClient.interceptors.request.use((config) => {

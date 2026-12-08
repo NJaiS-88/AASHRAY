@@ -1,5 +1,6 @@
 const express = require('express');
 const router = express.Router();
+const mongoose = require('mongoose');
 const Entry = require('../models/entry.model');
 const { protect, requireAdmin } = require('../middleware/auth');
 const { validateRelatedness } = require('../config/similarity');
@@ -167,7 +168,7 @@ async function generateRagPlan(scenarioText, scenarioId, clarificationAnswer, co
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(body),
-            signal: AbortSignal.timeout(90000),
+            signal: AbortSignal.timeout(45000),
         });
         if (response.ok) {
             return await response.json();
@@ -196,17 +197,19 @@ async function callResourceEngine(ragReport, entryLocation, options = {}) {
     const priLevel = assessment.priority?.level;
     if (sevNum == null || urgNum == null || !priLevel) return null;
 
-    const lat = entryLocation?.lat;
-    const lng = entryLocation?.lng;
-    if (lat == null || lng == null) return null;
-
     const structuredFacts = ragReport.structured_facts || {};
     const censusCtx = ragReport.census_context || {};
+    const placeCtx = ragReport.place || {};
     const wideArea = ragReport.wide_area || null;
 
     const intakeRec = ragReport.intake_record || {};
+    const lat = (intakeRec.latitude != null ? intakeRec.latitude : (placeCtx.latitude != null ? placeCtx.latitude : entryLocation?.lat));
+    const lng = (intakeRec.longitude != null ? intakeRec.longitude : (placeCtx.longitude != null ? placeCtx.longitude : entryLocation?.lng));
+    if (lat == null || lng == null) return null;
+
     const confirmedPop = options.affected_population || intakeRec.affected_population || structuredFacts.people_affected || structuredFacts.people_trapped;
     const affectedPopulation = confirmedPop && confirmedPop > 0 ? confirmedPop : Math.max(1, (sevNum ? sevNum * 12 : 25));
+    const localityPopulation = (censusCtx.population && censusCtx.population > 0) ? censusCtx.population : affectedPopulation;
 
     const selectedResources = (ragReport.selected_resources || [])
         .map(item => ({ resource: typeof item === 'string' ? item : item.resource }))
@@ -228,8 +231,8 @@ async function callResourceEngine(ragReport, entryLocation, options = {}) {
         incident_id: options.incident_id || `JEV-${Date.now()}`,
         location: { latitude: lat, longitude: lng },
         locality: {
-            name: censusCtx.district || censusCtx.state || 'Unknown',
-            population: affectedPopulation * 10,
+            name: intakeRec.incident_location || placeCtx.name || censusCtx.district || censusCtx.state || 'Unknown',
+            population: localityPopulation,
             population_density: 1000.0,
             affected_population: affectedPopulation,
         },
@@ -247,6 +250,8 @@ async function callResourceEngine(ragReport, entryLocation, options = {}) {
             hazard_details: hazardDetails,
             ...(wideArea?.status ? { wide_area: { status: wideArea.status } } : {}),
         },
+        resource_provenance: ragReport.resource_provenance || {},
+        retrieved_documents: ragReport.retrieved_documents || [],
     };
 
     try {
@@ -254,7 +259,7 @@ async function callResourceEngine(ragReport, entryLocation, options = {}) {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(body),
-            signal: AbortSignal.timeout(30000),
+            signal: AbortSignal.timeout(45000),
         });
 
         const data = await response.json();
@@ -318,10 +323,19 @@ function serializeEntryForUser(entryDoc, user) {
 
     if (entry.resourceEngineReport) {
         const rer = entry.resourceEngineReport;
+        const mergedTwoPhaseAlloc = {};
+        if (rer.phase === 'TWO_PHASE') {
+            for (const sub of [rer.phase_a, rer.phase_b]) {
+                const subAlloc = sub?.allocation?.allocated_resources || sub?.mission?.resources || {};
+                for (const [k, v] of Object.entries(subAlloc)) {
+                    mergedTwoPhaseAlloc[k] = (mergedTwoPhaseAlloc[k] || 0) + Number(v || 0);
+                }
+            }
+        }
         const alloc = (rer.allocation && rer.allocation.allocated_resources)
             || (rer.mission && rer.mission.resources)
             || rer.allocated_resources
-            || {};
+            || (Object.keys(mergedTwoPhaseAlloc).length > 0 ? mergedTwoPhaseAlloc : {});
 
         const confirmedAllocations = Object.entries(alloc)
             .filter(([_, qty]) => Number(qty) > 0)
@@ -344,22 +358,36 @@ function serializeEntryForUser(entryDoc, user) {
             etaMinutes = Math.max(1, Math.round(rer.route.route.estimated_time_minutes));
         } else if (rer.mission?.route?.estimated_time_minutes != null) {
             etaMinutes = Math.max(1, Math.round(rer.mission.route.estimated_time_minutes));
+        } else if (rer.phase_a?.route?.route?.estimated_time_minutes != null) {
+            etaMinutes = Math.max(1, Math.round(rer.phase_a.route.route.estimated_time_minutes));
+        } else if (rer.phase_a?.mission?.route?.estimated_time_minutes != null) {
+            etaMinutes = Math.max(1, Math.round(rer.phase_a.mission.route.estimated_time_minutes));
         }
 
-        const isCompleted = rer.status === 200 || rer.status === 'SUCCESS' || rer.status === 'COMPLETED' || rer.status === 'ROUTE_ENGINE_NOT_CONNECTED';
-        const isQueued = rer.status === 409 || rer.status === 'NO_RESPONDER_AVAILABLE' || rer.error?.error_code === 'NO_RESPONDER_AVAILABLE';
+        const isUnavailable = rer.status === 0 || rer.error === 'RESOURCE_ENGINE_UNAVAILABLE' || rer.error === 'ORCHESTRATION_FAILED_OR_NO_LOCATION';
+        const isCompleted = !isUnavailable && (rer.status === 200 || rer.status === 'SUCCESS' || rer.status === 'COMPLETED' || rer.status === 'ROUTE_ENGINE_NOT_CONNECTED');
+        const isQueued = !isUnavailable && (rer.status === 409 || rer.status === 'NO_RESPONDER_AVAILABLE' || rer.error?.error_code === 'NO_RESPONDER_AVAILABLE');
+        const isNoStock = !isUnavailable && (rer.status === 'MISSION_NOT_DISPATCHABLE' || rer.error?.error_code === 'NO_WAREHOUSE_PICKUP' || (rer.allocation && confirmedAllocations.length === 0));
 
         let missionStatus = 'MOBILIZING';
-        if (isCompleted && confirmedAllocations.length > 0) {
+        if (isUnavailable) {
+            missionStatus = 'DISPATCH_UNAVAILABLE';
+        } else if (isCompleted && confirmedAllocations.length > 0) {
             missionStatus = 'RESOURCES_DISPATCHED';
         } else if (isQueued) {
             missionStatus = 'QUEUED_FOR_DISPATCH';
+        } else if (isNoStock) {
+            missionStatus = 'NO_STOCK_AVAILABLE';
         } else if (rer.allocation && confirmedAllocations.length > 0) {
             missionStatus = 'RESOURCES_ALLOCATED';
         }
 
         let allocationStatus = 'PENDING';
-        if (rer.allocation?.allocation_status) {
+        if (isUnavailable) {
+            allocationStatus = 'FAILED';
+        } else if (isNoStock) {
+            allocationStatus = 'NO_STOCK_AVAILABLE';
+        } else if (rer.allocation?.allocation_status) {
             allocationStatus = rer.allocation.allocation_status;
         } else if (rer.fulfilment_status) {
             allocationStatus = rer.fulfilment_status;
@@ -367,19 +395,28 @@ function serializeEntryForUser(entryDoc, user) {
             allocationStatus = 'ALLOCATED';
         } else if (rer.status === 500 || rer.error) {
             allocationStatus = 'FAILED';
-        } else if (rer.allocation && confirmedAllocations.length === 0) {
-            allocationStatus = 'NO_STOCK_AVAILABLE';
         }
 
         let etaDisplay = 'Calculating route ETA...';
-        if (etaMinutes != null && etaMinutes > 0) {
+        if (isUnavailable) {
+            etaDisplay = 'Dispatch service timed out ? please retry';
+        } else if (etaMinutes != null && etaMinutes > 0) {
             etaDisplay = `${etaMinutes} mins`;
         } else if (isQueued) {
             etaDisplay = 'Awaiting next available responder unit';
+        } else if (isNoStock) {
+            etaDisplay = 'Awaiting stock replenishment / manual dispatch';
         }
 
+        const resolvedMissionId =
+            rer.mission?.mission_id ||
+            rer.parent_mission_id ||
+            rer.phase_a?.mission?.mission_id ||
+            rer.mission_id ||
+            null;
+
         missionUpdate = {
-            mission_id: rer.mission?.mission_id || rer.allocation?.allocation_id || rer.orchestration_id || rer.mission_id || `MSN-${String(entry._id).slice(-6).toUpperCase()}`,
+            mission_id: resolvedMissionId || 'Pending Mission Assignment',
             status: missionStatus,
             allocation_status: allocationStatus,
             fulfilment_status: rer.fulfilment_status || rer.allocation?.allocation_status || null,
@@ -388,6 +425,8 @@ function serializeEntryForUser(entryDoc, user) {
             eta_minutes: etaMinutes,
             eta_display: etaDisplay,
             dispatch_time: rer.timestamp || entry.createdAt,
+            priority_level: rer.mission?.priority || rer.phase_a?.mission?.priority || entry.ragReport?.assessment?.priority?.level || null,
+            location_summary: entry.location?.address || (entry.location?.lat != null ? `${Number(entry.location.lat).toFixed(4)}, ${Number(entry.location.lng).toFixed(4)}` : null),
             affected_population: entry.intakeRecord?.affected_population || rer.mission?.affected_population || null,
             hazard_indicators: rer.mission?.risk_indicators || entry.intakeRecord?.hazard_details || [],
             emergency_threshold_minutes: rer.route?.route?.emergency_threshold_minutes || null,
@@ -397,7 +436,7 @@ function serializeEntryForUser(entryDoc, user) {
         };
     } else if (entry.status === 'ORCHESTRATING') {
         missionUpdate = {
-            mission_id: `MSN-${String(entry._id).slice(-6).toUpperCase()}`,
+            mission_id: 'Pending Mission Assignment',
             status: 'MOBILIZING',
             allocation_status: 'PENDING',
             fulfilment_status: null,
@@ -411,49 +450,60 @@ function serializeEntryForUser(entryDoc, user) {
         };
     }
 
-    // Strip internal operational reports, resource allocations, and warehouse details
+    // Extract safe reporter-facing advisory & intake fields before stripping ragReport
+    const rawRag = entry.ragReport || null;
+    const rawPlan = rawRag ? (rawRag.plan || rawRag) : null;
+    const needsClarification = Boolean(rawRag?.needs_clarification || entry.status === 'NEEDS_CLARIFICATION');
+    entry.needsClarification = needsClarification;
+    entry.advisoryMessage = rawPlan?.person_message || rawRag?.person_message || rawPlan?.situation || rawRag?.situation || '';
+
+    if (entry.intakeRecord) {
+        entry.intakeRecord = {
+            incident_type: entry.intakeRecord.incident_type,
+            affected_population: entry.intakeRecord.affected_population,
+            has_valid_coordinates: entry.intakeRecord.has_valid_coordinates,
+            missing_required_fields: entry.intakeRecord.missing_required_fields || [],
+            clarifying_questions: entry.intakeRecord.clarifying_questions || [],
+            clarification_status: entry.intakeRecord.clarification_status,
+            is_ready_for_orchestration: Boolean(entry.intakeRecord.is_ready_for_orchestration)
+        };
+    }
+
+    // Strip internal operational reports, ragReport, resource allocations, PDFs, and warehouse details
+    delete entry.ragReport;
     delete entry.resourceEngineReport;
-    if (missionUpdate) {
+    delete entry.resource_provenance;
+    delete entry.retrieved_documents;
+    delete entry.dispatcher_notes;
+    delete entry.dispatcherNotes;
+    delete entry.provenance;
+    delete entry.sources;
+    delete entry.citations;
+
+    if (!needsClarification && missionUpdate) {
         entry.missionUpdate = missionUpdate;
+        entry.citizenDispatchSummary = {
+            missionId: missionUpdate.mission_id,
+            status: missionUpdate.status,
+            allocationStatus: missionUpdate.allocation_status,
+            fulfilmentStatus: missionUpdate.fulfilment_status,
+            priority: missionUpdate.priority_level,
+            priorityLevel: missionUpdate.priority_level,
+            affectedPopulation: missionUpdate.affected_population,
+            locationSummary: missionUpdate.location_summary,
+            eta: missionUpdate.eta_display,
+            etaMinutes: missionUpdate.eta_minutes,
+            etaDisplay: missionUpdate.eta_display,
+            confirmedResources: missionUpdate.confirmed_resources,
+            dispatchedAt: missionUpdate.dispatch_time,
+            emergencyThresholdMinutes: missionUpdate.emergency_threshold_minutes,
+            emergencyThresholdExceeded: missionUpdate.emergency_threshold_exceeded
+        };
     }
 
     if (entry.disasterReport) {
-        // High-level safe detection status only; no internal classifier confidence or numerical scores
         const { disaster_detected, type } = entry.disasterReport;
         entry.disasterReport = { disaster_detected, type };
-    }
-
-    if (entry.ragReport) {
-        const raw = entry.ragReport;
-        const plan = raw.plan || raw;
-
-        // Reporter-facing fields only
-        if (entry.intakeRecord) {
-            entry.intakeRecord = {
-                incident_type: entry.intakeRecord.incident_type,
-                affected_population: entry.intakeRecord.affected_population,
-                has_valid_coordinates: entry.intakeRecord.has_valid_coordinates,
-                missing_required_fields: entry.intakeRecord.missing_required_fields || [],
-                clarifying_questions: entry.intakeRecord.clarifying_questions || [],
-                clarification_status: entry.intakeRecord.clarification_status,
-                is_ready_for_orchestration: Boolean(entry.intakeRecord.is_ready_for_orchestration)
-            };
-        }
-
-        entry.ragReport = {
-            scenario_id: raw.scenario_id,
-            pipeline: raw.pipeline || 'jev_v3_rag',
-            is_disaster_related: raw.is_disaster_related,
-            needs_clarification: Boolean(raw.needs_clarification),
-            can_proceed_to_rag: Boolean(raw.can_proceed_to_rag),
-            clarifying_questions: raw.clarifying_questions || [],
-            missing_info: raw.missing_info || [],
-            intake_record: entry.intakeRecord,
-            situation: plan.situation || raw.situation || '',
-            person_message: plan.person_message || raw.person_message || '',
-            success: raw.success !== false,
-            status: raw.status || 'PROCESSED'
-        };
     }
 
     return entry;
@@ -557,9 +607,12 @@ router.post('/', protect, async (req, res) => {
         const snippet = primaryText || audioTextVal || 'Emergency Report';
         const conversationTitle = clientConvTitle || (snippet.length > 35 ? snippet.substring(0, 35) + '...' : snippet);
 
+        const entryId = new mongoose.Types.ObjectId();
+        const correlationId = `ENTRY-${entryId}`;
+
         let ragReport = null;
         if (combinedScenario) {
-            ragReport = await generateRagPlan(combinedScenario, undefined, undefined, location);
+            ragReport = await generateRagPlan(combinedScenario, correlationId, undefined, location);
         }
 
         let entryStatus = 'READY_FOR_ASSESSMENT';
@@ -574,12 +627,20 @@ router.post('/', protect, async (req, res) => {
             } else {
                 entryStatus = 'ORCHESTRATING';
                 resourceEngineReport = await callResourceEngine(ragReport, location, {
+                    incident_id: correlationId,
                     affected_population: intakeRecord?.affected_population,
                     incident_type: intakeRecord?.incident_type,
                     hazard_details: intakeRecord?.hazard_details
                 });
                 if (resourceEngineReport && (resourceEngineReport.status === 200 || resourceEngineReport.status === 'SUCCESS' || resourceEngineReport.status === 'COMPLETED' || resourceEngineReport.allocation)) {
                     entryStatus = 'MISSION_ACTIVE';
+                } else {
+                    entryStatus = 'READY_FOR_ASSESSMENT';
+                    resourceEngineReport = resourceEngineReport || {
+                        status: 0,
+                        error: 'ORCHESTRATION_FAILED_OR_NO_LOCATION',
+                        message: 'Location coordinates are required or Resource Engine is temporarily unavailable.'
+                    };
                 }
             }
         }
@@ -592,6 +653,7 @@ router.post('/', protect, async (req, res) => {
         );
 
         const entry = new Entry({
+            _id: entryId,
             user: activeUser?._id,
             conversationId,
             conversationTitle,
@@ -634,6 +696,37 @@ router.get('/', protect, async (req, res) => {
             }
         }
         const entries = await Entry.find(filter).sort({ createdAt: 1 });
+        const stalled = entries.filter(e =>
+            e.status === 'ORCHESTRATING' ||
+            e.resourceEngineReport?.error === 'RESOURCE_ENGINE_UNAVAILABLE' ||
+            e.resourceEngineReport?.status === 0
+        );
+        if (stalled.length > 0) {
+            try {
+                const lmRes = await fetch(`${RESOURCE_ENGINE_URL}/orchestrate/live-missions`, {
+                    signal: AbortSignal.timeout(3000)
+                });
+                if (lmRes.ok) {
+                    const lmData = await lmRes.json();
+                    const byIncident = new Map(
+                        (lmData.live_missions || [])
+                            .filter(m => m.incident_id && m.full_orchestration)
+                            .map(m => [m.incident_id, m.full_orchestration])
+                    );
+                    for (const e of stalled) {
+                        const fo = byIncident.get(`ENTRY-${e._id}`);
+                        if (fo) {
+                            e.resourceEngineReport = fo;
+                            e.markModified('resourceEngineReport');
+                            e.status = 'MISSION_ACTIVE';
+                            await e.save();
+                        }
+                    }
+                }
+            } catch (_) {
+                // Non-blocking reconciliation
+            }
+        }
         res.json(entries.map(e => serializeEntryForUser(e, req.user)));
     } catch (error) {
         res.status(500).json({ message: error.message });
@@ -697,16 +790,23 @@ router.post('/:id/rag', protect, async (req, res) => {
         if (!ragReport.needs_clarification) {
             entry.status = 'ORCHESTRATING';
             const resourceEngineReport = await callResourceEngine(ragReport, entry.location, {
+                incident_id: `ENTRY-${entry._id}`,
                 affected_population: entry.intakeRecord?.affected_population,
                 incident_type: entry.intakeRecord?.incident_type,
                 hazard_details: entry.intakeRecord?.hazard_details
             });
-            if (resourceEngineReport) {
+            if (resourceEngineReport && (resourceEngineReport.status === 200 || resourceEngineReport.status === 'SUCCESS' || resourceEngineReport.status === 'COMPLETED' || resourceEngineReport.allocation)) {
                 entry.resourceEngineReport = resourceEngineReport;
                 entry.markModified('resourceEngineReport');
-                if (resourceEngineReport.status === 200 || resourceEngineReport.status === 'SUCCESS' || resourceEngineReport.status === 'COMPLETED' || resourceEngineReport.allocation) {
-                    entry.status = 'MISSION_ACTIVE';
-                }
+                entry.status = 'MISSION_ACTIVE';
+            } else {
+                entry.resourceEngineReport = resourceEngineReport || {
+                    status: 0,
+                    error: 'ORCHESTRATION_FAILED_OR_NO_LOCATION',
+                    message: 'Location coordinates are required or Resource Engine is temporarily unavailable.'
+                };
+                entry.markModified('resourceEngineReport');
+                entry.status = 'READY_FOR_ASSESSMENT';
             }
         } else {
             entry.status = 'NEEDS_CLARIFICATION';
@@ -722,7 +822,7 @@ router.post('/:id/rag', protect, async (req, res) => {
 // POST user clarification answer for an entry
 router.post('/:id/clarify', protect, async (req, res) => {
     try {
-        const { clarification, affected_population, incident_type, hazard_details } = req.body;
+        const { clarification, affected_population, incident_type, hazard_details, time_since_incident } = req.body;
 
         let parsedPopulation = null;
         if (affected_population !== undefined && affected_population !== null && affected_population !== '') {
@@ -733,7 +833,8 @@ router.post('/:id/clarify', protect, async (req, res) => {
         }
 
         const hasClarificationText = clarification && clarification.trim();
-        if (!hasClarificationText && parsedPopulation == null && !incident_type) {
+        const hasHazardDetails = Array.isArray(hazard_details) && hazard_details.length > 0;
+        if (!hasClarificationText && parsedPopulation == null && !incident_type && !hasHazardDetails && !time_since_incident) {
             return res.status(400).json({ message: 'Missing clarification or intake data' });
         }
 
@@ -764,6 +865,9 @@ router.post('/:id/clarify', protect, async (req, res) => {
         if (hasClarificationText) clarificationParts.push(clarification.trim());
         if (incident_type) clarificationParts.push(`Hazard type: ${incident_type}`);
         if (parsedPopulation != null) clarificationParts.push(`Affected population: ${parsedPopulation} people`);
+        if (time_since_incident && String(time_since_incident).trim()) {
+            clarificationParts.push(`Time since incident: ${String(time_since_incident).trim()}`);
+        }
         if (Array.isArray(hazard_details) && hazard_details.length > 0) {
             clarificationParts.push(`Hazard details: ${hazard_details.join(', ')}`);
         }
@@ -772,7 +876,8 @@ router.post('/:id/clarify', protect, async (req, res) => {
         const extraData = {
             affected_population: parsedPopulation,
             incident_type: incident_type,
-            hazard_details: hazard_details
+            hazard_details: hazard_details,
+            time_since_incident: time_since_incident || undefined
         };
 
         const ragReport = await generateRagPlan(
@@ -800,6 +905,7 @@ router.post('/:id/clarify', protect, async (req, res) => {
         if (!ragReport.needs_clarification && ragReport.can_proceed_to_rag) {
             entry.status = 'ORCHESTRATING';
             const resourceEngineReport = await callResourceEngine(ragReport, entry.location, {
+                incident_id: `ENTRY-${entry._id}`,
                 affected_population: parsedPopulation || entry.intakeRecord?.affected_population,
                 incident_type: incident_type || entry.intakeRecord?.incident_type,
                 hazard_details: hazard_details || entry.intakeRecord?.hazard_details

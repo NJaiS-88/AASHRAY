@@ -25,6 +25,7 @@ if hasattr(sys.stdout, "reconfigure"):
 if hasattr(sys.stderr, "reconfigure"):
     sys.stderr.reconfigure(encoding="utf-8", errors="replace")
 import json
+import difflib
 import re
 import requests
 from typing import List, Dict, Any, Optional
@@ -177,6 +178,60 @@ def _call_llm(prompt: str) -> Optional[Dict[str, Any]]:
     return None
 
 
+
+_HAZARD_STEM_PATTERNS = [
+    ("flooding_waterlogging", r"\b(?:waterlog\w*|water\s*log\w*|flood\w*|water\s*rising|submerg\w*|inundat\w*|deluge|marooned)\b"),
+    ("building_collapse", r"\b(?:slab\s+fell|slab\s+fall|collaps\w*|rubble|building\s+fell|wall\s+collaps\w*|structure\s+collaps\w*|trapped\s+under\s+rubble|debris\s+fell|crushed\s+under)\b"),
+    ("landslide", r"\b(?:landslid\w*|mudslid\w*|rockfall\w*|slope\s+failure)\b"),
+    ("fire", r"\b(?:fire|blaze|burning|flames|smoke\s+filling|explo[sd]\w*|blast)\b"),
+    ("cyclone_storm", r"\b(?:cyclon\w*|hurrican\w*|typhoon\w*|severe\s+storm|gale)\b"),
+    ("earthquake", r"\b(?:earthquak\w*|tremor\w*|quake|aftershock\w*|seismic)\b"),
+    ("road_accident", r"\b(?:car\s+crash|bus\s+crash|road\s+accident|collision|overturned\s+vehicle|accident\w*|derailment)\b"),
+    ("medical_emergency", r"\b(?:heart\s+attack|cardiac|stroke|unconscious|cpr|severe\s+bleed\w*|profuse\s+bleed\w*)\b"),
+    ("electrical_or_utility_hazard", r"\b(?:wire[s]?|power\s*line[s]?|electroc\w*|electric(?:al)?\s*(?:pole|wire|hazard)|transformer|tree\s+fell|fallen\s+tree|blocked\s+(?:the\s+)?road)\b"),
+]
+
+_HAZARD_VOCAB_MAP = {
+    "waterlogging": "flooding_waterlogging",
+    "waterlogged": "flooding_waterlogging",
+    "flooding": "flooding_waterlogging",
+    "flooded": "flooding_waterlogging",
+    "submerged": "flooding_waterlogging",
+    "inundated": "flooding_waterlogging",
+    "collapse": "building_collapse",
+    "collapsed": "building_collapse",
+    "rubble": "building_collapse",
+    "landslide": "landslide",
+    "mudslide": "landslide",
+    "rockfall": "landslide",
+    "earthquake": "earthquake",
+    "tremors": "earthquake",
+    "cyclone": "cyclone_storm",
+    "hurricane": "cyclone_storm",
+    "typhoon": "cyclone_storm",
+    "explosion": "fire",
+    "accident": "road_accident",
+    "collision": "road_accident",
+    "electrocution": "electrical_or_utility_hazard",
+    "transformer": "electrical_or_utility_hazard",
+    "unconscious": "medical_emergency",
+    "cardiac": "medical_emergency",
+}
+_HAZARD_VOCAB_KEYS = list(_HAZARD_VOCAB_MAP.keys())
+
+
+def match_hazard_type(text: str) -> str:
+    """Two-pass hazard matcher: Pass 1 stem regex, Pass 2 difflib fuzzy match on tokens >= 5 chars (cutoff >= 0.80)."""
+    t_low = (text or "").lower()
+    for haz_type, pat in _HAZARD_STEM_PATTERNS:
+        if re.search(pat, t_low):
+            return haz_type
+    for tok in re.findall(r"[a-z]{5,}", t_low):
+        hits = difflib.get_close_matches(tok, _HAZARD_VOCAB_KEYS, n=1, cutoff=0.80)
+        if hits:
+            return _HAZARD_VOCAB_MAP[hits[0]]
+    return "other_or_unknown"
+
 def extract_intake_record(
     query: str,
     coordinates: Optional[Dict[str, Any]] = None,
@@ -220,7 +275,10 @@ def extract_intake_record(
         "kalyan", "navi mumbai", "bengaluru", "delhi", "chennai", "kolkata", "hyderabad",
         "mg road", "metro pillar", "sector", "colony", "nagar", "block", "street", "road"
     ]
-    has_named_location = any(re.search(rf"\b{re.escape(loc)}\b", text_lower) for loc in named_locations)
+    coord_address = ""
+    if coordinates and isinstance(coordinates, dict):
+        coord_address = str(coordinates.get("address") or coordinates.get("name") or "").strip()
+    has_named_location = bool(coord_address) or any(re.search(rf"\b{re.escape(loc)}\b", text_lower) for loc in named_locations)
     location_known = has_valid_coords or has_named_location or bool(re.search(r"\b(?:in|at|near|beside)\s+(?:my\s+|our\s+|the\s+)?(?:locality|area|neighborhood|building|street|colony|block|society)\b", text_lower))
 
     # 3. Incident hazard detection
@@ -229,27 +287,12 @@ def extract_intake_record(
         cand = str(follow_up_data.get("incident_type")).strip().lower()
         if cand in [
             "flooding_waterlogging", "building_collapse", "landslide",
-            "fire", "cyclone_storm", "earthquake", "road_accident", "medical_emergency"
+            "fire", "cyclone_storm", "earthquake", "road_accident", "medical_emergency", "electrical_or_utility_hazard"
         ]:
             incident_type = cand
 
     if incident_type == "other_or_unknown":
-        if re.search(r"\b(?:waterlogg?ing|water\s*log(?:ged)?|flood(?:ing|s)?|water\s*rising|submerged|inundat(?:ed|ion)?|deluge)\b", text_lower):
-            incident_type = "flooding_waterlogging"
-        elif re.search(r"\b(?:slab\s+fell|slab\s+fall|collapse[ds]?|rubble|building\s+fell|wall\s+collapse|structure\s+collapse|trapped\s+under\s+rubble|debris\s+fell|crushed\s+under)\b", text_lower):
-            incident_type = "building_collapse"
-        elif re.search(r"\b(?:landslide[s]?|mudslide[s]?|rockfall[s]?|slope\s+failure)\b", text_lower):
-            incident_type = "landslide"
-        elif re.search(r"\b(?:fire|blaze|burning|flames|smoke\s+filling|explosion)\b", text_lower):
-            incident_type = "fire"
-        elif re.search(r"\b(?:cyclone|hurricane|typhoon|severe\s+storm|gale)\b", text_lower):
-            incident_type = "cyclone_storm"
-        elif re.search(r"\b(?:earthquake|tremor[s]?|quake|aftershock)\b", text_lower):
-            incident_type = "earthquake"
-        elif re.search(r"\b(?:car\s+crash|bus\s+crash|road\s+accident|collision|overturned\s+vehicle)\b", text_lower):
-            incident_type = "road_accident"
-        elif re.search(r"\b(?:heart\s+attack|cardiac|stroke|unconscious|cpr|severe\s+bleed(?:ing)?|profuse\s+bleed(?:ing)?)\b", text_lower):
-            incident_type = "medical_emergency"
+        incident_type = match_hazard_type(full_text)
 
     # 4. Population extraction
     affected_population = None
@@ -277,23 +320,41 @@ def extract_intake_record(
         if re.search(r"\b(?:around|approx(?:imately)?|about|estimated?|nearly)\b", text_lower):
             affected_population_is_estimate = True
 
-    # 5. Determine missing operational fields
+    # 5. Determine missing operational fields (general across all hazard types)
+    is_follow_up = bool(follow_up_answer and follow_up_answer.strip()) or bool(
+        follow_up_data and any(v is not None and v != "" and v != [] for v in follow_up_data.values())
+    )
+    has_vague_relative_location = bool(re.search(
+        r"\b(?:in|at|near|around)\s+(?:my|our)\s+(?:area|srea|locality|neighborhood|neighbourhood|place|street)|\b(?:near me|around here|right here)\b",
+        text_lower
+    ))
+    has_operational_detail = bool(re.search(
+        r"\b(?:trapped|pinned|under\s+debris|under\s+rubble|bleeding|fracture|unconscious|injur(?:ed|ies)|"
+        r"waist[- ]deep|chest[- ]deep|knee[- ]deep|ground\s+floor|rooftop|terrace|stranded|marooned|submerged|"
+        r"live\s+wire|sparking|short\s+circuit|electrocution|spreading|smoke|flames|blocked\s+access|highway|"
+        r"evacuat(?:e|ion)|boats?|ambulance)\b",
+        text_lower
+    ))
+
     missing_required_fields = []
     if incident_type == "other_or_unknown":
         missing_required_fields.append("hazard_type")
-    # Location is satisfied if GPS coordinates are valid OR named location exists
+    # Location is satisfied whenever valid GPS coordinates or a named/captured location is present
     if not (has_valid_coords or has_named_location):
         missing_required_fields.append("location")
     # Affected population must be known (> 0)
     if affected_population is None or affected_population <= 0:
         missing_required_fields.append("affected_population")
+    # Require concrete operational/situational context on initial intake for any hazard type
+    if not is_follow_up and incident_type != "other_or_unknown" and not has_operational_detail:
+        missing_required_fields.append("operational_context")
 
     # 6. Generate precise clarifying questions
     clarifying_questions = []
     if "hazard_type" in missing_required_fields:
         clarifying_questions.append("What type of emergency or hazard is occurring (e.g. flooding, building collapse, fire, landslide)?")
     if "location" in missing_required_fields:
-        clarifying_questions.append("What is your exact location or nearby landmark so emergency responders can locate you?")
+        clarifying_questions.append("What is the exact street, building, or nearby landmark so emergency responders can locate the site?")
     if "affected_population" in missing_required_fields:
         if incident_type == "building_collapse":
             clarifying_questions.append("Approximately how many people are affected or trapped under rubble?")
@@ -303,13 +364,28 @@ def extract_intake_record(
             clarifying_questions.append("Approximately how many people are affected or trapped inside?")
         else:
             clarifying_questions.append("Approximately how many people are affected or in immediate danger?")
+    if "operational_context" in missing_required_fields:
+        if incident_type == "building_collapse":
+            clarifying_questions.append("When did the collapse occur, are people trapped under debris or conscious/injured, and are there gas/electrical hazards?")
+        elif incident_type == "flooding_waterlogging":
+            clarifying_questions.append("When did the flooding start, how deep is the water, are people stranded, and are there live electrical hazards?")
+        elif incident_type == "fire":
+            clarifying_questions.append("When did the fire start, is anyone trapped inside or injured, and is it spreading to nearby structures?")
+        elif incident_type == "landslide":
+            clarifying_questions.append("When did the landslide occur, is anyone trapped or injured, and are access roads blocked?")
+        elif incident_type == "cyclone_storm":
+            clarifying_questions.append("When did the cyclone damage occur, are shelters/roofs damaged, and is anyone injured or stranded?")
+        elif incident_type == "electrical_or_utility_hazard":
+            clarifying_questions.append("When did the hazard occur, are there live/sparking power lines or injured people, and is access blocked?")
+        else:
+            clarifying_questions.append("When did the incident start, is anyone injured or trapped, and is emergency vehicle access blocked?")
 
     is_ready_for_orchestration = (len(missing_required_fields) == 0)
     clarification_status = "complete" if is_ready_for_orchestration else "needs_clarification"
 
     return {
         "incident_type": incident_type,
-        "incident_location": "GPS Coordinates" if has_valid_coords else (full_text if has_named_location else None),
+        "incident_location": coord_address or ("GPS Coordinates" if has_valid_coords else (full_text if has_named_location else None)),
         "latitude": lat,
         "longitude": lng,
         "has_valid_coordinates": has_valid_coords,
@@ -336,7 +412,9 @@ def _deterministic_pre_rag_fallback(
     Guarantees reliable classification, question generation, and escalation logic.
     """
     full_text = query
-    is_re_evaluation = bool(follow_up_answer and follow_up_answer.strip())
+    is_re_evaluation = bool(follow_up_answer and follow_up_answer.strip()) or bool(
+        follow_up_data and any(v is not None and v != "" and v != [] for v in follow_up_data.values())
+    )
     if is_re_evaluation:
         full_text = f"{query}\nCaller clarification: {follow_up_answer}"
 

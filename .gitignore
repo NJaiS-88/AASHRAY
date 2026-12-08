@@ -11,6 +11,7 @@ build/
 !.env.example
 *.env
 *.env.*
+ml_service/.env
 
 
 # Python & Virtual Envs
@@ -20,6 +21,9 @@ ENV/
 __pycache__/
 *.pyc
 *.pyo
+.pytest_cache/
+ml_service/knowledge_base/vector_store/
+*.sqlite3
 
 # IDEs & OS
 .DS_Store

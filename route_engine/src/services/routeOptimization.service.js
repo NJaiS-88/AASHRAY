@@ -46,44 +46,21 @@ export async function optimizeRoutePipeline({
   missionId = null,
   options = {}
 }) {
-  // 1. Candidate routes from Google Routes API
-  const candidateRoutes = await getCandidateRoutes({
-    origin: source,
-    destination: destination
-  });
-
-  // Extract all coordinates from routes to establish an accurate bounding box
-  const allPoints = [];
-  for (const r of candidateRoutes) {
-    if (r.encodedPolyline) {
-      try {
-        const decoded = polyline.decode(r.encodedPolyline);
-        allPoints.push(...decoded);
-      } catch (e) {
-        // ignore decode failure for bounding box
-      }
-    }
-  }
-
-  // 2. Determine geographic bounding box
+  // 1 & 2 & 3. Compute corridor bbox and run candidate routes + road incidents in parallel
   const bbox = calculateBoundingBox({
     origin: source,
     destination: destination,
-    points: allPoints,
-    paddingDegrees: 0.03 // ~3.3km buffer
+    points: [],
+    paddingDegrees: 0.03
   });
 
-  // 3. OpenWeb Ninja call (single centralized service call)
-  let incidents = [];
-  try {
-    incidents = await getRoadIncidents({
-      bottomLeft: bbox.bottomLeft,
-      topRight: bbox.topRight
-    });
-  } catch (err) {
-    console.warn('OpenWeb Ninja incidents fetch failed or unavailable:', err.message);
-    incidents = [];
-  }
+  const [candidateRoutes, incidents] = await Promise.all([
+    getCandidateRoutes({ origin: source, destination: destination }),
+    getRoadIncidents({ bottomLeft: bbox.bottomLeft, topRight: bbox.topRight }).catch((err) => {
+      console.warn('OpenWeb Ninja incidents fetch failed or unavailable:', err.message);
+      return [];
+    })
+  ]);
 
   // 4. Store/update road-condition evidence
   let storedEvidences = [];

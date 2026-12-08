@@ -188,58 +188,48 @@ class RouteEngineClient:
         for i in range(len(waypoints) - 1):
             legs_to_plan.append((i, waypoints[i], waypoints[i + 1]))
 
+        from concurrent.futures import ThreadPoolExecutor
         planned_legs: list[RouteLeg] = []
-        client = self.http_client or httpx.Client(timeout=self.timeout)
+        client = self.http_client or httpx.Client(timeout=min(self.timeout, 8.0))
         should_close_client = self.http_client is None
 
+        def _fetch_leg(item):
+            leg_index, (src_type, src_id, src_loc), (dst_type, dst_id, dst_loc) = item
+            route_engine_mission_id = leg_mission_id(routing_inputs.mission_id, leg_index)
+            payload: dict[str, Any] = {
+                "source": {"latitude": src_loc.latitude, "longitude": src_loc.longitude},
+                "destination": {"latitude": dst_loc.latitude, "longitude": dst_loc.longitude},
+                "missionId": route_engine_mission_id,
+                "resourceId": routing_inputs.responder_id,
+            }
+            mapped_vehicle = map_responder_vehicle_type(routing_inputs.vehicle_type)
+            if mapped_vehicle:
+                payload["resourceType"] = mapped_vehicle
+            mapped_priority = map_priority(routing_inputs.priority)
+            if mapped_priority:
+                payload["priority"] = mapped_priority
+            resp = client.post(f"{self.base_url.rstrip('/')}/api/routes/optimize", json=payload)
+            return item, route_engine_mission_id, resp
+
         try:
-            for leg_index, (src_type, src_id, src_loc), (dst_type, dst_id, dst_loc) in legs_to_plan:
-                route_engine_mission_id = leg_mission_id(
-                    routing_inputs.mission_id,
-                    leg_index,
-                )
+            if len(legs_to_plan) > 1 and self.http_client is None:
+                with ThreadPoolExecutor(max_workers=min(6, len(legs_to_plan))) as pool:
+                    leg_responses = list(pool.map(_fetch_leg, legs_to_plan))
+            else:
+                leg_responses = [_fetch_leg(item) for item in legs_to_plan]
+        except httpx.RequestError as exc:
+            logger.warning("Route Engine connection failed: %s", exc)
+            if should_close_client:
+                client.close()
+            return RouteBoundaryResult(
+                status="ROUTE_ENGINE_NOT_CONNECTED",
+                routing_inputs=routing_inputs,
+                route=None,
+                message=f"Route Engine connection failed: {exc}",
+            )
 
-                payload: dict[str, Any] = {
-                    "source": {
-                        "latitude": src_loc.latitude,
-                        "longitude": src_loc.longitude,
-                    },
-                    "destination": {
-                        "latitude": dst_loc.latitude,
-                        "longitude": dst_loc.longitude,
-                    },
-                    "missionId": route_engine_mission_id,
-                    "resourceId": routing_inputs.responder_id,
-                }
-
-                mapped_vehicle = map_responder_vehicle_type(routing_inputs.vehicle_type)
-                if mapped_vehicle:
-                    payload["resourceType"] = mapped_vehicle
-
-                mapped_priority = map_priority(routing_inputs.priority)
-                if mapped_priority:
-                    payload["priority"] = mapped_priority
-
-                try:
-                    response = client.post(
-                        f"{self.base_url.rstrip('/')}/api/routes/optimize",
-                        json=payload,
-                    )
-                except httpx.RequestError as exc:
-                    logger.warning(
-                        "Route Engine connection failed on leg %d: %s",
-                        leg_index,
-                        exc,
-                    )
-                    return RouteBoundaryResult(
-                        status="ROUTE_ENGINE_NOT_CONNECTED",
-                        routing_inputs=routing_inputs,
-                        route=None,
-                        message=(
-                            f"Route Engine connection failed at leg {leg_index} "
-                            f"({src_id} -> {dst_id}): {exc}"
-                        ),
-                    )
+        try:
+            for (leg_index, (src_type, src_id, src_loc), (dst_type, dst_id, dst_loc)), route_engine_mission_id, response in leg_responses:
 
                 if response.status_code == 400:
                     try:
@@ -286,18 +276,29 @@ class RouteEngineClient:
                 rejected_routes_data = data.get("rejectedRoutes") or []
                 decision_reasons_data = data.get("decisionReasons") or []
 
+                leg_id = f"L{leg_index + 1}"
                 formatted_backups = []
-                for b in backup_routes_data:
+                for idx, b in enumerate(backup_routes_data):
                     b_poly = b.get("encodedPolyline")
                     b_coords = decode_polyline(b_poly) if b_poly else []
                     b_score = b.get("score")
+                    b_route_id = b.get("routeId", f"backup-{leg_index}")
+                    b_dur_min = round((b.get("durationSeconds") or 0) / 60.0, 2)
                     formatted_backups.append({
-                        "route_id": b.get("routeId", f"backup-{leg_index}"),
+                        "route_id": b_route_id,
+                        "candidate_key": f"{leg_id}::{b_route_id}::{idx}",
                         "selection_status": "FEASIBLE_ALTERNATIVE",
                         "status": "FEASIBLE_ALTERNATIVE",
                         "leg_index": leg_index,
+                        "leg_id": leg_id,
+                        "origin_id": src_id,
+                        "origin_label": src_id,
+                        "destination_id": dst_id,
+                        "destination_label": dst_id,
                         "distance_km": round((b.get("distanceMeters") or 0) / 1000.0, 2),
-                        "estimated_time_minutes": round((b.get("durationSeconds") or 0) / 60.0, 2),
+                        "estimated_time_minutes": b_dur_min,
+                        "duration_min": b_dur_min,
+                        "eta_min": b_dur_min,
                         "risk_score": b_score,
                         "rejection_reason": None,
                         "encoded_polyline": b_poly,
@@ -305,16 +306,26 @@ class RouteEngineClient:
                     })
 
                 formatted_rejected = []
-                for r in rejected_routes_data:
+                for idx, r in enumerate(rejected_routes_data):
                     r_poly = r.get("encodedPolyline")
                     r_coords = decode_polyline(r_poly) if r_poly else []
+                    r_route_id = r.get("routeId", f"rejected-{leg_index}")
+                    r_dur_min = round((r.get("durationSeconds") or 0) / 60.0, 2)
                     formatted_rejected.append({
-                        "route_id": r.get("routeId", f"rejected-{leg_index}"),
+                        "route_id": r_route_id,
+                        "candidate_key": f"{leg_id}::{r_route_id}::{idx}",
                         "selection_status": "REJECTED",
                         "status": "REJECTED",
                         "leg_index": leg_index,
+                        "leg_id": leg_id,
+                        "origin_id": src_id,
+                        "origin_label": src_id,
+                        "destination_id": dst_id,
+                        "destination_label": dst_id,
                         "distance_km": round((r.get("distanceMeters") or 0) / 1000.0, 2),
-                        "estimated_time_minutes": round((r.get("durationSeconds") or 0) / 60.0, 2),
+                        "estimated_time_minutes": r_dur_min,
+                        "duration_min": r_dur_min,
+                        "eta_min": r_dur_min,
                         "risk_score": r.get("score"),
                         "rule_violated": r.get("ruleViolated") or r.get("blockingCondition"),
                         "evidence_source": r.get("evidenceSource") or "RoadConditionEngine",

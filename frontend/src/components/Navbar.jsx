@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { 
   ShieldAlert, 
@@ -19,6 +19,25 @@ export default function Navbar({ currentPortal }) {
   const logout = useAuthStore((state) => state.logout);
   const location = useLocation();
   const navigate = useNavigate();
+  const [profileOpen, setProfileOpen] = useState(false);
+  const profileRef = useRef(null);
+
+  useEffect(() => {
+    const handleOutside = (e) => {
+      if (profileRef.current && !profileRef.current.contains(e.target)) {
+        setProfileOpen(false);
+      }
+    };
+    const handleEsc = (e) => {
+      if (e.key === 'Escape') setProfileOpen(false);
+    };
+    document.addEventListener('mousedown', handleOutside);
+    document.addEventListener('keydown', handleEsc);
+    return () => {
+      document.removeEventListener('mousedown', handleOutside);
+      document.removeEventListener('keydown', handleEsc);
+    };
+  }, []);
 
   const handleLogout = async () => {
     try {
@@ -36,13 +55,13 @@ export default function Navbar({ currentPortal }) {
 
   return (
     <header 
-      className="sticky top-0 z-40 w-full border-b backdrop-blur-xs transition"
+      className="sticky top-0 z-50 w-full border-b backdrop-blur-xs transition"
       style={{ 
         background: 'rgba(255, 255, 255, 0.95)', 
         borderColor: 'var(--border)' 
       }}
     >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-15 flex items-center justify-between gap-4">
+      <div className="w-full px-6 h-15 flex items-center justify-between gap-4">
         
         {/* Brand & Portal Identity */}
         <div className="flex items-center gap-3">
@@ -66,26 +85,16 @@ export default function Navbar({ currentPortal }) {
             </div>
           </Link>
 
-          {/* Portal Badge */}
-          {user && (
+          {/* Portal Badge (Citizen Portal only) */}
+          {user && !isAdminPortal && (
             <div className="hidden sm:flex items-center pl-3 border-l border-slate-200">
-              {isAdminPortal ? (
-                <span 
-                  className="px-2.5 py-0.5 rounded-full text-xs font-semibold border flex items-center gap-1.5"
-                  style={{ background: '#EEF2FF', borderColor: '#C7D2FE', color: 'var(--brand)' }}
-                >
-                  <Activity className="w-3.5 h-3.5 text-indigo-600" />
-                  Operations Command
-                </span>
-              ) : (
-                <span 
-                  className="px-2.5 py-0.5 rounded-full text-xs font-semibold border flex items-center gap-1.5"
-                  style={{ background: '#ECFDF5', borderColor: '#A7F3D0', color: '#065F46' }}
-                >
-                  <HeartHandshake className="w-3.5 h-3.5 text-emerald-600" />
-                  Citizen Portal
-                </span>
-              )}
+              <span 
+                className="px-2.5 py-0.5 rounded-full text-xs font-semibold border flex items-center gap-1.5"
+                style={{ background: '#ECFDF5', borderColor: '#A7F3D0', color: '#065F46' }}
+              >
+                <HeartHandshake className="w-3.5 h-3.5 text-emerald-600" />
+                Citizen Portal
+              </span>
             </div>
           )}
         </div>
@@ -135,17 +144,62 @@ export default function Navbar({ currentPortal }) {
                 </span>
               </div>
 
-              <span 
-                className="w-8 h-8 rounded-full border flex items-center justify-center font-bold text-xs"
-                style={{ 
-                  background: isAdmin ? 'var(--primary-soft)' : '#F1F5F9',
-                  borderColor: isAdmin ? 'var(--brand-muted)' : '#CBD5E1',
-                  color: isAdmin ? 'var(--brand)' : '#475569'
-                }}
-                title={`${user.name || user.email} (${user.role})`}
-              >
-                {(user.name ? user.name[0] : (user.email ? user.email[0] : 'U')).toUpperCase()}
-              </span>
+              <div className="relative" ref={profileRef}>
+                <button
+                  type="button"
+                  onClick={() => setProfileOpen((v) => !v)}
+                  aria-expanded={profileOpen}
+                  aria-label="Account profile"
+                  className="w-8 h-8 rounded-full border flex items-center justify-center font-bold text-xs cursor-pointer transition hover:ring-2 hover:ring-indigo-300 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                  style={{ 
+                    background: isAdmin ? 'var(--primary-soft)' : '#F1F5F9',
+                    borderColor: isAdmin ? 'var(--brand-muted)' : '#CBD5E1',
+                    color: isAdmin ? 'var(--brand)' : '#475569'
+                  }}
+                  title={`${user.name || user.email} (${user.role})`}
+                >
+                  {(user.name ? user.name[0] : (user.email ? user.email[0] : 'U')).toUpperCase()}
+                </button>
+
+                {profileOpen && (
+                  <div
+                    className="absolute right-0 mt-2 w-64 rounded-xl border bg-white shadow-lg p-3.5 z-50 text-xs"
+                    style={{ borderColor: 'var(--border)' }}
+                  >
+                    <div className="flex items-center gap-2.5 pb-2.5 mb-2.5 border-b" style={{ borderColor: 'var(--border)' }}>
+                      <div
+                        className="w-9 h-9 rounded-full border flex items-center justify-center font-bold text-sm shrink-0"
+                        style={{
+                          background: isAdmin ? 'var(--primary-soft)' : '#F1F5F9',
+                          borderColor: isAdmin ? 'var(--brand-muted)' : '#CBD5E1',
+                          color: isAdmin ? 'var(--brand)' : '#475569'
+                        }}
+                      >
+                        {(user.name ? user.name[0] : (user.email ? user.email[0] : 'U')).toUpperCase()}
+                      </div>
+                      <div className="min-w-0">
+                        <div className="font-bold text-slate-900 truncate">{user.name || 'AASHRAY User'}</div>
+                        <div className="text-[11px] text-slate-500 truncate">{user.email}</div>
+                      </div>
+                    </div>
+                    <div className="space-y-1.5 text-[11px]">
+                      <div className="flex items-center justify-between">
+                        <span className="text-slate-500">Role</span>
+                        <span className="font-semibold text-slate-800">
+                          {user.role === 'admin' ? 'Authorized Administrator' : 'Verified Citizen'}
+                        </span>
+                      </div>
+                      <div className="flex items-center justify-between">
+                        <span className="text-slate-500">Session</span>
+                        <span className="inline-flex items-center gap-1 font-semibold text-emerald-700">
+                          <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
+                          Active Session
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                )}
+              </div>
 
               <button
                 onClick={handleLogout}

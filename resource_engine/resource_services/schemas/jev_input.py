@@ -46,3 +46,5 @@ class JevOrchestrationRequest(BaseModel):
     estimated_duration_hours: float = Field(gt=0, default=24.0)
     hazard_details: list[str] = Field(default_factory=list)
     jev_triage: JevTriage
+    resource_provenance: dict[str, list[dict]] = Field(default_factory=dict)
+    retrieved_documents: list[dict] = Field(default_factory=list)

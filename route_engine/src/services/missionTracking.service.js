@@ -1,4 +1,4 @@
-import prisma from '../config/prisma.js';
+import prisma, { isPrismaCircuitOpen, tripPrismaCircuit } from '../config/prisma.js';
 
 /**
  * Mission Tracking Integration Service
@@ -116,6 +116,9 @@ export async function persistMissionRouteState({
   };
   inMemoryMissionStore.set(missionId, memoryRecord);
 
+  if (isPrismaCircuitOpen()) {
+    return memoryRecord;
+  }
   try {
     const upsertPromise = prisma.missionRouteState.upsert({
       where: { missionId },
@@ -167,6 +170,7 @@ export async function persistMissionRouteState({
     inMemoryMissionStore.set(missionId, record);
     return record;
   } catch (err) {
+    tripPrismaCircuit();
     console.warn('Database persistence unavailable, retaining mission state in resilient store:', err.message);
     return memoryRecord;
   }

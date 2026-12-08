@@ -137,6 +137,8 @@ class OrchestrationResult(BaseModel):
     parent_mission_id: str | None = None
 
     sub_missions: list["OrchestrationResult"] = Field(default_factory=list)
+    resource_provenance: dict[str, list[dict]] = Field(default_factory=dict)
+    retrieved_documents: list[dict] = Field(default_factory=list)
 
 
 OrchestrationResult.model_rebuild()

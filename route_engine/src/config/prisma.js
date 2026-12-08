@@ -10,4 +10,14 @@ const prisma = new PrismaClient({
     adapter,
 });
 
-export default prisma;
+let prismaCircuitUntil = 0;
+
+export function isPrismaCircuitOpen() {
+    return Date.now() < prismaCircuitUntil;
+}
+
+export function tripPrismaCircuit(cooldownMs = 5 * 60 * 1000) {
+    prismaCircuitUntil = Date.now() + cooldownMs;
+}
+
+export default prisma;

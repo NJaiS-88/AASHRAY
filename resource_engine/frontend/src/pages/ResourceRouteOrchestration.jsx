@@ -74,6 +74,18 @@ export default function ResourceRouteOrchestration() {
   const [liveMissions, setLiveMissions] = useState([]);
   const [errorMsg, setErrorMsg] = useState(null);
   const [executionHistory, setExecutionHistory] = useState([]);
+  const [showRawCsv, setShowRawCsv] = useState(false);
+  const [showAllAllocations, setShowAllAllocations] = useState(false);
+  const [activeCitation, setActiveCitation] = useState(null);
+  const [showAllSopPdfs, setShowAllSopPdfs] = useState(false);
+  const [selectedWarehouseId, setSelectedWarehouseId] = useState(null);
+  useEffect(() => {
+    setShowAllAllocations(false);
+    setActiveCitation(null);
+    setSelectedWarehouseId(null);
+  }, [selectedIncidentIndex]);
+  const [selectedByLegByIncident, setSelectedByLegByIncident] = useState({});
+  const [originalLegsByIncident, setOriginalLegsByIncident] = useState({});
 
   // Fetch live citizen-submitted missions from backend continuously
   useEffect(() => {
@@ -490,20 +502,68 @@ export default function ResourceRouteOrchestration() {
               </span>
             </div>
 
-            <p className="text-xs mb-3" style={{ color: 'var(--muted-text)' }}>
-              Editable real-time crisis batch scenario data:
-            </p>
-
-            <div className="relative mb-4">
-              <textarea
-                value={csvRaw}
-                onChange={(e) => setCsvRaw(e.target.value)}
-                rows={5}
-                className="w-full p-3 text-xs font-mono rounded-xl border outline-none transition resize-none leading-relaxed"
-                style={{ background: 'var(--bg-secondary)', borderColor: 'var(--border)', color: 'var(--heading-text)' }}
-                placeholder="incident_id,incident_type,locality_name,latitude,longitude..."
-              />
+            <div className="flex items-center justify-between mb-2.5">
+              <p className="text-xs" style={{ color: 'var(--muted-text)' }}>
+                {showRawCsv ? 'Edit raw batch scenario CSV:' : 'Configured crisis batch scenarios:'}
+              </p>
+              <button
+                type="button"
+                onClick={() => setShowRawCsv(v => !v)}
+                className="px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition cursor-pointer"
+                style={{ background: 'var(--bg-secondary)', borderColor: 'var(--border)', color: 'var(--brand)' }}
+              >
+                {showRawCsv ? 'Done Editing' : 'Edit Raw CSV'}
+              </button>
             </div>
+
+            {showRawCsv ? (
+              <div className="relative mb-4">
+                <textarea
+                  value={csvRaw}
+                  onChange={(e) => setCsvRaw(e.target.value)}
+                  rows={5}
+                  className="w-full p-3 text-xs font-mono rounded-xl border outline-none transition resize-none leading-relaxed"
+                  style={{ background: 'var(--bg-secondary)', borderColor: 'var(--border)', color: 'var(--heading-text)' }}
+                  placeholder="incident_id,incident_type,locality_name,latitude,longitude..."
+                />
+              </div>
+            ) : (
+              <div className="mb-4 rounded-xl border overflow-x-auto" style={{ borderColor: 'var(--border)', background: 'var(--bg-secondary)' }}>
+                <table className="w-full text-left border-collapse text-[11px]">
+                  <thead>
+                    <tr className="border-b" style={{ borderColor: 'var(--border)', color: 'var(--muted-text)' }}>
+                      <th className="py-1.5 px-2 font-semibold">Scenario</th>
+                      <th className="py-1.5 px-2 font-semibold">Type</th>
+                      <th className="py-1.5 px-2 font-semibold">Pop</th>
+                      <th className="py-1.5 px-2 font-semibold">Sev/Urg</th>
+                      <th className="py-1.5 px-2 font-semibold">Priority</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {parsedRows.map((r, i) => (
+                      <tr key={r.incident_id || i} className="border-b last:border-b-0" style={{ borderColor: 'var(--border)' }}>
+                        <td className="py-1.5 px-2 font-mono font-semibold whitespace-nowrap" style={{ color: 'var(--heading-text)' }}>
+                          <div>{r.locality_name || r.incident_id}</div>
+                          <div className="text-[9px]" style={{ color: 'var(--muted-text)' }}>{r.incident_id}</div>
+                        </td>
+                        <td className="py-1.5 px-2 whitespace-nowrap" style={{ color: 'var(--body-text)' }}>{r.incident_type}</td>
+                        <td className="py-1.5 px-2 font-mono" style={{ color: 'var(--heading-text)' }}>{r.affected_population}</td>
+                        <td className="py-1.5 px-2 font-mono whitespace-nowrap" style={{ color: 'var(--body-text)' }}>{r.severity} / {r.urgency}</td>
+                        <td className="py-1.5 px-2">
+                          <span className="px-1.5 py-0.5 rounded text-[9px] font-semibold uppercase border" style={{
+                            background: r.priority === 'CRITICAL' ? '#FEF2F2' : '#FFFBEB',
+                            color: r.priority === 'CRITICAL' ? 'var(--error)' : 'var(--warning)',
+                            borderColor: r.priority === 'CRITICAL' ? '#FECACA' : '#FDE68A'
+                          }}>
+                            {r.priority}
+                          </span>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
 
             {/* Incident Selection Dropdown / Selector List */}
             <div className="flex flex-col gap-2">
@@ -513,7 +573,21 @@ export default function ResourceRouteOrchestration() {
               <div className="space-y-2 max-h-56 overflow-y-auto pr-1">
                 {allIncidents.map((row, idx) => {
                   const isSelected = selectedIncidentIndex === idx;
-                  const isLive = Boolean(row.is_live || String(row.incident_id).startsWith('JEV-'));
+                  const isLive = Boolean(
+                    row.is_live ||
+                    String(row.incident_id).startsWith('JEV-') ||
+                    String(row.incident_id).startsWith('ENTRY-')
+                  );
+                  const isDefaultScenario = parsedRows.some(pr => pr.incident_id === row.incident_id);
+                  const fo = row.full_orchestration || resultsByIncident[row.incident_id];
+                  const missionId =
+                    fo?.mission?.mission_id ||
+                    fo?.parent_mission_id ||
+                    fo?.phase_a?.mission?.mission_id ||
+                    row.mission_id ||
+                    null;
+                  const primaryDisplayId = isDefaultScenario ? row.incident_id : (missionId || row.incident_id);
+                  const showCorrelationSubId = Boolean(missionId && row.incident_id && missionId !== row.incident_id);
                   return (
                     <div
                       key={row.incident_id || idx}
@@ -525,8 +599,8 @@ export default function ResourceRouteOrchestration() {
                       }}
                     >
                       <div className="flex flex-col">
-                        <div className="flex items-center gap-2">
-                          <span className="font-bold" style={{ color: 'var(--heading-text)' }}>{row.incident_id}</span>
+                        <div className="flex items-center gap-2 flex-wrap">
+                          <span className="font-bold font-mono" style={{ color: 'var(--heading-text)' }}>{primaryDisplayId}</span>
                           {isLive && (
                             <span className="px-1.5 py-0.5 rounded text-[9px] font-bold tracking-wide uppercase border flex items-center gap-1" style={{
                               background: '#ECFDF5',
@@ -537,6 +611,11 @@ export default function ResourceRouteOrchestration() {
                               Live Report
                             </span>
                           )}
+                          {isLive && !missionId && (
+                            <span className="px-1.5 py-0.5 rounded text-[9px] font-semibold uppercase border bg-amber-50 text-amber-800 border-amber-200">
+                              Awaiting Clarification / No Mission Yet
+                            </span>
+                          )}
                           <span className="px-1.5 py-0.5 rounded text-[9px] font-semibold uppercase border" style={{
                             background: row.priority === 'CRITICAL' ? '#FEF2F2' : '#FFFBEB',
                             color: row.priority === 'CRITICAL' ? 'var(--error)' : 'var(--warning)',
@@ -545,6 +624,11 @@ export default function ResourceRouteOrchestration() {
                             {row.priority}
                           </span>
                         </div>
+                        {showCorrelationSubId && (
+                          <span className="text-[10px] font-mono mt-0.5" style={{ color: 'var(--muted-text)' }}>
+                            {isDefaultScenario ? `Mission: ${missionId}` : `Incident Ref: ${row.incident_id}`}
+                          </span>
+                        )}
                         <span className="text-[11px] flex items-center gap-1 mt-0.5" style={{ color: 'var(--muted-text)' }}>
                           <MapPin className="w-3 h-3" />
                           {row.locality_name} ({row.incident_type})
@@ -574,7 +658,17 @@ export default function ResourceRouteOrchestration() {
                 </div>
                 <div className="flex justify-between items-center border-b pb-2" style={{ borderColor: 'var(--border)' }}>
                   <span className="font-medium" style={{ color: 'var(--muted-text)' }}>Severity / Urgency:</span>
-                  <span className="font-mono font-bold" style={{ color: 'var(--heading-text)' }}>{selectedRow.severity} / {selectedRow.urgency}</span>
+                  <span className="font-mono font-bold" style={{ color: 'var(--heading-text)' }}>
+                    {(() => {
+                      const fo = selectedRow.full_orchestration || resultsByIncident[selectedRow.incident_id];
+                      const rawSev = Number(selectedRow.severity);
+                      const rawUrg = Number(selectedRow.urgency);
+                      const prioFallback = { CRITICAL: 1.0, HIGH: 0.67, MODERATE: 0.33, LOW: 0.33 }[String(selectedRow.priority || '').toUpperCase()];
+                      const sevVal = (!Number.isNaN(rawSev) && rawSev > 0) ? rawSev : (fo?.allocation?.overall_priority_score ? Number(fo.allocation.overall_priority_score) : prioFallback);
+                      const urgVal = (!Number.isNaN(rawUrg) && rawUrg > 0) ? rawUrg : (fo?.allocation?.overall_priority_score ? Number(fo.allocation.overall_priority_score) : prioFallback);
+                      return `${sevVal != null ? Number(sevVal).toFixed(2) : 'N/A'} / ${urgVal != null ? Number(urgVal).toFixed(2) : 'N/A'}`;
+                    })()}
+                  </span>
                 </div>
                 <div className="flex justify-between items-center">
                   <span className="font-medium" style={{ color: 'var(--muted-text)' }}>Est. Duration:</span>
@@ -693,6 +787,49 @@ export default function ResourceRouteOrchestration() {
             </div>
           ) : (
             <>
+            {/* Sticky Mission Header & Live 6-Stage Pipeline Bar */}
+            {executionResult && (() => {
+              const sAlloc = executionResult.allocation?.allocated_resources || {};
+              const sReq = executionResult.requirement?.requirements || {};
+              const sEntries = Object.entries(sReq).filter(([_, q]) => (Number(q) || 0) > 0);
+              const sCount = sEntries.length;
+              const sSum = sEntries.reduce((acc, [id, q]) => acc + Math.min((Number(sAlloc[id]) || 0) / (Number(q) || 1), 1), 0);
+              const sPct = sCount > 0 ? Math.round((sSum / sCount) * 100) : 0;
+              const sEta = executionResult.route?.route?.estimated_time_minutes;
+              const sPri = executionResult.mission?.priority || selectedRow?.priority || 'HIGH';
+              const sMisId = executionResult.mission?.mission_id || 'MIS-ACTIVE';
+              const stages = [
+                { label: 'Requirement', ok: Boolean(executionResult.requirement) },
+                { label: 'Allocation', ok: Boolean(executionResult.allocation) },
+                { label: 'Fulfilment', ok: Boolean(executionResult.demand_fulfilment) },
+                { label: 'Mission', ok: Boolean(executionResult.mission) },
+                { label: 'Fleet Unit', ok: Boolean(executionResult.agent_assignment?.responder_id) },
+                { label: 'Route Plan', ok: executionResult.route?.status === 'ROUTE_PLANNED' },
+              ];
+              return (
+                <div className="sticky top-16 z-20 bg-white/95 backdrop-blur border border-slate-200 border-b rounded-xl px-4 py-2.5 shadow-sm flex flex-wrap items-center justify-between gap-3">
+                  <div className="flex flex-wrap items-center gap-2 text-xs">
+                    <span className="font-mono font-bold text-slate-900 bg-slate-100 px-2 py-0.5 rounded border border-slate-200">{sMisId}</span>
+                    <span className={`px-2 py-0.5 rounded-full text-[11px] font-semibold border ${String(sPri).toUpperCase() === 'CRITICAL' ? 'bg-rose-50 text-rose-700 border-rose-200' : 'bg-amber-50 text-amber-800 border-amber-200'}`}>{sPri}</span>
+                    <span className={`px-2 py-0.5 rounded-full text-[11px] font-semibold border ${sPct === 100 ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : sPct > 0 ? 'bg-amber-50 text-amber-800 border-amber-200' : 'bg-rose-50 text-rose-700 border-rose-200'}`}>Fulfilled: {sPct}%</span>
+                    {sEta != null && (
+                      <span className="font-mono text-[11px] font-semibold text-slate-700 bg-slate-50 px-2 py-0.5 rounded border border-slate-200">ETA: {Math.round(Number(sEta))} min</span>
+                    )}
+                  </div>
+                  <div className="flex flex-wrap items-center gap-1.5 text-[10px]">
+                    {stages.map((st, idx) => (
+                      <React.Fragment key={st.label}>
+                        <span className={`px-1.5 py-0.5 rounded font-medium border ${st.ok ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-rose-50 text-rose-700 border-rose-200'}`}>
+                          {st.ok ? '?' : '?'} {st.label}
+                        </span>
+                        {idx < stages.length - 1 && <span className="text-slate-300">?</span>}
+                      </React.Fragment>
+                    ))}
+                  </div>
+                </div>
+              );
+            })()}
+
               {/* STAGE STATUS PROGRESSION BAR */}
               <div className="p-4 rounded-2xl border flex flex-wrap items-center justify-between gap-3 shadow-sm" style={{ background: 'var(--surface-white)', borderColor: 'var(--border)', borderRadius: 'var(--radius-card)' }}>
                 {[
@@ -803,13 +940,45 @@ export default function ResourceRouteOrchestration() {
                   <div className="flex items-center justify-between border-b pb-3" style={{ borderColor: 'var(--border)' }}>
                     <div className="flex items-center gap-2">
                       <Box className="w-4 h-4" style={{ color: 'var(--brand)' }} />
-                      <h3 className="text-xs font-bold uppercase tracking-wider" style={{ color: 'var(--heading-text)' }}>
+                      <h3 className="text-sm font-sans font-semibold tracking-tight text-slate-900">
                         Section 1: Resource Allocation Output
                       </h3>
                     </div>
-                    <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full border" style={{ background: '#ECFDF5', borderColor: '#A7F3D0', color: 'var(--success)' }}>
-                      Status: {executionResult.demand_fulfilment?.fulfilment_status || 'FULFILLED'}
-                    </span>
+                    {(() => {
+                      const hdrAlloc = executionResult.allocation?.allocated_resources || {};
+                      const hdrReq = executionResult.requirement?.requirements || {};
+                      const reqEntries = Object.entries(hdrReq).filter(([_, q]) => (Number(q) || 0) > 0);
+                      const requiredCount = reqEntries.length;
+                      const sumOfRatios = reqEntries.reduce((acc, [resId, reqQty]) => {
+                        const r = Number(reqQty) || 0;
+                        const a = Number(hdrAlloc[resId]) || 0;
+                        return acc + (r > 0 ? Math.min(a / r, 1) : 0);
+                      }, 0);
+                      const fullyFulfilledCount = reqEntries.filter(([resId, reqQty]) => (Number(hdrAlloc[resId]) || 0) >= (Number(reqQty) || 0)).length;
+                      const overallFulfilledPct = requiredCount > 0 ? Math.round((sumOfRatios / requiredCount) * 100) : 0;
+                      const fulfilmentStatus = executionResult.demand_fulfilment?.fulfilment_status || (overallFulfilledPct === 100 ? 'FULFILLED' : overallFulfilledPct > 0 ? 'PARTIALLY_FULFILLED' : 'UNFULFILLED');
+                      const pctBadgeCls = overallFulfilledPct === 100
+                        ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                        : overallFulfilledPct > 0
+                          ? 'bg-amber-50 text-amber-800 border-amber-200'
+                          : 'bg-rose-50 text-rose-700 border-rose-200';
+                      const statusUpper = String(fulfilmentStatus).toUpperCase();
+                      const statusBadgeCls = statusUpper === 'FULFILLED'
+                        ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                        : statusUpper.includes('PARTIAL')
+                          ? 'bg-amber-50 text-amber-800 border-amber-200'
+                          : 'bg-rose-50 text-rose-700 border-rose-200';
+                      return (
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span className={`text-xs font-semibold px-2.5 py-0.5 rounded-full border ${pctBadgeCls}`}>
+                            Overall Fulfilled: {overallFulfilledPct}% ({fullyFulfilledCount}/{requiredCount})
+                          </span>
+                          <span className={`text-xs font-semibold px-2.5 py-0.5 rounded-full border ${statusBadgeCls}`}>
+                            Status: {fulfilmentStatus}
+                          </span>
+                        </div>
+                      );
+                    })()}
                   </div>
 
                   {/* Dynamic Resource Demand vs Allocated Metrics */}
@@ -829,15 +998,94 @@ export default function ResourceRouteOrchestration() {
                         return d > 0 && a <= 0;
                       });
 
+                      const provenanceMap = executionResult.resource_provenance || {};
+                      const retrievedDocs = executionResult.retrieved_documents || [];
+                      const rawVectorStore = (retrievedDocs[0]?.vector_store) || (Object.values(provenanceMap).flat()[0]?.vector_store) || 'pinecone:aashray-resource-manuals/resource_manuals_v1';
+                      const vectorStoreBadge = rawVectorStore.startsWith('pinecone:') ? 'Pinecone' : 'ChromaDB';
+                      const vectorStoreTarget = rawVectorStore.includes(':') ? rawVectorStore.split(':', 2)[1] : 'resource_manuals_v1';
+
                       return (
                         <>
+                          {retrievedDocs.length > 0 && (
+                            <div className="p-3 rounded-xl border flex flex-col gap-2" style={{ background: '#F8FAFC', borderColor: '#CBD5E1' }}>
+                              <button
+                                type="button"
+                                onClick={() => setShowAllSopPdfs((prev) => !prev)}
+                                className="w-full flex items-center justify-between flex-wrap gap-2 text-left cursor-pointer"
+                              >
+                                <span className="text-xs font-sans font-semibold text-slate-800 flex items-center gap-2">
+                                  <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200">{vectorStoreBadge}</span>
+                                  <span>{retrievedDocs.length} SOP PDFs grounded</span>
+                                  <span className="text-[11px] font-mono text-slate-500 font-normal">({vectorStoreTarget})</span>
+                                </span>
+                                <span className="text-[11px] font-medium text-indigo-700 hover:underline">
+                                  {showAllSopPdfs ? 'Hide PDFs ?' : 'View all ?'}
+                                </span>
+                              </button>
+                              {showAllSopPdfs && (
+                              <div className="flex flex-wrap gap-2 pt-1">
+                                {retrievedDocs.map((doc) => {
+                                  const firstResId = (doc.resource_ids || [])[0];
+                                  const firstProv = firstResId && provenanceMap[firstResId]?.[0];
+                                  return (
+                                    <div
+                                      key={doc.pdf_filename}
+                                      className="px-2.5 py-1.5 rounded-lg border bg-white flex items-center gap-2 text-[11px] shadow-2xs"
+                                      style={{ borderColor: '#CBD5E1' }}
+                                    >
+                                      <button
+                                        type="button"
+                                        onClick={() => {
+                                          if (firstProv) {
+                                            setActiveCitation({
+                                              resourceId: firstResId,
+                                              resourceLabel: formatLabel(firstResId),
+                                              ...firstProv,
+                                            });
+                                          }
+                                        }}
+                                        className="font-mono font-semibold text-indigo-700 hover:underline cursor-pointer text-left"
+                                        title={`Used for: ${(doc.resource_ids || []).join(', ')}`}
+                                      >
+                                        {doc.pdf_filename} (p.{(doc.pages || []).join(', ')})
+                                      </button>
+                                      <span className="text-[10px] text-slate-500">
+                                        [{(doc.resource_ids || []).length} res]
+                                      </span>
+                                      {doc.pdf_url && (
+                                        <a
+                                          href={doc.pdf_url}
+                                          target="_blank"
+                                          rel="noopener noreferrer"
+                                          className="text-[10px] font-semibold text-emerald-700 hover:underline"
+                                        >
+                                          Open
+                                        </a>
+                                      )}
+                                    </div>
+                                  );
+                                })}
+                              </div>
+                              )}
+                            </div>
+                          )}
+
                           <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
                             {allocatedEntries.length === 0 ? (
                               <div className="col-span-full p-4 rounded-xl border text-center text-xs" style={{ background: 'var(--bg-secondary)', borderColor: 'var(--border)', color: 'var(--muted-text)' }}>
                                 No positive resource allocations recorded for this mission yet.
                               </div>
                             ) : (
-                              allocatedEntries.map(([resId, allocatedVal]) => {
+                              (() => {
+                                const sortedEntries = [...allocatedEntries].sort(([idA, aVal], [idB, bVal]) => {
+                                  const rA = Number(req[idA]) || 0;
+                                  const rB = Number(req[idB]) || 0;
+                                  const pA = rA > 0 ? Math.min(Number(aVal) / rA, 1) : 1;
+                                  const pB = rB > 0 ? Math.min(Number(bVal) / rB, 1) : 1;
+                                  return pA - pB;
+                                });
+                                return showAllAllocations ? sortedEntries : sortedEntries.slice(0, 6);
+                              })().map(([resId, allocatedVal]) => {
                                 const allocated = Number(allocatedVal) || 0;
                                 const demanded = req[resId] !== undefined ? Number(req[resId]) : null;
                                 const pct = demanded !== null && demanded > 0 ? Math.min(100, Math.round((allocated / demanded) * 100)) : null;
@@ -845,11 +1093,12 @@ export default function ResourceRouteOrchestration() {
                                 const unit = RESOURCE_UNITS[resId] || 'units';
 
                                 return (
-                                  <div 
-                                    key={resId} 
-                                    className="p-3 rounded-xl border flex items-center justify-between gap-3 transition-all hover:border-slate-300 shadow-2xs" 
+                                  <div
+                                    key={resId}
+                                    className="p-3 rounded-xl border flex flex-col gap-2 transition-all hover:border-slate-300 shadow-2xs"
                                     style={{ background: 'var(--bg-secondary)', borderColor: 'var(--border)' }}
                                   >
+                                  <div className="flex items-center justify-between gap-3">
                                     <div className="flex flex-col min-w-0 pr-2">
                                       <span className="text-xs font-semibold truncate leading-tight" style={{ color: 'var(--heading-text)' }} title={formatLabel(resId)}>
                                         {formatLabel(resId)}
@@ -861,6 +1110,21 @@ export default function ResourceRouteOrchestration() {
                                           <span>Proactive allocation</span>
                                         )}
                                       </div>
+                                      {provenanceMap[resId]?.[0] && (
+                                        <button
+                                          type="button"
+                                          onClick={() => setActiveCitation({
+                                            resourceId: resId,
+                                            resourceLabel: formatLabel(resId),
+                                            ...provenanceMap[resId][0],
+                                          })}
+                                          className="mt-1.5 inline-flex items-center gap-1 px-2 py-0.5 rounded-md border text-[10px] font-mono font-semibold text-indigo-700 bg-indigo-50 border-indigo-200 hover:bg-indigo-100 transition cursor-pointer w-fit max-w-full truncate"
+                                          title="Inspect highlighted NDMA/NDRF SOP excerpt & citation"
+                                        >
+                                          <span>{provenanceMap[resId][0].pdf_filename} &bull; p.{provenanceMap[resId][0].page_number}</span>
+                                          <span className="text-indigo-500">({Math.round((provenanceMap[resId][0].similarity_score || 0) * 100)}%)</span>
+                                        </button>
+                                      )}
                                     </div>
 
                                     <div className="flex items-center gap-2 shrink-0">
@@ -884,10 +1148,30 @@ export default function ResourceRouteOrchestration() {
                                       </span>
                                     </div>
                                   </div>
+                                  <div className="w-full h-1.5 rounded-full bg-slate-200 overflow-hidden">
+                                    <div
+                                      className={`h-full rounded-full ${isFull || pct === null ? 'bg-emerald-500' : pct > 0 ? 'bg-amber-500' : 'bg-rose-500'}`}
+                                      style={{ width: `${pct !== null ? Math.max(pct, 4) : 100}%` }}
+                                    />
+                                  </div>
+                                  </div>
                                 );
                               })
                             )}
                           </div>
+
+                          {allocatedEntries.length > 6 && (
+                            <div className="flex justify-center pt-1">
+                              <button
+                                type="button"
+                                onClick={() => setShowAllAllocations(v => !v)}
+                                className="px-3.5 py-1.5 rounded-lg text-xs font-semibold border transition cursor-pointer hover:bg-slate-50"
+                                style={{ background: 'var(--surface-white)', borderColor: 'var(--border)', color: 'var(--brand)' }}
+                              >
+                                {showAllAllocations ? 'Show fewer' : `Show all ${allocatedEntries.length} allocated resources`}
+                              </button>
+                            </div>
+                          )}
 
                           {/* Unfulfilled Requirements Section (Demanded > 0 but Allocated == 0) */}
                           {unfulfilledEntries.length > 0 && (
@@ -920,8 +1204,8 @@ export default function ResourceRouteOrchestration() {
 
                   {/* Warehouse Distribution Table */}
                   <div className="flex flex-col gap-2">
-                    <span className="text-[11px] font-bold uppercase tracking-wider" style={{ color: 'var(--muted-text)' }}>
-                      Warehouse Sourcing &amp; Dispatch Breakdown:
+                    <span className="text-xs font-sans font-semibold tracking-tight text-slate-800">
+                      Warehouse Sourcing &amp; Dispatch Breakdown (click row to focus map):
                     </span>
                     {(() => {
                       const allocations = executionResult.allocation?.warehouse_allocations || [];
@@ -941,7 +1225,11 @@ export default function ResourceRouteOrchestration() {
                             </thead>
                             <tbody className="divide-y" style={{ borderColor: 'var(--border)', background: 'var(--surface-white)' }}>
                               {allocations.map((wh, i) => (
-                                <tr key={wh.warehouse_id || i} className="hover:bg-slate-50 transition">
+                                <tr
+                                  key={wh.warehouse_id || i}
+                                  onClick={() => setSelectedWarehouseId((prev) => (prev === wh.warehouse_id ? null : wh.warehouse_id))}
+                                  className={`cursor-pointer transition ${selectedWarehouseId === wh.warehouse_id ? 'bg-indigo-50/90 ring-1 ring-inset ring-indigo-300' : 'hover:bg-slate-50'}`}
+                                >
                                   <td className="px-4 py-3 font-semibold flex items-center gap-2 whitespace-nowrap" style={{ color: 'var(--heading-text)' }}>
                                     <Box className="w-3.5 h-3.5" style={{ color: 'var(--brand)' }} />
                                     {wh.warehouse_id}
@@ -1021,9 +1309,14 @@ export default function ResourceRouteOrchestration() {
                     </div>
 
                     <div className="p-3 rounded-xl border flex flex-col" style={{ background: 'var(--bg-secondary)', borderColor: 'var(--border)' }}>
-                      <span className="text-[11px]" style={{ color: 'var(--muted-text)' }}>Primary Risk Score</span>
+                      <span className="text-[11px]" style={{ color: 'var(--muted-text)' }}>Active Corridor Risk</span>
                       <span className="text-lg font-bold font-mono mt-1" style={{ color: 'var(--warning)' }}>
-                        {executionResult.route?.route?.legs?.[0]?.score || '4.10'} (Safest)
+                        {(() => {
+                          const rObj = executionResult.route?.route;
+                          if (rObj?.total_risk_score != null) return Number(rObj.total_risk_score).toFixed(2);
+                          const scores = (rObj?.legs || []).map(l => Number(l.score)).filter(n => !Number.isNaN(n));
+                          return scores.length > 0 ? scores.reduce((a, b) => a + b, 0).toFixed(2) : 'N/A';
+                        })()}
                       </span>
                     </div>
 
@@ -1040,11 +1333,100 @@ export default function ResourceRouteOrchestration() {
                     routeData={executionResult.route?.route}
                     agentAssignment={executionResult.agent_assignment}
                     incident={selectedRow}
+                    selectedWarehouseId={selectedWarehouseId}
+                    selectedByLeg={selectedByLegByIncident[currentIncidentId] || {}}
+                    onResetLegToPrimary={(legId, legIdx) => {
+                      if (!currentIncidentId) return;
+                      const origLegs = originalLegsByIncident[currentIncidentId];
+                      if (!origLegs || !origLegs[legIdx]) return;
+                      setSelectedByLegByIncident(prev => {
+                        const next = { ...(prev[currentIncidentId] || {}) };
+                        delete next[legId];
+                        return { ...prev, [currentIncidentId]: next };
+                      });
+                      setResultsByIncident(prev => {
+                        const cur = prev[currentIncidentId];
+                        if (!cur?.route?.route?.legs) return prev;
+                        const updatedLegs = cur.route.route.legs.map((l, idx) => idx === legIdx ? origLegs[legIdx] : l);
+                        const totalDist = Number(updatedLegs.reduce((s, l) => s + Number(l.distance_km || 0), 0).toFixed(2));
+                        const totalEta = Number(updatedLegs.reduce((s, l) => s + Number(l.estimated_time_minutes || 0), 0).toFixed(2));
+                        const totalRisk = Number(updatedLegs.reduce((s, l) => s + Number(l.score || 0), 0).toFixed(2));
+                        const combinedCoords = [];
+                        updatedLegs.forEach(l => {
+                          (l.coordinates || []).forEach(c => {
+                            const last = combinedCoords[combinedCoords.length - 1];
+                            if (!last || Math.abs(last.latitude - c.latitude) > 1e-7 || Math.abs(last.longitude - c.longitude) > 1e-7) {
+                              combinedCoords.push(c);
+                            }
+                          });
+                        });
+                        return {
+                          ...prev,
+                          [currentIncidentId]: {
+                            ...cur,
+                            route: {
+                              ...cur.route,
+                              route: {
+                                ...cur.route.route,
+                                legs: updatedLegs,
+                                distance_km: totalDist,
+                                estimated_time_minutes: totalEta,
+                                total_risk_score: totalRisk,
+                                coordinates: combinedCoords
+                              }
+                            }
+                          }
+                        };
+                      });
+                    }}
                     onSelectAlternative={(candidate) => {
                       if (!candidate || candidate.status === 'REJECTED' || !currentIncidentId) return;
+                      const legIdx = candidate.leg_index ?? 0;
+                      const legId = candidate.leg_id || `L${legIdx + 1}`;
+                      const candKey = candidate.candidate_key || candidate.id;
+                      setSelectedByLegByIncident(prev => ({
+                        ...prev,
+                        [currentIncidentId]: { ...(prev[currentIncidentId] || {}), [legId]: candKey }
+                      }));
                       setResultsByIncident(prev => {
                         const cur = prev[currentIncidentId];
                         if (!cur || !cur.route?.route) return prev;
+                        const existingLegs = cur.route.route.legs || [];
+                        if (!originalLegsByIncident[currentIncidentId] && existingLegs.length > 0) {
+                          setOriginalLegsByIncident(o => ({ ...o, [currentIncidentId]: existingLegs }));
+                        }
+                        const altCoords = candidate.coords.map(pt => ({ latitude: pt[0], longitude: pt[1] }));
+                        const updatedLegs = existingLegs.map((l, idx) => {
+                          if (idx !== legIdx) return l;
+                          return {
+                            ...l,
+                            route_id: candidate.id,
+                            distance_km: candidate.distance_km,
+                            estimated_time_minutes: candidate.estimated_time_minutes,
+                            score: candidate.risk_score,
+                            coordinates: altCoords.length >= 2 ? altCoords : l.coordinates,
+                            is_alt_selected: true,
+                            selected_candidate_key: candKey
+                          };
+                        });
+                        const totalDist = updatedLegs.length > 0
+                          ? Number(updatedLegs.reduce((s, l) => s + Number(l.distance_km || 0), 0).toFixed(2))
+                          : candidate.distance_km;
+                        const totalEta = updatedLegs.length > 0
+                          ? Number(updatedLegs.reduce((s, l) => s + Number(l.estimated_time_minutes || 0), 0).toFixed(2))
+                          : candidate.estimated_time_minutes;
+                        const totalRisk = updatedLegs.length > 0
+                          ? Number(updatedLegs.reduce((s, l) => s + Number(l.score || 0), 0).toFixed(2))
+                          : candidate.risk_score;
+                        const combinedCoords = [];
+                        updatedLegs.forEach(l => {
+                          (l.coordinates || []).forEach(c => {
+                            const last = combinedCoords[combinedCoords.length - 1];
+                            if (!last || Math.abs(last.latitude - c.latitude) > 1e-7 || Math.abs(last.longitude - c.longitude) > 1e-7) {
+                              combinedCoords.push(c);
+                            }
+                          });
+                        });
                         return {
                           ...prev,
                           [currentIncidentId]: {
@@ -1054,9 +1436,11 @@ export default function ResourceRouteOrchestration() {
                               route: {
                                 ...cur.route.route,
                                 route_id: candidate.id,
-                                distance_km: candidate.distance_km,
-                                estimated_time_minutes: candidate.estimated_time_minutes,
-                                coordinates: candidate.coords.map(pt => ({ latitude: pt[0], longitude: pt[1] }))
+                                legs: updatedLegs,
+                                distance_km: totalDist,
+                                estimated_time_minutes: totalEta,
+                                total_risk_score: totalRisk,
+                                coordinates: combinedCoords.length >= 2 ? combinedCoords : altCoords
                               }
                             }
                           }
@@ -1106,10 +1490,15 @@ export default function ResourceRouteOrchestration() {
                               L{index + 1}
                             </div>
                             <div>
-                              <div className="flex items-center gap-2 text-xs font-semibold" style={{ color: 'var(--heading-text)' }}>
+                              <div className="flex items-center gap-2 text-xs font-semibold flex-wrap" style={{ color: 'var(--heading-text)' }}>
                                 <span style={{ color: 'var(--body-text)' }}>{leg.source_id}</span>
                                 <ArrowRight className="w-3.5 h-3.5" style={{ color: 'var(--brand)' }} />
                                 <span style={{ color: 'var(--success)' }}>{leg.destination_id}</span>
+                                {leg.is_alt_selected && (
+                                  <span className="px-1.5 py-0.5 rounded text-[9px] font-bold uppercase bg-indigo-100 text-indigo-800 border border-indigo-300">
+                                    ALT SELECTED
+                                  </span>
+                                )}
                               </div>
                               <p className="text-[11px] mt-1 flex items-center gap-1.5" style={{ color: 'var(--muted-text)' }}>
                                 <ShieldAlert className="w-3 h-3 shrink-0" style={{ color: 'var(--teal-accent)' }} />
@@ -1156,6 +1545,86 @@ export default function ResourceRouteOrchestration() {
 
         </div>
       </div>
+
+      {activeCitation && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs"
+          onClick={() => setActiveCitation(null)}
+        >
+          <div
+            className="w-full max-w-2xl rounded-2xl border bg-white shadow-xl p-5 flex flex-col gap-3 max-h-[85vh] overflow-y-auto"
+            style={{ borderColor: 'var(--border)' }}
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-start justify-between gap-3 pb-3 border-b" style={{ borderColor: 'var(--border)' }}>
+              <div>
+                <div className="flex items-center gap-2 flex-wrap">
+                  <span className="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase bg-indigo-50 text-indigo-700 border border-indigo-200">
+                    {(activeCitation.vector_store || '').startsWith('chromadb:') ? 'ChromaDB' : 'Pinecone'} &bull; {(activeCitation.vector_store || '').includes(':') ? activeCitation.vector_store.split(':')[1] : 'aashray-resource-manuals/resource_manuals_v1'}
+                  </span>
+                  <span className="text-xs font-mono text-slate-500">
+                    Match: {Math.round((activeCitation.similarity_score || 0) * 100)}%
+                  </span>
+                </div>
+                <h3 className="text-base font-bold text-slate-900 mt-1">
+                  {activeCitation.resourceLabel} ({activeCitation.resourceId})
+                </h3>
+                <p className="text-xs font-mono text-slate-600 mt-0.5">
+                  {activeCitation.pdf_filename} &bull; Page {activeCitation.page_number} &bull; {activeCitation.section_title}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setActiveCitation(null)}
+                className="px-2.5 py-1 rounded-lg border text-xs font-semibold text-slate-600 hover:bg-slate-100 cursor-pointer"
+              >
+                Close &times;
+              </button>
+            </div>
+
+            <div className="p-3 rounded-xl border bg-emerald-50/70 border-emerald-200 text-xs text-emerald-950">
+              <span className="font-bold uppercase tracking-wider text-[10px] block text-emerald-800 mb-1">
+                Verified Official Government Citation
+              </span>
+              {activeCitation.official_citation || 'NDMA / NDRF / MHA Official Guidelines'}
+            </div>
+
+            <div className="p-3.5 rounded-xl border bg-slate-50 border-slate-200 text-xs text-slate-800 leading-relaxed">
+              <span className="font-bold uppercase tracking-wider text-[10px] block text-slate-500 mb-1.5">
+                Highlighted SOP Excerpt (Page {activeCitation.page_number})
+              </span>
+              {(() => {
+                const full = activeCitation.excerpt || '';
+                const snip = activeCitation.highlighted_snippet || '';
+                if (!snip || !full.includes(snip)) {
+                  return <span>{full}</span>;
+                }
+                const idx = full.indexOf(snip);
+                return (
+                  <span>
+                    {full.slice(0, idx)}
+                    <mark className="bg-amber-200/90 text-slate-900 px-1 rounded font-medium">{snip}</mark>
+                    {full.slice(idx + snip.length)}
+                  </span>
+                );
+              })()}
+            </div>
+
+            <div className="flex items-center justify-end gap-2 pt-2 border-t" style={{ borderColor: 'var(--border)' }}>
+              {activeCitation.pdf_url && (
+                <a
+                  href={activeCitation.pdf_url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="px-3.5 py-2 rounded-lg text-xs font-semibold text-white bg-indigo-600 hover:bg-indigo-700 transition"
+                >
+                  Open Source PDF (Page {activeCitation.page_number}) &rarr;
+                </a>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

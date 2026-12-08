@@ -2,6 +2,13 @@ import axios from 'axios';
 import { config } from '../config/env.js';
 
 const API_URL = 'https://api.openwebninja.com/waze/alerts-and-jams';
+const INCIDENT_CACHE = new Map();
+const CACHE_TTL_MS = 5 * 60 * 1000;
+
+function gridKey(bl, tr) {
+  const roundCoord = (s) => s.split(',').map((n) => Number(n).toFixed(2)).join(',');
+  return `${roundCoord(bl)}|${roundCoord(tr)}`;
+}
 
 function ageSeconds(timestamp) {
   if (!timestamp) return null;
@@ -52,6 +59,12 @@ export async function getRoadIncidents({ bottomLeft, topRight }) {
     throw new Error('OPENWEBNINJA_API_KEY is not configured with a valid key');
   }
 
+  const key = gridKey(bottomLeft, topRight);
+  const cached = INCIDENT_CACHE.get(key);
+  if (cached && cached.expiresAt > Date.now()) {
+    return cached.incidents;
+  }
+
   const params = {
     bottom_left: bottomLeft,
     top_right: topRight
@@ -63,10 +76,11 @@ export async function getRoadIncidents({ bottomLeft, topRight }) {
       'X-API-Key': apiKey,
       'Accept': 'application/json'
     },
-    timeout: 800
+    timeout: 3500
   });
 
-  const data = response.data || {};
+  const rawBody = response.data || {};
+  const data = (rawBody.data && (Array.isArray(rawBody.data.jams) || Array.isArray(rawBody.data.alerts))) ? rawBody.data : rawBody;
   const rawJams = data.jams || [];
   const rawAlerts = data.alerts || [];
 
@@ -139,5 +153,6 @@ export async function getRoadIncidents({ bottomLeft, topRight }) {
     });
   }
 
+  INCIDENT_CACHE.set(key, { incidents, expiresAt: Date.now() + CACHE_TTL_MS });
   return incidents;
 }

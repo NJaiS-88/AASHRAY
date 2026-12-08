@@ -68,6 +68,9 @@ def normalize_emergency_text(text: str) -> str:
         (r"\b(electrcity|electrcty)\b", "electricity"),
         (r"\b(poeple|peple)\b", "people"),
         (r"\b(helpp|heelp)\b", "help"),
+        (r"\b(roop|rooff|rof)\b", "roof"),
+        (r"\b(colapsed|collpased|collapsd)\b", "collapsed"),
+        (r"\b(bilding|bulding|buildng)\b", "building"),
     ]
     for pattern, repl in replacements:
         t = re.sub(pattern, repl, t, flags=re.IGNORECASE)
@@ -171,7 +174,7 @@ IMPLIED_NEEDS_TABLE: Dict[str, List[str]] = {
         "search_and_rescue", "emergency_medical_care", "first_aid_trauma", "evacuation_transport", "tools_equipment", "heavy_machinery_debris_clearance"
     ],
     "building_or_structure_collapse": [
-        "search_and_rescue", "emergency_medical_care", "first_aid_trauma", "heavy_machinery_debris_clearance"
+        "search_and_rescue", "tools_equipment", "emergency_medical_care", "first_aid_trauma", "drinking_water"
     ],
     "landslide": [
         "search_and_rescue", "heavy_machinery_debris_clearance", "evacuation_transport"
@@ -209,9 +212,9 @@ IMPLIED_NEEDS_TABLE: Dict[str, List[str]] = {
 RESOURCE_CRITERIA_QUESTIONS: Dict[str, str] = {
     "drinking_water": (
         "Is safe drinking water urgently required? TRUE if: municipal water mains are severed, "
-        "wells are submerged in flood water, floodwaters contaminated water sources, a hillside village "
-        "pipeline broke, saline intrusion ruined tubewells, evacuees on rooftops or roads have no water, "
-        "children or elderly are dehydrating in extreme heat or relief centers, or supply is cut off."
+        "wells are submerged in flood water, floodwaters contaminated water sources, victims are trapped or rescued "
+        "in a building/roof/slab collapse or landslide needing sealed potable hydration during extrication, "
+        "evacuees on rooftops or roads have no water, children or elderly are dehydrating, or supply is cut off."
     ),
     "water_purification": (
         "Are water purification chemicals, chlorine tablets, or bleaching powder needed? TRUE if: "
@@ -415,60 +418,35 @@ WORD_NUMS_TABLE = {
     "eighty": 80, "ninety": 90, "hundred": 100
 }
 
-def _parse_qty_token(tok: str) -> Optional[int]:
-    if not tok:
-        return None
-    tok_clean = str(tok).strip().lower()
-    if tok_clean.isdigit():
-        return int(tok_clean)
-    return WORD_NUMS_TABLE.get(tok_clean)
+from population_extractor import extract_affected_population
+
 
 def extract_structured_facts(text: str) -> Dict[str, Any]:
     """
-    Extracts structured facts for localized incidents:
-    people_affected, people_trapped, people_injured_reported, vulnerable_mentioned, evidence_quotes.
-    Supports digits and number words (e.g. 'three', 'ten', 'around 200').
-    Null when not stated, never guesses, quotes message literally.
+    Extracts structured facts for localized incidents using the shared compositional
+    population_extractor module (zero hardcoded phrase tables).
     """
     t_lower = text.lower()
-    num_tok = r"(?:\d+|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fifty|hundred)"
-    entity_tok = r"(?:(?:construction\s+)?workers|laborers|labourers|people|persons?|families|individuals|residents|villagers|citizens|civilians|passengers|poeple|victims|men|women|children)"
-    
-    # 1. Trapped count
+    people_affected = extract_affected_population(text)
+
     people_trapped = None
-    m_trap = re.search(rf"\b({num_tok})\s*(?:{entity_tok})?\s*(?:are\s*)?(?:trapped|tsuck|stuck|pinned|inside)", t_lower)
-    if m_trap:
-        people_trapped = _parse_qty_token(m_trap.group(1))
-    else:
-        m_trap2 = re.search(rf"(?:trapped|stuck|tsuck|pinned)\s*(?:inside|under|on|in)?\s*(?:around|approx(?:imately)?|about)?\s*({num_tok})\b", t_lower)
-        if m_trap2:
-            people_trapped = _parse_qty_token(m_trap2.group(1))
+    if re.search(r"\b(?:trapped|tsuck|stuck|pinned|inside)\b", t_lower):
+        for sent in re.split(r"[.!?\n]", text):
+            if re.search(r"\b(?:trapped|tsuck|stuck|pinned|inside)\b", sent.lower()):
+                v = extract_affected_population(sent)
+                if v is not None:
+                    people_trapped = v
+                    break
 
-    # 2. Injured count
     people_injured = None
-    m_inj = re.search(rf"\b({num_tok})\s*(?:people|persons?|individuals|poeple)?\s*(?:injured|hurt|bleeding|casualties)", t_lower)
-    if m_inj:
-        people_injured = _parse_qty_token(m_inj.group(1))
+    if re.search(r"\b(?:injured|hurt|bleeding|casualties)\b", t_lower):
+        for sent in re.split(r"[.!?\n]", text):
+            if re.search(r"\b(?:injured|hurt|bleeding|casualties)\b", sent.lower()):
+                v = extract_affected_population(sent)
+                if v is not None:
+                    people_injured = v
+                    break
 
-    # 3. Affected count
-    people_affected = None
-    m_aff = re.search(rf"(?:affect(?:ing|ed)?|impacting|fell\s+on|around|approx(?:imately)?|about|nearly|more\s+than)\s*({num_tok})\s*(?:people|persons?|families|individuals|residents|workers|citizens|civilians)?", t_lower)
-    if m_aff:
-        people_affected = _parse_qty_token(m_aff.group(1))
-    if people_affected is None:
-        m_aff2 = re.search(rf"\b({num_tok})\s*(?:people|persons?|families|individuals|villagers|residents|poeple|citizens|civilians)\s*(?:are\s*)?(?:affected|stranded|marooned|homeless|submerged|impacted)", t_lower)
-        if m_aff2:
-            people_affected = _parse_qty_token(m_aff2.group(1))
-    if people_affected is None:
-        m_fam = re.search(rf"\b({num_tok})\s*families", t_lower)
-        if m_fam:
-            fam_count = _parse_qty_token(m_fam.group(1))
-            if fam_count:
-                people_affected = fam_count * 4
-    if people_affected is None:
-        m_gen = re.search(rf"\b({num_tok})\s+(?:people|persons?|individuals|residents|workers|citizens)\b", t_lower)
-        if m_gen:
-            people_affected = _parse_qty_token(m_gen.group(1))
     if people_affected is None:
         if people_trapped is not None:
             people_affected = people_trapped
@@ -564,6 +542,8 @@ def evaluate_is_disaster_related_noul(text: str) -> Dict[str, Any]:
         r"\b(?:cyclone|storm|hurricane|cloudburst|downpour|torrential|hailstorm|gale)\b",
         r"\b(?:landslide|mudslide|rockfall|avalanche|earthquake|tremor|seismic)\b",
         r"\b(?:building collapse|wall collapse|roof collapse|slab fell|slab fall|slab collapse|structure collapse|debris fell|trapped|tsuck|stuck inside|pinned|buried|extricate|fell on)\b",
+        r"\b(?:building|wall|roof|ceiling|slab|structure|house|bridge|balcony)\s+collaps\w*\b",
+        r"\bcollaps\w*\s+(?:on|onto|over|under)\b",
         r"\b(?:injured|bleeding|hurt|casualties|fatalities|corpse|dead body|crush injury|unconscious|head injury|fracture)\b",
         r"\b(?:dog|cat|pet|puppy|og|dgo|cow|cattle|livestock|buffalo|animal) (?:is |are )?(?:injured|hurt|bleeding|sick|stranded|dying|trapped)\b",
         r"\b(?:injured (?:dog|cat|pet|puppy|og|dgo|cow|cattle|livestock|buffalo|animal))\b",
@@ -571,7 +551,8 @@ def evaluate_is_disaster_related_noul(text: str) -> Dict[str, Any]:
         r"\b(?:cut off|no drinking water|starving|dry rations|relief camp|tarpaulin|trippal|tirpal|dewatering)\b",
         r"\b(?:car crash|accident|derailment|tree fell on|overturned vehicle)\b"
     ]
-    has_emergency = any(re.search(p, norm_lower) or re.search(p, t_lower) for p in emergency_cues)
+    from pre_rag_gate import match_hazard_type as _match_haz
+    has_emergency = any(re.search(p, norm_lower) or re.search(p, t_lower) for p in emergency_cues) or (_match_haz(text) != "other_or_unknown")
 
     if has_non_emergency and not has_emergency:
         return {
@@ -708,6 +689,20 @@ def evaluate_incident_type_bidirectional(text: str) -> Tuple[str, float]:
     if re.search(r"\b(injured|hurt|bleeding|sick|fallen|fracture|broken leg|unconscious)\b", norm_lower) and not any(v > 0.5 for v in type_scores.values()):
         type_scores["other_localized"] = 0.65
 
+    if max(type_scores.values()) == 0.0:
+        from pre_rag_gate import match_hazard_type as _match_haz
+        _mh = _match_haz(text)
+        _mh_map = {
+            "flooding_waterlogging": "flood",
+            "building_collapse": "building_or_structure_collapse",
+            "landslide": "landslide",
+            "fire": "fire_or_explosion",
+            "cyclone_storm": "storm_or_cyclone_damage",
+            "earthquake": "earthquake",
+            "road_accident": "road_or_transport_incident",
+        }
+        if _mh in _mh_map:
+            type_scores[_mh_map[_mh]] = 0.85
     best_type = max(type_scores, key=type_scores.get)
     best_score = type_scores[best_type]
     
@@ -780,6 +775,7 @@ def evaluate_resource_probabilities_openrouter_jev(text: str, incident_type: str
         chat_prompt = (
             f"You are the TypeSafe JEV emergency evaluation model. Evaluate the caller message:\n"
             f"Message: \"{text}\"\n\n"
+            f"STRICT NECESSARY-ONLY GROUNDING RULE: Score >= 0.75 ONLY if the resource is directly necessary for the reported incident type, victim count, and hazard indicators. Do NOT inflate niche resources (livestock_fodder_veterinary, boat_water_rescue, dead_body_management, maternal_newborn_care, infant_child_nutrition, chronic_care_medication) unless explicitly triggered by the report.\n"
             f"For each of the following 30 disaster taxonomy resources, estimate the probability (float 0.04 to 0.95) that this resource is required:\n"
             + "\n".join([f"- {k}: {v}" for k, v in RESOURCE_CRITERIA_QUESTIONS.items()])
             + "\n\nReturn a single JSON object with key 'resource_probabilities' mapping each of the 30 resource keys to a float."
@@ -856,7 +852,7 @@ def evaluate_resource_probabilities(text: str, incident_type: str, facts: Dict[s
         fallback_probs["first_aid_trauma"] = 0.90
         fallback_probs["emergency_medical_care"] = 0.85
         fallback_probs["medicines_medical_supplies"] = 0.80
-    if any(k in t_lower for k in ["flood", "water rising", "marooned", "submerged", "drowning"]):
+    if any(k in t_lower for k in ["flood", "waterlogging", "waterlogged", "water rising", "marooned", "submerged", "drowning"]):
         fallback_probs["boat_water_rescue"] = 0.88
         fallback_probs["drinking_water"] = 0.85
         fallback_probs["water_purification"] = 0.80
@@ -946,9 +942,12 @@ def evaluate_severity_and_urgency(
     elif has_life_threat or has_community_cutoff:
         s_level = 2
         s_reason = "Individuals trapped, seriously injured, or community cut off from essentials."
-    elif injured_count or any(k in t_lower for k in ["minor injury", "lost belongings", "inconvenience", "waterlogged"]):
+    elif any(k in t_lower for k in ["severe", "collapsed", "collapse", "landslide", "fire", "cyclone", "live wire", "sparking", "flooding"]):
+        s_level = 2
+        s_reason = "Active severe hazard or structural/environmental incident requiring urgent response."
+    elif injured_count or any(k in t_lower for k in ["minor injury", "lost belongings", "inconvenience", "waterlogged", "waterlogging", "flood", "wires fell", "blocked road"]):
         s_level = 1
-        s_reason = "Minor injury or household disruption without trapped persons."
+        s_reason = "Active localized hazard or household disruption without confirmed entrapment."
 
     # --- Urgency Score (Level 0-3 time windows) ---
     # 0: help needed in 2-3 days
@@ -1199,6 +1198,46 @@ def execute_jev_v3_triage(
             final_probs[res_id] = round(max(p_val, boosted), 3)
         else:
             final_probs[res_id] = p_val
+
+    # 4b. Hard Context Gates Against Absurd / Unjustified Allocations
+    txt_low = primary_text.lower()
+    pop_est = facts.get("people_affected") or facts.get("people_trapped") or facts.get("people_injured_reported") or 0
+
+    has_animal_cues = bool(re.search(r"\b(?:livestock|cattle|cow|cows|buffalo|buffaloes|goat|goats|sheep|animal|animals|dairy|pet|pets|veterinary|fodder|poultry)\b", txt_low))
+    has_water_cues = bool(re.search(r"\b(?:flood|flooding|flooded|waterlog|waterlogging|submerged|inundat|marooned|drowning|river|boat|water rising)\b", txt_low))
+    has_fatality_cues = bool(re.search(r"\b(?:dead|death|deaths|fatality|fatalities|corpse|corpses|body|bodies|mortuary|deceased|killed)\b", txt_low))
+    has_vulnerable_med_cues = bool(re.search(r"\b(?:pregnant|maternal|newborn|infant|baby|babies|elderly|chronic|diabetes|dialysis|insulin|asthma|hypertension)\b", txt_low))
+    has_debris_cues = bool(re.search(r"\b(?:collapse|collapsed|slab|rubble|landslide|mudslide|excavator|crane|jcb|fallen tree|debris|blocked road)\b", txt_low))
+    has_heavy_machinery_cues = bool(re.search(r"\b(?:excavator|crane|jcb|bulldozer|multi[- ]?storey|highway block|landslide|boulder|heavy debris)\b", txt_low))
+
+    if not has_animal_cues:
+        final_probs["livestock_fodder_veterinary"] = min(final_probs.get("livestock_fodder_veterinary", 0.04), 0.04)
+    else:
+        final_probs["livestock_fodder_veterinary"] = max(final_probs.get("livestock_fodder_veterinary", 0.0), 0.88)
+
+    if not has_water_cues:
+        final_probs["boat_water_rescue"] = min(final_probs.get("boat_water_rescue", 0.04), 0.04)
+
+    if not has_fatality_cues:
+        final_probs["dead_body_management"] = min(final_probs.get("dead_body_management", 0.04), 0.04)
+
+    if not has_vulnerable_med_cues and pop_est < 50:
+        for niche_med in ("maternal_newborn_care", "infant_child_nutrition", "chronic_care_medication"):
+            final_probs[niche_med] = min(final_probs.get(niche_med, 0.04), 0.04)
+
+    if not has_debris_cues:
+        final_probs["heavy_machinery_debris_clearance"] = min(final_probs.get("heavy_machinery_debris_clearance", 0.04), 0.04)
+    elif incident_type == "building_or_structure_collapse" and pop_est <= 10 and not has_heavy_machinery_cues:
+        final_probs["heavy_machinery_debris_clearance"] = min(final_probs.get("heavy_machinery_debris_clearance", 0.04), 0.25)
+
+    final_probs["cash_assistance"] = 0.0
+
+    if incident_type == "building_or_structure_collapse":
+        final_probs["search_and_rescue"] = max(final_probs.get("search_and_rescue", 0.0), 0.88)
+        final_probs["tools_equipment"] = max(final_probs.get("tools_equipment", 0.0), 0.82)
+        final_probs["first_aid_trauma"] = max(final_probs.get("first_aid_trauma", 0.0), 0.84)
+        final_probs["emergency_medical_care"] = max(final_probs.get("emergency_medical_care", 0.0), 0.80)
+        final_probs["drinking_water"] = max(final_probs.get("drinking_water", 0.0), 0.78)
 
     # 5. Band Classification:
     # >= 0.75 (75%): CONFIRMED (Active dispatch)

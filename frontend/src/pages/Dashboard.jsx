@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import axiosClient from '../api/axiosClient';
 import useAuthStore from '../store/useAuthStore';
@@ -9,6 +9,7 @@ const WHISPER_URL = import.meta.env.VITE_WHISPER_API_URL;
 
 export default function Dashboard() {
   const [text, setText] = useState('');
+  const composerRef = useRef(null);
   const [text2, setText2] = useState('');
   const [text3, setText3] = useState('');
   const [showExtraInputs, setShowExtraInputs] = useState(false);
@@ -19,6 +20,9 @@ export default function Dashboard() {
   
   // Location state
   const [location, setLocation] = useState(null);
+  const [localityLabel, setLocalityLabel] = useState('');
+  const geoCacheRef = useRef(new Map());
+  const [dispatchStep, setDispatchStep] = useState(0);
   const [locating, setLocating] = useState(false);
   const [locationError, setLocationError] = useState(null);
 
@@ -110,13 +114,62 @@ export default function Dashboard() {
   };
 
   const [generatingRagId, setGeneratingRagId] = useState(null);
-  const [rawJsonEntry, setRawJsonEntry] = useState(null);
   const [clarificationInputs, setClarificationInputs] = useState({});
   const [submittingClarifyId, setSubmittingClarifyId] = useState(null);
+
+  useEffect(() => {
+    if (!isSubmitting && !submittingClarifyId) {
+      setDispatchStep(0);
+      return;
+    }
+    setDispatchStep(1);
+    const t1 = setTimeout(() => setDispatchStep(2), 750);
+    const t2 = setTimeout(() => setDispatchStep(3), 1600);
+    return () => {
+      clearTimeout(t1);
+      clearTimeout(t2);
+    };
+  }, [isSubmitting, submittingClarifyId]);
+
+  useEffect(() => {
+    if (!location?.lat || !location?.lng) return;
+    const key = `${location.lat.toFixed(2)},${location.lng.toFixed(2)}`;
+    if (geoCacheRef.current.has(key)) {
+      setLocalityLabel(geoCacheRef.current.get(key));
+      return;
+    }
+    let cancelled = false;
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 3000);
+    fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${location.lat}&lon=${location.lng}&zoom=14`, {
+      signal: ctrl.signal,
+      headers: { 'Accept-Language': 'en' }
+    })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data) => {
+        if (cancelled || !data) return;
+        const a = data.address || {};
+        const city = a.suburb || a.neighbourhood || a.city || a.town || a.village || a.county || '';
+        const state = a.state || '';
+        const label = [city, state].filter(Boolean).join(', ');
+        if (label) {
+          geoCacheRef.current.set(key, label);
+          setLocalityLabel(label);
+        }
+      })
+      .catch(() => {})
+      .finally(() => clearTimeout(timer));
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+      ctrl.abort();
+    };
+  }, [location?.lat, location?.lng]);
   const [populationInputs, setPopulationInputs] = useState({});
   const [populationErrors, setPopulationErrors] = useState({});
   const [selectedHazards, setSelectedHazards] = useState({});
   const [selectedChips, setSelectedChips] = useState({});
+  const [selectedTimeSince, setSelectedTimeSince] = useState({});
 
   const handleGenerateRag = async (entryId) => {
     try {
@@ -147,8 +200,12 @@ export default function Dashboard() {
 
     const hazardType = selectedHazards[entryId] || undefined;
     const chips = selectedChips[entryId] || [];
+    const timeSince = selectedTimeSince[entryId] || undefined;
+    const entryObj = entries.find((e) => e._id === entryId);
+    const fallbackPop = entryObj?.intakeRecord?.affected_population;
+    const effectivePop = parsedPop !== undefined ? parsedPop : (fallbackPop && fallbackPop > 0 ? fallbackPop : undefined);
 
-    if (!text && parsedPop === undefined && !hazardType && chips.length === 0) {
+    if (!text && effectivePop === undefined && !hazardType && chips.length === 0 && !timeSince) {
       return;
     }
 
@@ -156,19 +213,32 @@ export default function Dashboard() {
       setSubmittingClarifyId(entryId);
       const res = await axiosClient.post(`/entries/${entryId}/clarify`, {
         clarification: text,
-        affected_population: parsedPop,
+        affected_population: effectivePop,
         incident_type: hazardType,
-        hazard_details: chips
+        hazard_details: chips,
+        time_since_incident: timeSince
       });
       if (res.data) {
         setEntries((prev) => prev.map((e) => (e._id === entryId ? res.data : e)));
+        if (res.data.resourceEngineReport?.error) {
+          setPopulationErrors((prev) => ({
+            ...prev,
+            [entryId]: res.data.resourceEngineReport.message || 'Dispatch could not complete. Please verify location and try again.'
+          }));
+          return;
+        }
         setClarificationInputs((prev) => ({ ...prev, [entryId]: '' }));
         setPopulationInputs((prev) => ({ ...prev, [entryId]: '' }));
         setSelectedHazards((prev) => ({ ...prev, [entryId]: undefined }));
         setSelectedChips((prev) => ({ ...prev, [entryId]: [] }));
+        setSelectedTimeSince((prev) => ({ ...prev, [entryId]: undefined }));
       }
     } catch (err) {
       console.error('Failed to submit clarification:', err);
+      setPopulationErrors((prev) => ({
+        ...prev,
+        [entryId]: err.response?.data?.message || (err.code === 'ECONNABORTED' ? 'Dispatch request timed out. Please try again.' : 'Failed to submit clarification. Please try again.')
+      }));
     } finally {
       setSubmittingClarifyId(null);
     }
@@ -204,10 +274,16 @@ export default function Dashboard() {
         'Power lines / transformers submerged'
       ],
       building_collapse: [
-        'People trapped under rubble',
-        'Crush injuries / medical emergency',
-        'Alley blocked by structural debris',
-        'Secondary collapse risk'
+        'People trapped under roof/slab',
+        'Conscious / responsive victims',
+        'Active bleeding / severe injuries',
+        'Gas leak / live wires / no electricity'
+      ],
+      cyclone_storm: [
+        'Roofs / shelters damaged',
+        'People stranded without power',
+        'Fallen trees / blocked roads',
+        'Flooding / storm surge'
       ],
       fire: [
         'Active blaze spreading rapidly',
@@ -237,7 +313,7 @@ export default function Dashboard() {
     return (
       <div className="mt-3 p-4 bg-amber-50/90 border border-amber-300 rounded-xl text-amber-950 text-xs space-y-3 shadow-xs">
         <div className="flex items-center justify-between">
-          <span className="flex items-center gap-1.5 text-amber-900 font-bold font-mono text-[11px] uppercase tracking-wider">
+          <span className="flex items-center gap-1.5 text-amber-900 font-sans font-semibold text-xs tracking-tight">
             <span>⚠️</span> Clarification Needed (Orchestration Paused)
           </span>
           <span className="text-[10px] bg-amber-200/80 text-amber-900 px-2 py-0.5 rounded font-semibold">
@@ -260,11 +336,31 @@ export default function Dashboard() {
           </div>
         )}
 
-        {/* Affected Population Section */}
+        {/* Affected Population Section (Always inline-editable, pre-filled if extracted) */}
         {existingPop ? (
-          <div className="flex items-center gap-2 p-2.5 bg-emerald-50 border border-emerald-300 rounded-lg text-emerald-900 text-[11px] font-medium">
-            <span className="w-2 h-2 rounded-full bg-emerald-600 animate-pulse" />
-            <span>Affected Population: <strong>{existingPop} people</strong> (Extracted from report)</span>
+          <div className="p-2.5 bg-emerald-50 border border-emerald-300 rounded-lg text-emerald-900 text-[11px] font-medium space-y-1">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="w-2 h-2 rounded-full bg-emerald-600 animate-pulse" />
+              <span>Affected Population (Extracted from report):</span>
+              <input
+                type="number"
+                min="1"
+                step="1"
+                value={populationInputs[entry._id] ?? existingPop}
+                onChange={(e) => {
+                  const val = e.target.value;
+                  setPopulationInputs((prev) => ({ ...prev, [entry._id]: val }));
+                  if (populationErrors[entry._id]) {
+                    setPopulationErrors((prev) => ({ ...prev, [entry._id]: null }));
+                  }
+                }}
+                className="w-24 bg-white border border-emerald-400 rounded-md px-2 py-1 text-xs text-zinc-900 focus:outline-none focus:border-emerald-600 font-mono font-semibold"
+              />
+              <span>people</span>
+            </div>
+            {popError && (
+              <p className="text-[10px] text-red-600 font-semibold">{popError}</p>
+            )}
           </div>
         ) : (
           <div className="p-3 bg-white/95 border border-amber-200 rounded-lg space-y-1.5 shadow-2xs">
@@ -295,6 +391,32 @@ export default function Dashboard() {
           </div>
         )}
 
+        {/* Time Since Incident Started */}
+        <div className="space-y-1.5 pt-0.5">
+          <span className="text-[10px] text-amber-900 font-bold uppercase tracking-wider font-mono">
+            Time Since Incident Started:
+          </span>
+          <div className="flex flex-wrap gap-1.5">
+            {['Just now (< 30 mins)', '1–3 hours', '3–12 hours', '> 12 hours'].map((tOpt) => {
+              const isTimeSel = selectedTimeSince[entry._id] === tOpt;
+              return (
+                <button
+                  key={tOpt}
+                  type="button"
+                  onClick={() => setSelectedTimeSince((prev) => ({ ...prev, [entry._id]: isTimeSel ? undefined : tOpt }))}
+                  className={`px-2.5 py-1 rounded-md text-[10px] font-medium transition-colors cursor-pointer border ${
+                    isTimeSel
+                      ? 'bg-amber-700 text-white border-amber-800 shadow-xs'
+                      : 'bg-white hover:bg-amber-100/70 text-amber-950 border-amber-300 shadow-2xs'
+                  }`}
+                >
+                  {isTimeSel ? '✓ ' : ''}{tOpt}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
         {/* Context-Aware Quick Selection */}
         {!activeHazard && (
           <div className="space-y-1.5 pt-0.5">
@@ -322,7 +444,6 @@ export default function Dashboard() {
               <span className="text-[10px] text-amber-900 font-bold uppercase tracking-wider font-mono">
                 Specific Hazard Indicators ({activeHazard.replace(/_/g, ' ')}):
               </span>
-              <span className="text-[9px] text-amber-700 font-mono">Click to toggle indicator</span>
             </div>
             <div className="flex flex-wrap gap-1.5">
               {activeChips.map((chip) => {
@@ -375,18 +496,13 @@ export default function Dashboard() {
             onClick={() => handleClarifySubmit(entry._id)}
             className="bg-amber-600 hover:bg-amber-500 disabled:opacity-50 text-white font-semibold px-4 py-2 rounded-lg text-xs transition-colors cursor-pointer shrink-0 shadow-sm"
           >
-            {submittingClarifyId === entry._id ? 'Dispatching...' : 'Confirm Details & Orchestrate'}
+            {submittingClarifyId === entry._id ? (dispatchStep === 1 ? '1. Analyzing report...' : dispatchStep === 2 ? '2. Matching rescue units...' : '3. Calculating route & ETA...') : 'Confirm Details & Orchestrate'}
           </button>
         </div>
       </div>
     );
   };
 
-  // UI Triage & Evidence View State
-  const [expandedAudit, setExpandedAudit] = useState({}); // { [entryId]: boolean } (collapsed by default)
-  const [triageTabState, setTriageTabState] = useState({}); // { [entryId]: 'chosen' | 'not_chosen' }
-  const [expandedEvidence, setExpandedEvidence] = useState({}); // { [`${entryId}_${resKey}`]: boolean }
-  const [expandedActions, setExpandedActions] = useState({}); // { [`${entryId}_${resKey}`]: boolean }
 
   const getResourceIcon = (resource) => {
     const r = resource?.toLowerCase() || '';
@@ -712,9 +828,11 @@ export default function Dashboard() {
     processCapturedImage(dataUrl);
   };
 
-  const handleSubmit = async (e) => {
+  const handleSubmit = async (e, overrideText = null) => {
     if (e) e.preventDefault();
-    if (!text.trim() && !text2.trim() && !text3.trim() && !imageUrl && !audioBlob) return;
+    if (isSubmitting) return;
+    const submitText = overrideText !== null ? String(overrideText) : text;
+    if (!submitText.trim() && !text2.trim() && !text3.trim() && !imageUrl && !audioBlob) return;
     setIsSubmitting(true);
     setSubmitError(null);
 
@@ -756,8 +874,8 @@ export default function Dashboard() {
 
       // Send entry to backend with latest processed audioText and imageCaption
       const payload = {
-        text: text.trim(),
-        text1: text.trim(),
+        text: submitText.trim(),
+        text1: submitText.trim(),
         text2: text2.trim(),
         text3: text3.trim() || finalAudioText,
         image: imageUrl || '',
@@ -781,6 +899,7 @@ export default function Dashboard() {
 
       // Reset prompt input elements & promise refs
       setText('');
+      if (composerRef.current) composerRef.current.style.height = '78px';
       setText2('');
       setText3('');
       setImageUrl(null);
@@ -990,7 +1109,7 @@ export default function Dashboard() {
         )}
 
         {/* Chat Feed */}
-        <div className="flex-1 overflow-y-auto p-4 space-y-6">
+        <div className="flex-1 overflow-y-auto p-4 pb-8 space-y-6">
           {entries.length === 0 && !isSubmitting ? (
             /* Welcome Hero Section */
             <div className="h-full flex flex-col items-center justify-center max-w-xl mx-auto text-center px-4 py-12 space-y-4">
@@ -1127,785 +1246,192 @@ export default function Dashboard() {
                         )}
 
                         {/* ── JEV v3 Triage, RAG & Report: 3 Simplified Views (Section I) ── */}
-                        {(entry.ragReport && (entry.ragReport.plan || entry.ragReport.person_message || entry.ragReport.situation)) ? (() => {
-                          const plan = entry.ragReport.plan || entry.ragReport;
-                          const unified = plan.unified_assessment || plan.assessment || entry.ragReport.assessment || entry.ragReport.jev_assessment || {};
-                          const personMessage = plan.person_message || entry.ragReport.person_message;
-                          const situation = plan.situation || entry.ragReport.situation;
-                          const dispatcherNotes = plan.dispatcher_notes || entry.ragReport.dispatcher_notes;
-                          const excerpts = plan.excerpts || entry.ragReport.excerpts || [];
-                          const nonSelected = plan.not_selected_resources || plan.non_selected_resources || entry.ragReport.not_selected_resources || entry.ragReport.non_selected_resources || [];
-                          const selectedRaw = plan.selected_resources || entry.ragReport.selected_resources || [];
-                          const rawProbs = plan.raw_probabilities || entry.ragReport.raw_probabilities || {};
-                          const isWideArea = plan.is_wide_area || false;
-                          const census = plan.census_context || entry.ragReport.census_context;
-                          const latencyMs = plan.latency?.total_ms || entry.ragReport?.latency?.total_ms || plan.telemetry?.total_pipeline_time_ms || entry.ragReport?.telemetry?.total_pipeline_time_ms || 0;
-                          const modelVer = plan.model_version || entry.ragReport?.model_version || plan.telemetry?.jev_model_version || 'typesafe-jev-v3-prompted';
-                          const isAuditOpen = !!expandedAudit[entry._id];
+                        {(entry.ragReport || entry.advisoryMessage || entry.needsClarification || entry.citizenDispatchSummary || entry.missionUpdate) ? (() => {
+                          const rag = entry.ragReport || {};
+                          const plan = rag.plan || rag;
+                          const personMessage = entry.advisoryMessage || plan.person_message || rag.person_message;
+                          const situation = plan.situation || rag.situation;
+                          const isPendingClarification = Boolean(
+                            entry.needsClarification ||
+                            rag.needs_clarification ||
+                            plan.needs_clarification ||
+                            entry.status === 'NEEDS_CLARIFICATION'
+                          );
+                          // ── Unified Citizen View (All Roles): Advisory + Clarification OR Clean Dispatch Confirmation ──
+                          const rerFallback = entry.resourceEngineReport || null;
+                          const fallbackEtaRaw = rerFallback?.route?.route?.estimated_time_minutes ?? rerFallback?.mission?.route?.estimated_time_minutes ?? null;
+                          const fallbackEtaMins = fallbackEtaRaw != null ? Math.max(1, Math.round(Number(fallbackEtaRaw))) : null;
+                          const fallbackConfirmed = rerFallback?.allocation?.allocated_resources
+                            ? Object.entries(rerFallback.allocation.allocated_resources)
+                                .filter(([_, q]) => Number(q) > 0)
+                                .map(([resId, qty]) => ({
+                                  resource_id: resId,
+                                  resource_name: resId.replace(/_/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase()),
+                                  quantity: Number(qty),
+                                  unit: 'units',
+                                }))
+                            : [];
+                          const fallbackMissionId = rerFallback?.mission?.mission_id || rerFallback?.parent_mission_id || rerFallback?.phase_a?.mission?.mission_id || null;
+                          const dispatchMeta = entry.citizenDispatchSummary || entry.missionUpdate || (rerFallback && fallbackMissionId ? {
+                            missionId: fallbackMissionId,
+                            status: rerFallback.status === 'COMPLETED' ? 'RESOURCES_DISPATCHED' : (rerFallback.status || 'MOBILIZING'),
+                            allocationStatus: rerFallback.allocation?.allocation_status || rerFallback.fulfilment_status || 'ALLOCATED',
+                            fulfilmentStatus: rerFallback.fulfilment_status || rerFallback.allocation?.allocation_status || null,
+                            priorityLevel: rerFallback.mission?.priority || rerFallback.phase_a?.mission?.priority || 'HIGH',
+                            affectedPopulation: entry.intakeRecord?.affected_population ?? rerFallback.mission?.affected_population ?? null,
+                            etaMinutes: fallbackEtaMins,
+                            etaDisplay: fallbackEtaMins ? `${fallbackEtaMins} mins` : 'En route',
+                            confirmedResources: fallbackConfirmed,
+                            emergencyThresholdMinutes: rerFallback.route?.route?.emergency_threshold_minutes || 150,
+                            emergencyThresholdExceeded: Boolean(rerFallback.route?.route?.emergency_threshold_exceeded),
+                          } : null);
 
-                          // Normalize resources list with verified Jev confidence scores
-                          const rawResources = plan.resources || entry.ragReport.resources || selectedRaw || [];
-                          const selectedResources = rawResources.map((r, idx) => {
-                            const resId = typeof r === 'string' ? r : (r.resource_id || r.resource);
-                            const matchedSel = selectedRaw.find(s => s.resource === resId || s.resource_id === resId);
-                            const prob = (typeof r === 'object' && r.jev_probability != null)
-                              ? r.jev_probability
-                              : (matchedSel?.jev_probability != null ? matchedSel.jev_probability : (rawProbs[resId] != null ? rawProbs[resId] : 0.85));
-                            const cut = (typeof r === 'object' && r.cutoff != null)
-                              ? r.cutoff
-                              : (matchedSel?.cutoff != null ? matchedSel.cutoff : 0.10);
-                            const band = (typeof r === 'object' && r.band)
-                              ? r.band
-                              : (matchedSel?.band || 'CONFIRMED');
-                            const name = (typeof r === 'object' && r.resource_name)
-                              ? r.resource_name
-                              : (matchedSel?.resource_label || resId.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase()));
-
-                            const eids = (typeof r === 'object' && r.excerpt_ids && r.excerpt_ids.length > 0)
-                              ? r.excerpt_ids
-                              : (excerpts.length > 0 ? [excerpts[Math.min(idx, excerpts.length - 1)].id || `E${Math.min(idx, excerpts.length - 1) + 1}`] : []);
-
-                            const source = (typeof r === 'object' && r.source)
-                              ? r.source
-                              : (eids.length > 0 ? 'GROUNDED' : 'EXPERT-JUDGMENT');
-
-                            return {
-                              resource_id: resId,
-                              resource_name: name,
-                              band,
-                              jev_probability: prob,
-                              cutoff: cut,
-                              why: (typeof r === 'object' && r.why) ? r.why : ((typeof r === 'object' && r.reason) ? r.reason : 'Identified emergency need from triage'),
-                              how_to_use: (typeof r === 'object' && Array.isArray(r.how_to_use)) ? r.how_to_use : ((typeof r === 'object' && r.action) ? [r.action] : ['Deploy standard emergency response protocols']),
-                              safety: (typeof r === 'object' && Array.isArray(r.safety)) ? r.safety : ((typeof r === 'object' && r.safety) ? [r.safety] : []),
-                              what_next: (typeof r === 'object' && r.what_next) ? r.what_next : 'Handover to incident commander for continued monitoring',
-                              source,
-                              excerpt_ids: eids
-                            };
-                          });
-
-                          // Build comprehensive 30-resource taxonomy evaluation matrix with Jev confidence scores
-                          const allTaxonomyEvaluated = [];
-                          const seenResIds = new Set();
-
-                          selectedResources.forEach(sr => {
-                            seenResIds.add(sr.resource_id);
-                            allTaxonomyEvaluated.push({
-                              resource_id: sr.resource_id,
-                              resource_name: sr.resource_name,
-                              band: sr.band,
-                              isSelected: true,
-                              jev_probability: sr.jev_probability,
-                              cutoff: sr.cutoff,
-                              reason: sr.why,
-                              source: sr.source,
-                              excerpt_ids: sr.excerpt_ids
-                            });
-                          });
-
-                          nonSelected.forEach(ns => {
-                            const resId = ns.resource || ns.resource_id;
-                            if (resId && !seenResIds.has(resId)) {
-                              seenResIds.add(resId);
-                              allTaxonomyEvaluated.push({
-                                resource_id: resId,
-                                resource_name: ns.resource_label || ns.resource_name || resId.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase()),
-                                band: 'NOT SELECTED',
-                                isSelected: false,
-                                jev_probability: ns.jev_probability != null ? ns.jev_probability : (rawProbs[resId] || 0.04),
-                                cutoff: ns.cutoff != null ? ns.cutoff : 0.10,
-                                reason: ns.reason || 'Below calibrated activation threshold'
-                              });
-                            }
-                          });
-
-                          Object.keys(rawProbs).forEach(key => {
-                            if (!seenResIds.has(key)) {
-                              seenResIds.add(key);
-                              allTaxonomyEvaluated.push({
-                                resource_id: key,
-                                resource_name: key.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase()),
-                                band: 'NOT SELECTED',
-                                isSelected: false,
-                                jev_probability: rawProbs[key],
-                                cutoff: 0.10,
-                                reason: rawProbs[key] <= 0.05 ? 'Not mentioned or implied in message' : `Score ${(rawProbs[key] * 100).toFixed(1)}% below cutoff`
-                              });
-                            }
-                          });
-
-                          const activeAuditTab = triageTabState[entry._id] || 'all';
-                          const displayedTaxonomy = allTaxonomyEvaluated.filter(item => {
-                            if (activeAuditTab === 'chosen') return item.isSelected;
-                            if (activeAuditTab === 'not_chosen') return !item.isSelected;
-                            return true;
-                          });
-
-                          // Safe scalar extraction of priority, severity and urgency (Invariant B2)
-                          const pLevel = typeof unified.priority === 'object' && unified.priority !== null
-                            ? (unified.priority.level || 'P2')
-                            : (unified.priority_level || unified.priority || 'P2');
-
-                          const pLabel = typeof unified.priority === 'object' && unified.priority !== null
-                            ? (unified.priority.label || unified.priority_label || 'Priority Action')
-                            : (unified.priority_label || 'Priority Action');
-
-                          const pReason = typeof unified.priority === 'object' && unified.priority !== null
-                            ? (unified.priority.reason || unified.priority_cue || unified.driving_cue || 'Triage cue criteria evaluated')
-                            : (unified.priority_cue || unified.driving_cue || 'Triage cue criteria evaluated');
-
-                          const sevLevel = typeof unified.severity === 'object' && unified.severity !== null
-                            ? (unified.severity.level || 'S2')
-                            : (unified.severity_level || unified.severity || 'S2');
-
-                          const sevWord = typeof unified.severity === 'object' && unified.severity !== null
-                            ? (unified.severity.word || 'Severe (Harm Risk)')
-                            : (unified.severity_word || 'Severe (Harm Risk)');
-
-                          const urgLevel = typeof unified.urgency === 'object' && unified.urgency !== null
-                            ? (unified.urgency.level || 'U2')
-                            : (unified.urgency_level || unified.urgency || 'U2');
-
-                          const urgWord = typeof unified.urgency === 'object' && unified.urgency !== null
-                            ? (unified.urgency.word || 'Urgent (Within few hours)')
-                            : (unified.urgency_word || 'Urgent (Within few hours)');
-
-                          const urgWindow = typeof unified.urgency === 'object' && unified.urgency !== null
-                            ? (unified.urgency.window || unified.urgency_window || '')
-                            : (unified.urgency_window || '');
-
-                          const pColor = pLevel === 'P1'
-                            ? 'bg-red-50 text-red-700 border-red-200 ring-1 ring-red-100'
-                            : pLevel === 'P2'
-                            ? 'bg-amber-50 text-amber-700 border-amber-200 ring-1 ring-amber-100'
-                            : pLevel === 'P3'
-                            ? 'bg-blue-50 text-blue-700 border-blue-200 ring-1 ring-blue-100'
-                            : 'bg-zinc-50 text-zinc-700 border-zinc-200';
-
-                          // ── Non-admin early return: show only citizen advisory ──
-                          if (!isAdmin) {
-                            return (
-                              <div className="mt-3 space-y-4 text-left">
-                                <div className="p-4 rounded-xl shadow-sm" style={{ background: '#F0FDF4', border: '1px solid #BBF7D0', borderRadius: 'var(--radius-card)' }}>
-                                  <div className="flex items-center justify-between pb-2.5 mb-3" style={{ borderBottom: '1px solid #BBF7D0' }}>
-                                    <div className="flex items-center gap-2">
-                                      <span className="w-2 h-2 rounded-full" style={{ background: 'var(--success)' }} />
-                                      <span className="text-xs font-bold uppercase tracking-wider font-mono" style={{ color: 'var(--accent-emerald)' }}>
-                                        Emergency Response Advisory
-                                      </span>
-                                    </div>
-                                    <span className="text-[10px] font-sans px-2.5 py-0.5 rounded-full" style={{ background: '#DCFCE7', color: '#166534' }}>
-                                      Verified Citizen Guidance
-                                    </span>
-                                  </div>
-                                  <div className="p-3.5 rounded-lg text-xs leading-relaxed font-sans" style={{ background: 'var(--bg-card)', border: '1px solid #BBF7D0', color: 'var(--text-primary)' }}>
-                                    {personMessage ? (
-                                      <p className="whitespace-pre-line">{personMessage}</p>
-                                    ) : situation ? (
-                                      <p className="whitespace-pre-line">{situation}</p>
-                                    ) : (
-                                      <p className="italic" style={{ color: 'var(--text-secondary)' }}>
-                                        Emergency responders have been alerted for your coordinates. Please move to safe, higher ground if hazards are rising. Keep phone lines open.
-                                      </p>
-                                    )}
-                                  </div>
-                                  {(entry.ragReport?.needs_clarification || plan?.needs_clarification) && renderClarificationBox(entry)}
-
-                                  {/* Verified Reporter-Facing Mission Status (Requirement 6) */}
-                                  {entry.missionUpdate && (
-                                    <div className="mt-3 p-4 rounded-xl border shadow-sm flex flex-col gap-3" style={{ background: '#F8FAFC', borderColor: '#CBD5E1' }}>
-                                      <div className="flex items-center justify-between pb-2 border-b" style={{ borderColor: '#E2E8F0' }}>
-                                        <div className="flex items-center gap-2">
-                                          <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse" />
-                                          <span className="text-xs font-bold uppercase tracking-wider text-slate-800">
-                                            Emergency Dispatch Active
-                                          </span>
-                                        </div>
-                                        <span className="text-[10px] font-mono px-2 py-0.5 rounded-full font-semibold bg-emerald-100 text-emerald-800 border border-emerald-300">
-                                          {entry.missionUpdate.status}
-                                        </span>
-                                      </div>
-
-                                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-                                        <div className="p-2.5 rounded-lg bg-white border border-slate-200 flex flex-col">
-                                          <span className="text-[10px] text-slate-500 uppercase font-semibold">Mission Reference ID</span>
-                                          <span className="font-mono font-bold text-slate-800 mt-0.5">{entry.missionUpdate.mission_id}</span>
-                                        </div>
-                                        <div className="p-2.5 rounded-lg bg-white border border-slate-200 flex flex-col">
-                                          <span className="text-[10px] text-slate-500 uppercase font-semibold">Estimated Responder Arrival</span>
-                                          <span className={`font-bold mt-0.5 flex items-center gap-1.5 ${entry.missionUpdate.emergency_threshold_exceeded ? 'text-amber-700' : 'text-emerald-700'}`}>
-                                            <span>⏱️</span> {entry.missionUpdate.eta_display || 'En route'}
-                                          </span>
-                                          {entry.missionUpdate.emergency_threshold_exceeded && (
-                                            <span className="text-[10px] font-medium text-amber-700 mt-1 flex items-center gap-1">
-                                              <span>⚠️</span> Operational target exceeded ({entry.missionUpdate.emergency_threshold_minutes || 90}m) — priority escort active
-                                            </span>
-                                          )}
-                                        </div>
-                                      </div>
-
-                                      {/* Citizen-Facing Resource Summary: Plain text, maximum eight resources */}
-                                      {(() => {
-                                        const confirmed = (entry.missionUpdate.confirmed_resources || [])
-                                          .filter(r => Number(r.quantity) > 0);
-                                        const totalCount = confirmed.length;
-                                        const allocStatus = entry.missionUpdate.allocation_status;
-                                        const isPending = entry.status === 'ORCHESTRATING' || allocStatus === 'PENDING';
-                                        const isFailed = allocStatus === 'FAILED';
-                                        const isNoStock = allocStatus === 'NO_STOCK_AVAILABLE' || allocStatus === 'STOCK_EXHAUSTED';
-                                        const isPartiallyFulfilled = entry.missionUpdate.fulfilment_status === 'PARTIALLY_FULFILLED' || allocStatus === 'PARTIALLY_FULFILLED';
-                                        
-                                        // Deterministic stable ordering: sort by allocated quantity descending, then alphabetical by name
-                                        const displayed = [...confirmed]
-                                          .sort((a, b) => (Number(b.quantity) - Number(a.quantity)) || a.resource_name.localeCompare(b.resource_name))
-                                          .slice(0, 8);
-
-                                        return (
-                                          <div className="flex flex-col gap-1.5 text-xs text-slate-700 pt-1">
-                                            <div className="flex items-center justify-between">
-                                              <span className="font-bold text-slate-800">Resources allocated</span>
-                                              {isPartiallyFulfilled && totalCount > 0 && (
-                                                <span className="text-[10px] font-semibold text-amber-700 bg-amber-50 px-2 py-0.5 rounded border border-amber-200">
-                                                  Partially Fulfilled
-                                                </span>
-                                              )}
-                                              {allocStatus === 'FULLY_FULFILLED' && totalCount > 0 && (
-                                                <span className="text-[10px] font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">
-                                                  Fully Allocated
-                                                </span>
-                                              )}
-                                            </div>
-                                            {isPending && totalCount === 0 ? (
-                                              <p className="text-slate-500 italic pl-1 flex items-center gap-1.5">
-                                                <span className="inline-block w-2 h-2 rounded-full bg-indigo-500 animate-ping" />
-                                                <span>Allocation in progress...</span>
-                                              </p>
-                                            ) : isFailed && totalCount === 0 ? (
-                                              <p className="text-rose-600 italic pl-1">
-                                                Resource allocation unavailable (allocation failed)
-                                              </p>
-                                            ) : isNoStock && totalCount === 0 ? (
-                                              <p className="text-amber-700 italic pl-1">
-                                                No inventory in stock for required supplies (shortage reported)
-                                              </p>
-                                            ) : totalCount === 0 ? (
-                                              <p className="text-slate-500 italic pl-1">No resources allocated yet</p>
-                                            ) : (
-                                              <ul className="space-y-1 pl-1">
-                                                {displayed.map((item, idx) => {
-                                                  const unitStr = item.unit || 'units';
-                                                  return (
-                                                    <li key={idx} className="leading-relaxed flex items-baseline gap-1.5 text-slate-800">
-                                                      <span className="text-slate-400 select-none">-</span>
-                                                      <span className="font-medium">{item.resource_name}</span>
-                                                      <span className="text-slate-400">—</span>
-                                                      <span className="font-mono text-slate-700">{item.quantity} {unitStr}</span>
-                                                    </li>
-                                                  );
-                                                })}
-                                              </ul>
-                                            )}
-                                            {totalCount > 8 && (
-                                              <p className="text-[11px] text-slate-500 italic mt-0.5 pl-1">
-                                                Showing 8 of {totalCount} allocated resource types.
-                                              </p>
-                                            )}
-                                          </div>
-                                        );
-                                      })()}
-
-                                      <div className="text-[11px] text-slate-600 bg-slate-100/70 p-2.5 rounded-lg border border-slate-200 flex items-center justify-between">
-                                        <span>🚨 If immediate life danger or hazards escalate, dial <strong>112</strong> or <strong>108</strong> directly.</span>
-                                        <span className="text-[10px] text-slate-400 font-mono">Live Dispatch Verified</span>
-                                      </div>
-                                    </div>
-                                  )}
-                                </div>
-                              </div>
-                            );
-                          }
-
+                          const dmStatus = dispatchMeta?.status || '';
+                          const dmAllocStatus = dispatchMeta?.allocationStatus || dispatchMeta?.allocation_status || '';
+                          const dmFulfilStatus = dispatchMeta?.fulfilmentStatus || dispatchMeta?.fulfilment_status || '';
+                          const dmIsUnavailable = dmStatus === 'DISPATCH_UNAVAILABLE' || dmAllocStatus === 'FAILED';
 
                           return (
                             <div className="mt-3 space-y-4 text-left">
-                              {/* ───────────────────────────────────────────────────────────── */}
-                              {/* VIEW 1: WHAT THE PERSON SEES (CITIZEN ADVISORY)               */}
-                              {/* Plain language, no codes, person_message only                 */}
-                              {/* ───────────────────────────────────────────────────────────── */}
                               <div className="p-4 rounded-xl shadow-sm" style={{ background: '#F0FDF4', border: '1px solid #BBF7D0', borderRadius: 'var(--radius-card)' }}>
                                 <div className="flex items-center justify-between pb-2.5 mb-3" style={{ borderBottom: '1px solid #BBF7D0' }}>
                                   <div className="flex items-center gap-2">
-                                    <span className="w-2 h-2 rounded-full bg-emerald-500"></span>
-                                    <span className="text-xs font-bold uppercase tracking-wider font-mono" style={{ color: 'var(--accent-emerald)' }}>
-                                      1. What the Reporter Sees
+                                    <span className="w-2 h-2 rounded-full" style={{ background: 'var(--success)' }} />
+                                    <span className="text-xs font-sans font-semibold tracking-tight" style={{ color: 'var(--accent-emerald)' }}>
+                                      Emergency Response Advisory
                                     </span>
                                   </div>
-                                  <span className="text-[10px] font-sans italic" style={{ color: 'var(--text-tertiary)' }}>
-                                    Plain citizen advisory
+                                  <span className="text-[10px] font-sans px-2.5 py-0.5 rounded-full" style={{ background: '#DCFCE7', color: '#166534' }}>
+                                    Verified Citizen Guidance
                                   </span>
                                 </div>
                                 <div className="p-3.5 rounded-lg text-xs leading-relaxed font-sans" style={{ background: 'var(--bg-card)', border: '1px solid #BBF7D0', color: 'var(--text-primary)' }}>
                                   {personMessage ? (
                                     <p className="whitespace-pre-line">{personMessage}</p>
+                                  ) : situation ? (
+                                    <p className="whitespace-pre-line">{situation}</p>
                                   ) : (
                                     <p className="italic" style={{ color: 'var(--text-secondary)' }}>
-                                      Help has been alerted for your location. Please move to safe, higher ground if water or debris is rising. Keep phone lines open for responder contact.
+                                      Emergency responders have been alerted for your coordinates. Please move to safe, higher ground if hazards are rising. Keep phone lines open.
                                     </p>
                                   )}
                                 </div>
+                                {isPendingClarification && renderClarificationBox(entry)}
 
-                                {plan?.needs_clarification && renderClarificationBox(entry)}
-                              </div>
-
-                              {/* ───────────────────────────────────────────────────────────── */}
-                              {/* VIEW 2: DISPATCH SUMMARY                                      */}
-                              {/* Priority badge with cue reason, severity & urgency in words,   */}
-                              {/* selected resource cards with why, how-to-use, what next,      */}
-                              {/* and source badge (Document or Expert judgment)               */}
-                              {/* ───────────────────────────────────────────────────────────── */}
-                              <div className="p-4 rounded-xl shadow-sm space-y-4" style={{ background: 'var(--bg-card)', border: '1px solid var(--border)', borderRadius: 'var(--radius-card)' }}>
-                                {/* Header / Incident Meta */}
-                                <div className="flex flex-wrap items-center justify-between gap-2 pb-3" style={{ borderBottom: '1px solid var(--border)' }}>
-                                  <div className="flex items-center gap-2">
-                                    <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-indigo-50 text-indigo-700 border border-indigo-200">TACTICAL</span>
-                                    <span className="text-xs font-bold uppercase tracking-wider font-mono" style={{ color: 'var(--brand)' }}>
-                                      2. Dispatch Summary
-                                    </span>
-                                  </div>
-                                  <div className="flex items-center gap-2">
-                                    {/* Priority badge with driving cue reason */}
-                                    <div className={`px-2.5 py-1 rounded-md border text-xs font-mono font-bold flex items-center gap-1.5 ${pColor}`}>
-                                      <span>{pLevel}</span>
-                                      <span className="text-[10px] font-sans font-normal opacity-90">
-                                        ({pLabel})
+                                {/* Clean Citizen Mission Dispatch Confirmation */}
+                                {!isPendingClarification && dispatchMeta && (
+                                  <div className="mt-3 p-4 rounded-xl border shadow-sm flex flex-col gap-3" style={{ background: '#F8FAFC', borderColor: '#CBD5E1' }}>
+                                    <div className="flex items-center justify-between pb-2 border-b" style={{ borderColor: '#E2E8F0' }}>
+                                      <div className="flex items-center gap-2">
+                                        <span className={`w-2.5 h-2.5 rounded-full ${dmIsUnavailable ? 'bg-rose-500' : 'bg-emerald-500 animate-pulse'}`} />
+                                        <span className="text-xs font-sans font-semibold tracking-tight text-slate-800">
+                                          {dmIsUnavailable ? 'Dispatch Attention Needed' : 'Mission Dispatch Confirmation'}
+                                        </span>
+                                      </div>
+                                      <span className="text-[10px] font-mono px-2 py-0.5 rounded-full font-semibold bg-emerald-100 text-emerald-800 border border-emerald-300">
+                                        {dmStatus}
                                       </span>
                                     </div>
-                                    <button
-                                      type="button"
-                                      onClick={() => setRawJsonEntry(entry)}
-                                      className="text-[10px] font-mono bg-slate-800 hover:bg-slate-700 text-amber-300 px-2 py-1 rounded border border-slate-700 transition-colors cursor-pointer"
-                                      title="View raw JSON"
-                                    >
-                                      {'{ } JSON'}
-                                    </button>
-                                  </div>
-                                </div>
 
-                                {/* Priority Driver Reason Line */}
-                                <div className="text-[11px] bg-slate-800/80 border border-slate-700/60 p-2.5 rounded-lg flex items-start gap-2">
-                                  <span className="text-amber-400 shrink-0 font-bold">⚡ Priority Driver:</span>
-                                  <span className="text-zinc-200">
-                                    {pReason}
-                                  </span>
-                                </div>
-
-                                {/* Severity and Urgency in Words (Invariant B2) */}
-                                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                                  <div className="p-2.5 rounded-lg" style={{ background: 'var(--bg-input)', border: '1px solid var(--border)' }}>
-                                    <div className="text-[10px] font-mono uppercase flex items-center justify-between" style={{ color: 'var(--text-tertiary)' }}>
-                                      <span>Severity</span>
-                                      <span className="font-bold" style={{ color: 'var(--severity-critical)' }}>{sevLevel}</span>
-                                    </div>
-                                    <div className="text-xs font-semibold mt-1" style={{ color: 'var(--text-primary)' }}>
-                                      {sevWord}
-                                    </div>
-                                  </div>
-                                  <div className="p-2.5 rounded-lg" style={{ background: 'var(--bg-input)', border: '1px solid var(--border)' }}>
-                                    <div className="text-[10px] font-mono uppercase flex items-center justify-between" style={{ color: 'var(--text-tertiary)' }}>
-                                      <span>Urgency</span>
-                                      <span className="font-bold" style={{ color: 'var(--accent-amber)' }}>{urgLevel}</span>
-                                    </div>
-                                    <div className="text-xs font-semibold mt-1" style={{ color: 'var(--text-primary)' }}>
-                                      {urgWord}
-                                      {urgWindow && (
-                                        <span className="font-normal font-mono text-[10px] ml-1.5" style={{ color: 'var(--text-tertiary)' }}>
-                                          ({urgWindow})
-                                        </span>
-                                      )}
-                                    </div>
-                                  </div>
-                                </div>
-
-                                {/* Situation Narrative (if present) */}
-                                {situation && (
-                                  <div className="text-xs text-zinc-300 bg-slate-800/40 p-2.5 rounded-lg border border-slate-700/40 italic">
-                                    <span className="font-semibold not-italic text-zinc-200">Incident Situation: </span>
-                                    {situation}
-                                  </div>
-                                )}
-
-                                {/* Selected Resources List */}
-                                <div className="space-y-3">
-                                  <div className="text-[11px] font-mono uppercase text-zinc-400 font-bold tracking-wide flex items-center justify-between">
-                                    <span>Selected Emergency Resources ({selectedResources.length})</span>
-                                    <span className="text-[10px] text-zinc-400 lowercase font-normal">
-                                      Max 8 shown • Prioritized by criticality
-                                    </span>
-                                  </div>
-
-                                  {selectedResources.length === 0 ? (
-                                    <div className="text-xs text-zinc-400 italic p-3 bg-slate-800/40 rounded-lg border border-slate-800">
-                                      No tactical resources selected for mobilization based on evaluated criteria.
-                                    </div>
-                                  ) : (
-                                    selectedResources.map((res, rIdx) => {
-                                      const isGrounded = res.source === 'GROUNDED' || (res.excerpt_ids && res.excerpt_ids.length > 0);
-                                      const isLikely = res.band === 'LIKELY';
-                                      const isStandby = res.band === 'STANDBY' || res.band === 'POSSIBLE';
-
+                                    {(() => {
+                                      const mId = dispatchMeta.missionId || dispatchMeta.mission_id;
+                                      const etaDisp = dispatchMeta.etaDisplay || dispatchMeta.eta_display || 'En route';
+                                      const priLvl = dispatchMeta.priorityLevel || dispatchMeta.priority_level || 'HIGH';
+                                      const affPop = dispatchMeta.affectedPopulation ?? dispatchMeta.affected_population;
+                                      const threshExc = Boolean(dispatchMeta.emergencyThresholdExceeded ?? dispatchMeta.emergency_threshold_exceeded);
+                                      const threshMins = dispatchMeta.emergencyThresholdMinutes || dispatchMeta.emergency_threshold_minutes || 150;
+                                      const priCls = String(priLvl).toUpperCase().includes('CRIT') || priLvl === 'P1'
+                                        ? 'bg-rose-50 text-rose-700 border-rose-200'
+                                        : String(priLvl).toUpperCase().includes('HIGH') || priLvl === 'P2'
+                                          ? 'bg-amber-50 text-amber-800 border-amber-200'
+                                          : 'bg-emerald-50 text-emerald-700 border-emerald-200';
                                       return (
-                                        <div
-                                          key={rIdx}
-                                          className="p-3 rounded-xl transition-all space-y-2.5"
-                                          style={{ background: 'var(--bg-input)', border: '1px solid var(--border)', borderRadius: 'var(--radius-card)' }}
-                                        >
-                                          {/* Card Header: Icon, Name, Band & Source Badge */}
-                                          <div className="flex flex-wrap items-center justify-between gap-2 pb-2" style={{ borderBottom: '1px solid var(--border)' }}>
-                                            <div className="flex items-center gap-2">
-                                              <span className="text-base">{getResourceIcon(res.resource_id)}</span>
-                                              <span className="text-xs font-bold uppercase tracking-wide" style={{ color: 'var(--text-primary)' }}>
-                                                {res.resource_name}
+                                        <div className="space-y-2.5 text-xs">
+                                          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                                            <div className="p-2.5 rounded-lg bg-white border border-slate-200 flex flex-col">
+                                              <span className="text-[10px] text-slate-500 font-semibold">Estimated Arrival (ETA)</span>
+                                              <span className={`font-bold text-sm mt-0.5 flex items-center gap-1 ${threshExc ? 'text-amber-700' : 'text-emerald-700'}`}>
+                                                <span>⏱</span> {etaDisp}
                                               </span>
                                             </div>
-                                            <div className="flex flex-wrap items-center gap-1.5">
-                                              {/* Jev Confidence / Probability Score Badge */}
-                                              <span className="text-[9px] font-mono font-bold bg-amber-500/15 text-amber-300 px-2 py-0.5 rounded border border-amber-500/30 flex items-center gap-1">
-                                                <span>🎯 Jev: {(res.jev_probability * 100).toFixed(1)}%</span>
-                                                <span className="text-zinc-400 font-normal text-[8px]">(Cutoff: {(res.cutoff * 100).toFixed(1)}%)</span>
+                                            <div className="p-2.5 rounded-lg bg-white border border-slate-200 flex flex-col">
+                                              <span className="text-[10px] text-slate-500 font-semibold">Priority Level</span>
+                                              <span className={`mt-1 px-2 py-0.5 rounded-md border text-[11px] font-semibold w-fit ${priCls}`}>
+                                                {priLvl}
                                               </span>
-
-                                              {/* Band Badge */}
-                                              {isLikely ? (
-                                                <span className="text-[9px] font-mono font-bold bg-indigo-500/20 text-indigo-300 px-2 py-0.5 rounded border border-indigo-500/30">
-                                                  LIKELY (Implied Need)
-                                                </span>
-                                              ) : isStandby ? (
-                                                <span className="text-[9px] font-mono font-bold bg-amber-500/20 text-amber-300 px-2 py-0.5 rounded border border-amber-500/30">
-                                                  STANDBY (On Standby)
-                                                </span>
-                                              ) : (
-                                                <span className="text-[9px] font-mono font-bold bg-emerald-500/20 text-emerald-300 px-2 py-0.5 rounded border border-emerald-500/30">
-                                                  CONFIRMED
-                                                </span>
-                                              )}
-
-                                              {/* Source Badge */}
-                                              {isGrounded ? (
-                                                <span className="text-[9px] font-mono bg-blue-500/20 text-blue-300 px-2 py-0.5 rounded border border-blue-500/30 flex items-center gap-1">
-                                                  <span>📘 Document</span>
-                                                  {res.excerpt_ids?.length > 0 && (
-                                                    <span className="opacity-80">[{res.excerpt_ids.join(', ')}]</span>
-                                                  )}
-                                                </span>
-                                              ) : (
-                                                <span className="text-[9px] font-mono bg-purple-500/20 text-purple-300 px-2 py-0.5 rounded border border-purple-500/30">
-                                                  🧠 Expert judgment
-                                                </span>
-                                              )}
+                                            </div>
+                                            <div className="p-2.5 rounded-lg bg-white border border-slate-200 flex flex-col">
+                                              <span className="text-[10px] text-slate-500 font-semibold">Mission ID</span>
+                                              <span className="font-mono font-bold text-slate-800 mt-0.5">{mId}</span>
                                             </div>
                                           </div>
-
-                                          {/* Responding Agency & Agency Tactical Requirements */}
-                                          {(res.agency_responsible || res.agency_requirements) && (
-                                            <div className="text-[11px] bg-slate-900/80 p-2.5 rounded-lg border border-slate-700/80 space-y-1">
-                                              {res.agency_responsible && (
-                                                <div className="flex flex-wrap items-center gap-1.5 text-sky-300 font-semibold">
-                                                  <span>🏛️ Responding Agency:</span>
-                                                  <span className="text-zinc-100 font-normal">{res.agency_responsible}</span>
-                                                </div>
-                                              )}
-                                              {res.agency_requirements && (
-                                                <div className="text-zinc-300 text-[10.5px]">
-                                                  <span className="text-emerald-400 font-semibold">🛠️ Agency Requirements: </span>
-                                                  <span className="text-zinc-200">{res.agency_requirements}</span>
-                                                </div>
-                                              )}
+                                          {threshExc && (
+                                            <div className="text-[11px] font-medium text-amber-800 bg-amber-50 border border-amber-200 px-2.5 py-1.5 rounded-lg flex items-center gap-1.5">
+                                              <span>⚠️</span> Operational target exceeded ({threshMins}m) — priority escort active
                                             </div>
                                           )}
-
-                                          {/* Why Triggered (Quote / Event) */}
-                                          <div className="text-[11px] p-2 rounded-lg" style={{ background: 'var(--bg-primary)', border: '1px solid var(--border)', color: 'var(--text-secondary)' }}>
-                                            <span className="font-semibold" style={{ color: 'var(--brand)' }}>Why: </span>
-                                            <span>{res.why}</span>
-                                          </div>
-
-                                          {/* Concrete Steps: How To Use (2-4 steps) */}
-                                          {res.how_to_use && res.how_to_use.length > 0 && (
-                                            <div className="space-y-1">
-                                              <div className="text-[10px] font-mono uppercase text-zinc-400 font-semibold">
-                                                Operational Steps:
-                                              </div>
-                                              <ul className="text-xs space-y-1 list-disc list-inside p-2.5 rounded-lg" style={{ background: 'var(--bg-primary)', border: '1px solid var(--border)', color: 'var(--text-secondary)' }}>
-                                                {res.how_to_use.map((step, sIdx) => (
-                                                  <li key={sIdx} className="leading-snug">
-                                                    {step}
-                                                  </li>
-                                                ))}
-                                              </ul>
-                                            </div>
-                                          )}
-
-                                          {/* Safety Hazards (if any) */}
-                                          {res.safety && res.safety.length > 0 && (
-                                            <div className="text-[11px] bg-red-950/30 border border-red-500/20 p-2 rounded text-red-200">
-                                              <span className="font-semibold text-red-300">⚠️ Hazard Safety: </span>
-                                              {res.safety.join('; ')}
-                                            </div>
-                                          )}
-
-                                          {/* What Next & Confirmation */}
-                                          {res.what_next && (
-                                            <div className="text-[11px] text-zinc-400 flex items-start gap-1.5 pt-0.5">
-                                              <span className="text-emerald-400 font-semibold shrink-0">What next:</span>
-                                              <span>{res.what_next}</span>
+                                          {affPop != null && (
+                                            <div className="px-2.5 py-1.5 rounded-lg bg-white border border-slate-200 flex items-center justify-between text-[11px]">
+                                              <span className="text-slate-500 font-medium">Confirmed Affected Population</span>
+                                              <span className="font-semibold text-slate-900">{affPop} persons</span>
                                             </div>
                                           )}
                                         </div>
                                       );
-                                    })
-                                  )}
-                                </div>
+                                    })()}
 
-                                {/* Dispatcher Next Actions / Notes */}
-                                {dispatcherNotes && (
-                                  <div className="p-3 bg-amber-950/30 border border-amber-500/20 rounded-xl space-y-1.5 text-xs">
-                                    <div className="font-bold text-amber-300 font-mono text-[11px] uppercase flex items-center gap-1.5">
-                                      <span>📋 Dispatcher Follow-up Notes:</span>
-                                    </div>
-                                    <div className="text-amber-100/90 leading-relaxed">
-                                      {Array.isArray(dispatcherNotes) ? (
-                                        <ul className="space-y-1.5 list-disc list-inside">
-                                          {dispatcherNotes.map((note, nIdx) => (
-                                            <li key={nIdx}>{note}</li>
-                                          ))}
-                                        </ul>
-                                      ) : (
-                                        <p className="whitespace-pre-line">{dispatcherNotes}</p>
-                                      )}
-                                    </div>
-                                  </div>
-                                )}
-                              </div>
+                                    {(() => {
+                                      const confirmed = (dispatchMeta.confirmedResources || dispatchMeta.confirmed_resources || [])
+                                        .filter((r) => Number(r.quantity) > 0);
+                                      const totalCount = confirmed.length;
+                                      const isPending = entry.status === 'ORCHESTRATING' || dmAllocStatus === 'PENDING';
+                                      const isFailed = dmAllocStatus === 'FAILED';
+                                      const isNoStock = dmAllocStatus === 'NO_STOCK_AVAILABLE' || dmAllocStatus === 'STOCK_EXHAUSTED';
+                                      const displayed = [...confirmed]
+                                        .sort((a, b) => (Number(b.quantity) - Number(a.quantity)) || a.resource_name.localeCompare(b.resource_name))
+                                        .slice(0, 8);
 
-                              {/* ───────────────────────────────────────────────────────────── */}
-                              {/* VIEW 3: EVIDENCE AND AUDIT (COLLAPSED BY DEFAULT)             */}
-                              {/* Retrieved excerpts with underlined sentences, human doc titles, */}
-                              {/* not-selected list with reason, Jev probability & cutoff        */}
-                              {/* ───────────────────────────────────────────────────────────── */}
-                              <div className="rounded-xl shadow-sm overflow-hidden" style={{ background: 'var(--bg-card)', border: '1px solid var(--border)', borderRadius: 'var(--radius-card)' }}>
-                                <button
-                                  type="button"
-                                  onClick={() => setExpandedAudit(prev => ({ ...prev, [entry._id]: !prev[entry._id] }))}
-                                  className="w-full p-3.5 flex items-center justify-between text-left transition-colors cursor-pointer"
-                                  style={{ background: 'var(--bg-input)' }}
-                                >
-                                  <div className="flex items-center gap-2">
-                                    <span className="text-sm">🔍</span>
-                                    <span className="text-xs font-bold uppercase tracking-wider font-mono" style={{ color: 'var(--text-primary)' }}>
-                                      3. Evidence & Audit Trail
-                                    </span>
-                                    <span className="text-[10px] font-mono px-2 py-0.5 rounded-full" style={{ background: 'var(--bg-badge)', color: 'var(--text-secondary)' }}>
-                                      {excerpts.length} excerpts • {nonSelected.length} non-selected
-                                    </span>
-                                  </div>
-                                  <span className="text-xs font-mono" style={{ color: 'var(--brand)' }}>
-                                    {isAuditOpen ? '▲ Collapse' : '▼ Expand Audit'}
-                                  </span>
-                                </button>
-
-                                {isAuditOpen && (
-                                  <div className="p-4 space-y-4 border-t border-slate-800 text-zinc-200">
-                                    {/* Section A: Retrieved Document Excerpts */}
-                                    <div className="space-y-2.5">
-                                      <div className="text-xs font-mono uppercase text-zinc-300 font-bold flex items-center justify-between">
-                                        <span>Retrieved Document Excerpts (Passed Relevance Gate)</span>
-                                        <span className="text-[10px] text-zinc-400 font-normal">
-                                          Supporting sentences underlined
-                                        </span>
-                                      </div>
-
-                                      {excerpts.length === 0 ? (
-                                        <div className="text-xs text-zinc-400 italic p-2.5 bg-slate-800/40 rounded border border-slate-800">
-                                          No external document excerpts required; recommendations guided by expert emergency judgment.
-                                        </div>
-                                      ) : (
-                                        <div className="space-y-2.5">
-                                          {excerpts.map((exc, eIdx) => (
-                                            <div
-                                              key={eIdx}
-                                              className="p-3 bg-slate-950/60 rounded-lg border border-slate-800 space-y-2"
-                                            >
-                                              <div className="flex flex-wrap items-center justify-between gap-1 text-[11px] font-mono text-zinc-300 border-b border-slate-800 pb-1.5">
-                                                <div className="flex items-center gap-1.5 font-bold text-amber-300">
-                                                  <span>[{exc.id || `E${eIdx + 1}`}]</span>
-                                                  <span>{exc.title || 'NDMA Disaster Management Guidelines'}</span>
-                                                  <span className="text-zinc-400 font-normal">(Page {exc.page || 1})</span>
-                                                </div>
-                                                {exc.action_used && (
-                                                  <span className="text-[10px] bg-slate-800 text-zinc-300 px-2 py-0.5 rounded">
-                                                    Action: {exc.action_used}
-                                                  </span>
-                                                )}
-                                              </div>
-
-                                              {/* Excerpt text with underlined supporting sentences */}
-                                              <div className="p-2.5 bg-slate-900 rounded border border-slate-800/80">
-                                                {renderChunkWithUnderlinedBenchmarks(
-                                                  exc.text,
-                                                  exc.supporting_sentences || []
-                                                )}
-                                              </div>
-                                            </div>
-                                          ))}
-                                        </div>
-                                      )}
-                                    </div>
-
-                                    {/* Section B: Complete Disaster Taxonomy Evaluation Matrix & Jev Scores */}
-                                    <div className="space-y-3 pt-2 border-t border-slate-800">
-                                      <div className="flex flex-wrap items-center justify-between gap-2">
-                                        <div>
-                                          <div className="text-xs font-mono uppercase text-zinc-300 font-bold flex items-center gap-1.5">
-                                            <span>📊 Disaster Taxonomy Resource Evaluation Matrix</span>
-                                            <span className="text-[10px] text-zinc-400 font-normal">
-                                              ({allTaxonomyEvaluated.length} Evaluated)
-                                            </span>
+                                      return (
+                                        <div className="flex flex-col gap-1.5 text-xs text-slate-700 pt-1">
+                                          <div className="flex items-center justify-between">
+                                            <span className="font-semibold text-slate-800">Mobilizing Relief Units</span>
+                                            {totalCount > 0 && (
+                                              <span className="text-[10px] text-slate-500 font-mono">
+                                                {dmFulfilStatus === 'PARTIALLY_FULFILLED' || dmAllocStatus === 'PARTIALLY_FULFILLED'
+                                                  ? `${totalCount} item${totalCount === 1 ? '' : 's'} partially allocated`
+                                                  : `${totalCount} item${totalCount === 1 ? '' : 's'} dispatched`}
+                                              </span>
+                                            )}
                                           </div>
-                                          <div className="text-[10px] text-zinc-400">
-                                            All 30 disaster taxonomy categories with Jev probability & calibrated cutoff thresholds
-                                          </div>
+                                          {isPending ? (
+                                            <p className="text-slate-500 italic pl-1">Allocation in progress...</p>
+                                          ) : isFailed && totalCount === 0 ? (
+                                            <p className="text-rose-700 italic pl-1">Dispatch failed — retry or dial 112/108 if urgent</p>
+                                          ) : isNoStock && totalCount === 0 ? (
+                                            <p className="text-amber-700 italic pl-1">No inventory in stock for required supplies (shortage reported)</p>
+                                          ) : totalCount === 0 ? (
+                                            <p className="text-slate-500 italic pl-1">No resources allocated yet</p>
+                                          ) : (
+                                            <ul className="space-y-1 pl-1">
+                                              {displayed.map((item, idx) => (
+                                                <li key={idx} className="leading-relaxed flex items-baseline gap-1.5 text-slate-800">
+                                                  <span className="text-slate-400 select-none">-</span>
+                                                  <span className="font-medium">{item.resource_name}</span>
+                                                  <span className="text-slate-400">—</span>
+                                                  <span className="font-mono text-slate-700">{item.quantity} {item.unit || 'units'}</span>
+                                                </li>
+                                              ))}
+                                            </ul>
+                                          )}
                                         </div>
-                                        <div className="flex items-center gap-1 text-[10px] font-mono bg-slate-800 p-0.5 rounded-lg border border-slate-700">
-                                          <button
-                                            type="button"
-                                            onClick={() => setTriageTabState(prev => ({ ...prev, [entry._id]: 'all' }))}
-                                            className={`px-2 py-0.5 rounded transition-colors cursor-pointer ${activeAuditTab === 'all' ? 'bg-amber-500/20 text-amber-300 font-bold' : 'text-zinc-400 hover:text-zinc-200'}`}
-                                          >
-                                            All ({allTaxonomyEvaluated.length})
-                                          </button>
-                                          <button
-                                            type="button"
-                                            onClick={() => setTriageTabState(prev => ({ ...prev, [entry._id]: 'chosen' }))}
-                                            className={`px-2 py-0.5 rounded transition-colors cursor-pointer ${activeAuditTab === 'chosen' ? 'bg-emerald-500/20 text-emerald-300 font-bold' : 'text-zinc-400 hover:text-zinc-200'}`}
-                                          >
-                                            Selected ({selectedResources.length})
-                                          </button>
-                                          <button
-                                            type="button"
-                                            onClick={() => setTriageTabState(prev => ({ ...prev, [entry._id]: 'not_chosen' }))}
-                                            className={`px-2 py-0.5 rounded transition-colors cursor-pointer ${activeAuditTab === 'not_chosen' ? 'bg-slate-700 text-zinc-200 font-bold' : 'text-zinc-400 hover:text-zinc-200'}`}
-                                          >
-                                            Not Selected ({allTaxonomyEvaluated.filter(t => !t.isSelected).length})
-                                          </button>
-                                        </div>
-                                      </div>
+                                      );
+                                    })()}
 
-                                      {displayedTaxonomy.length === 0 ? (
-                                        <div className="text-xs text-zinc-400 italic p-2.5 bg-slate-800/40 rounded border border-slate-800">
-                                          No resources matching current filter.
-                                        </div>
-                                      ) : (
-                                        <div className="divide-y divide-slate-800/60 rounded-lg border border-slate-800 bg-slate-950/50 overflow-hidden text-[11px] font-mono max-h-[380px] overflow-y-auto">
-                                          {displayedTaxonomy.map((item, itmIdx) => {
-                                            const isSel = item.isSelected;
-                                            const probPct = (item.jev_probability * 100).toFixed(1);
-                                            const cutPct = (item.cutoff * 100).toFixed(1);
-                                            const meetsThreshold = item.jev_probability >= item.cutoff;
-
-                                            return (
-                                              <div
-                                                key={itmIdx}
-                                                className={`p-2.5 flex flex-wrap items-center justify-between gap-2.5 transition-colors ${isSel ? 'bg-slate-900/40 hover:bg-slate-800/50' : 'hover:bg-slate-800/30 opacity-85'}`}
-                                              >
-                                                {/* Left: Icon, Name, Band Badge & Reason */}
-                                                <div className="flex items-center gap-2 min-w-0 max-w-[62%]">
-                                                  <span className="text-sm shrink-0">{getResourceIcon(item.resource_id)}</span>
-                                                  <div className="min-w-0">
-                                                    <div className="flex items-center gap-2 flex-wrap">
-                                                      <span className={`font-bold ${isSel ? 'text-zinc-100' : 'text-zinc-400'}`}>
-                                                        {item.resource_name}
-                                                      </span>
-                                                      {/* Status Badge */}
-                                                      {item.band === 'CONFIRMED' ? (
-                                                        <span className="text-[8px] bg-emerald-500/20 text-emerald-300 px-1.5 py-0.2 rounded border border-emerald-500/30">
-                                                          CONFIRMED
-                                                        </span>
-                                                      ) : item.band === 'LIKELY' ? (
-                                                        <span className="text-[8px] bg-indigo-500/20 text-indigo-300 px-1.5 py-0.2 rounded border border-indigo-500/30">
-                                                          LIKELY
-                                                        </span>
-                                                      ) : (item.band === 'STANDBY' || item.band === 'POSSIBLE') ? (
-                                                        <span className="text-[8px] bg-amber-500/20 text-amber-300 px-1.5 py-0.2 rounded border border-amber-500/30">
-                                                          STANDBY
-                                                        </span>
-                                                      ) : (
-                                                        <span className="text-[8px] bg-rose-500/15 text-rose-300/80 px-1.5 py-0.2 rounded border border-rose-500/25">
-                                                          REJECTED
-                                                        </span>
-                                                      )}
-                                                    </div>
-                                                    <div className="text-[10px] text-zinc-400 font-sans truncate" title={item.reason}>
-                                                      {item.reason}
-                                                    </div>
-                                                  </div>
-                                                </div>
-
-                                                {/* Right: Jev Probability Score, Cutoff & Mini Bar */}
-                                                <div className="flex items-center gap-3 shrink-0">
-                                                  <div className="text-right">
-                                                    <div className="text-[11px] font-bold flex items-center justify-end gap-1">
-                                                      <span className="text-zinc-400 font-normal text-[9px]">Jev Score:</span>
-                                                      <span className={isSel ? 'text-amber-300' : meetsThreshold ? 'text-zinc-300' : 'text-zinc-500'}>
-                                                        {probPct}%
-                                                      </span>
-                                                    </div>
-                                                    <div className="text-[9px] text-zinc-400">
-                                                      Cutoff: {cutPct}%
-                                                    </div>
-                                                  </div>
-                                                  {/* Visual mini progress bar */}
-                                                  <div className="w-16 h-2 bg-slate-800 rounded-full overflow-hidden border border-slate-700 relative">
-                                                    <div
-                                                      className={`h-full ${isSel ? 'bg-gradient-to-r from-amber-500 to-emerald-400' : 'bg-slate-600'}`}
-                                                      style={{ width: `${Math.min(100, Math.max(4, item.jev_probability * 100))}%` }}
-                                                    />
-                                                  </div>
-                                                </div>
-                                              </div>
-                                            );
-                                          })}
-                                        </div>
-                                      )}
-                                    </div>
-
-                                    {/* Section C: Census & Location Context (Wide-Area Only) */}
-                                    <div className="pt-2 border-t border-slate-800 space-y-1.5">
-                                      <div className="text-xs font-mono uppercase text-zinc-300 font-bold">
-                                        Area & Facility Context
-                                      </div>
-                                      {isWideArea && census ? (
-                                        <div className="p-2.5 bg-slate-950/60 rounded-lg border border-slate-800 text-xs space-y-1">
-                                          <div className="font-semibold text-amber-300">
-                                            Area Demographic Baseline (2011 Census — Not affected count):
-                                          </div>
-                                          <div className="text-zinc-300 text-[11px]">
-                                            Unit: {census.district || census.sub_district || 'District baseline'} • Population Baseline: {census.total_population?.toLocaleString() || 'N/A'}
-                                            {census.sc_st_pct && ` • SC/ST: ${census.sc_st_pct}%`}
-                                            {census.literacy_rate && ` • Literacy: ${census.literacy_rate}%`}
-                                          </div>
-                                        </div>
-                                      ) : (
-                                        <div className="text-xs text-zinc-400 italic p-2 bg-slate-950/40 rounded border border-slate-800">
-                                          Localized Incident: Coordinates used for nearby facility routing; census baseline omitted.
-                                        </div>
-                                      )}
-                                    </div>
-
-                                    {/* Section D: Telemetry & Model Version */}
-                                    <div className="pt-2 border-t border-slate-800 flex flex-wrap items-center justify-between text-[10px] font-mono text-zinc-400">
-                                      <span>Model: {modelVer}</span>
-                                      <span>Latency: {latencyMs} ms</span>
-                                      <span className="text-emerald-400">Status: Calibrated Gates Active</span>
+                                    <div className="text-[11px] text-slate-600 bg-slate-100/70 p-2.5 rounded-lg border border-slate-200 flex items-center justify-between">
+                                      <span>🚨 If immediate life danger or hazards escalate, dial <strong>112</strong> or <strong>108</strong> directly.</span>
+                                      <span className="text-[10px] text-slate-400 font-mono">
+                                        {dmIsUnavailable ? 'Awaiting Dispatch Verification' : 'Live Dispatch Verified'}
+                                      </span>
                                     </div>
                                   </div>
                                 )}
@@ -1984,7 +1510,7 @@ export default function Dashboard() {
 
         {/* Input Bar Section */}
         <div className="p-4" style={{ background: 'var(--bg-card)', borderTop: '1px solid var(--border)' }}>
-          <form onSubmit={handleSubmit} className="max-w-2xl mx-auto space-y-2.5">
+          <form onSubmit={handleSubmit} className="max-w-3xl w-full mx-auto space-y-2.5">
             
             {/* Attachment Previews & Live Processing Status */}
             {(imageUrl || audioUrl || locationError || isProcessingAudio || isProcessingImage || audioStatusText || imageStatusText) && (
@@ -2101,8 +1627,48 @@ export default function Dashboard() {
               </div>
             )}
 
+            {/* Dual-Mode Quick-Start Hazard Chips (One-tap auto-send OR type freely below) */}
+            <div className="flex flex-wrap items-center gap-1.5 pb-0.5">
+              {[
+                { label: '🌊 Flooding / Waterlogging', msg: 'There is severe flooding and waterlogging in my area. Please help assess the situation and dispatch emergency support.' },
+                { label: '🏚️ Building Collapse', msg: 'A building or roof slab has collapsed in my area. Please help assess the situation and dispatch rescue teams.' },
+                { label: '⛰️ Landslide', msg: 'A landslide has occurred in my area. Please help assess the situation and dispatch emergency rescue support.' },
+                { label: '🔥 Fire / Electrical Hazard', msg: 'There is a fire or electrical hazard emergency in my area. Please help assess the situation and dispatch emergency support.' },
+                { label: '🌀 Cyclone / Shelter', msg: 'Severe cyclone winds have damaged shelters in my area. Please help assess the situation and dispatch relief support.' },
+              ].map((chip) => (
+                <button
+                  key={chip.label}
+                  type="button"
+                  disabled={isSubmitting}
+                  onClick={() => handleSubmit(null, chip.msg)}
+                  className="px-2.5 py-1 rounded-full text-[11px] font-medium bg-white border border-slate-200 text-slate-700 hover:bg-indigo-50 hover:border-indigo-200 hover:text-indigo-700 disabled:opacity-45 disabled:cursor-not-allowed transition-colors cursor-pointer shadow-2xs"
+                >
+                  {chip.label}
+                </button>
+              ))}
+            </div>
+
+            {/* Live 3-Step Dispatch Progress Stepper */}
+            {(isSubmitting || submittingClarifyId) && dispatchStep > 0 && (
+              <div className="flex flex-wrap items-center gap-2 px-3 py-2 rounded-xl bg-indigo-50 border border-indigo-200 text-[11px] text-indigo-900">
+                {[
+                  { step: 1, label: '1. Analyzing report' },
+                  { step: 2, label: '2. Matching rescue units' },
+                  { step: 3, label: '3. Calculating route & ETA' },
+                ].map((s, idx) => (
+                  <React.Fragment key={s.step}>
+                    <span className={`font-medium flex items-center gap-1 ${dispatchStep === s.step ? 'text-indigo-700 font-semibold' : dispatchStep > s.step ? 'text-emerald-700' : 'text-slate-400'}`}>
+                      <span>{dispatchStep > s.step ? '✓' : dispatchStep === s.step ? '●' : '○'}</span>
+                      <span>{s.label}</span>
+                    </span>
+                    {idx < 2 && <span className="text-indigo-300">→</span>}
+                  </React.Fragment>
+                ))}
+              </div>
+            )}
+
             {/* Prompt Form Input Area */}
-            <div className="relative flex items-end gap-1.5 rounded-2xl p-2 transition-colors" style={{ background: 'var(--bg-input)', border: '1px solid var(--border)', borderRadius: '16px' }}>
+            <div className="relative flex items-end gap-2 rounded-2xl px-4 py-3 transition-colors" style={{ background: 'var(--bg-input)', border: '1px solid var(--border)', borderRadius: '16px' }}>
               {/* Camera clicker trigger */}
               <button
                 type="button"
@@ -2142,11 +1708,17 @@ export default function Dashboard() {
 
               {/* Core Text Input */}
               <textarea
-                className="flex-1 bg-transparent border-0 outline-none resize-none text-zinc-800 text-sm max-h-24 py-1.5 px-2 focus:ring-0 placeholder:text-zinc-400"
+                ref={composerRef}
+                className="flex-1 w-full bg-transparent border-0 outline-none resize-none overflow-y-auto text-zinc-800 text-sm min-h-[78px] max-h-[168px] leading-6 py-1.5 px-2 focus:outline-none focus:ring-0 placeholder:text-zinc-400"
                 placeholder="Message AASHRAY..."
-                rows={1}
+                rows={3}
                 value={text}
-                onChange={(e) => setText(e.target.value)}
+                onChange={(e) => {
+                  setText(e.target.value);
+                  const el = e.target;
+                  el.style.height = 'auto';
+                  el.style.height = `${Math.max(78, Math.min(el.scrollHeight, 168))}px`;
+                }}
                 onKeyDown={(e) => {
                   if (e.key === 'Enter' && !e.shiftKey) {
                     e.preventDefault();
@@ -2159,7 +1731,7 @@ export default function Dashboard() {
               <button
                 type="submit"
                 disabled={isSubmitting || (!text.trim() && !text2.trim() && !text3.trim() && !imageUrl && !audioBlob)}
-                className="p-2 rounded-xl disabled:opacity-30 transition-all shadow-sm cursor-pointer"
+                className="p-2.5 mb-0.5 rounded-xl disabled:opacity-30 transition-all shadow-sm cursor-pointer shrink-0"
                 style={{ background: 'var(--brand)', color: 'var(--text-on-brand)', borderRadius: 'var(--radius-button)' }}
                 title={isSubmitting ? 'Analyzing & sending...' : 'Send message'}
               >
@@ -2178,7 +1750,7 @@ export default function Dashboard() {
             
             <div className="flex justify-between items-center text-[9px] text-zinc-400 px-1 font-mono">
               <div className="flex items-center gap-2">
-                <span>GPS coords: {location ? `${location.lat.toFixed(5)}, ${location.lng.toFixed(5)}` : 'Not loaded'}</span>
+                <span>{localityLabel ? `📍 ${localityLabel} (` : 'GPS coords: '}{location ? `${location.lat.toFixed(2)}, ${location.lng.toFixed(2)}` : 'Not loaded'}{localityLabel ? ')' : ''}</span>
                 <button type="button" onClick={getCurrentLocation} className="hover:text-zinc-600 underline">Refresh GPS</button>
               </div>
               <button
@@ -2501,63 +2073,6 @@ export default function Dashboard() {
         </div>
       )}
 
-      {/* ── RAG Raw JSON Viewer Modal ── */}
-      {rawJsonEntry && (
-        <div
-          className="fixed inset-0 z-[100] bg-black/70 backdrop-blur-sm flex items-center justify-center p-4"
-          onClick={() => setRawJsonEntry(null)}
-        >
-          <div
-            className="bg-zinc-950 border border-zinc-700 rounded-2xl shadow-2xl w-full max-w-3xl max-h-[85vh] flex flex-col"
-            onClick={(e) => e.stopPropagation()}
-          >
-            {/* Header */}
-            <div className="flex items-center justify-between px-5 py-3.5 border-b border-zinc-800">
-              <div className="flex items-center gap-2">
-                <span className="text-emerald-400 font-mono text-xs font-bold tracking-wider">JEV + LLM RAG OUTPUT</span>
-                <span className="text-zinc-500 font-mono text-[10px]">{rawJsonEntry.ragReport?.scenario_id || rawJsonEntry._id}</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <button
-                  onClick={() => {
-                    const blob = new Blob([JSON.stringify(rawJsonEntry.ragReport, null, 2)], { type: 'application/json' });
-                    const url = URL.createObjectURL(blob);
-                    const a = document.createElement('a');
-                    a.href = url;
-                    a.download = `rag_${rawJsonEntry._id}.json`;
-                    a.click();
-                    URL.revokeObjectURL(url);
-                  }}
-                  className="text-[10px] font-mono bg-zinc-800 hover:bg-zinc-700 text-zinc-300 px-2.5 py-1 rounded-md border border-zinc-700 transition-colors cursor-pointer"
-                >
-                  ⬇ Download JSON
-                </button>
-                <button
-                  onClick={() => setRawJsonEntry(null)}
-                  className="text-zinc-400 hover:text-white p-1 rounded-lg hover:bg-zinc-800 transition-colors cursor-pointer"
-                >
-                  <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-                  </svg>
-                </button>
-              </div>
-            </div>
-            {/* JSON Body */}
-            <div className="flex-1 overflow-y-auto p-5">
-              <pre className="text-[11px] font-mono text-emerald-300 leading-relaxed whitespace-pre-wrap break-words">
-                {JSON.stringify(rawJsonEntry.ragReport, null, 2)}
-              </pre>
-            </div>
-            {/* Footer stats */}
-            <div className="px-5 py-2.5 border-t border-zinc-800 flex items-center gap-4 text-[9px] font-mono text-zinc-500">
-              <span>Pipeline: {rawJsonEntry.ragReport?.pipeline || 'jev_llm'}</span>
-              <span>Resources: {rawJsonEntry.ragReport?.plan?.resources?.length ?? 0}</span>
-              <span>SOP Fallback: {rawJsonEntry.ragReport?.plan?.sop_fallback ? 'Yes' : 'No'}</span>
-              <span>Latency: {rawJsonEntry.ragReport?.latency?.total_ms?.toFixed(0) ?? '—'}ms</span>
-            </div>
-          </div>
-        </div>
-      )}
     </div>
   );
 }

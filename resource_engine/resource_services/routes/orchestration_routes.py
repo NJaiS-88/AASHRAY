@@ -49,8 +49,14 @@ def _save_live_orchestration(request: OrchestrationRequest, result: Orchestratio
             except Exception:
                 entries = []
 
+        mission_id = (
+            result.mission.mission_id if getattr(result, "mission", None) else
+            (getattr(result, "parent_mission_id", None) or
+             (result.phase_a.mission.mission_id if getattr(result, "phase_a", None) and getattr(result.phase_a, "mission", None) else None))
+        )
         item = {
             "incident_id": request.incident_id,
+            "mission_id": mission_id,
             "incident_type": request.incident_type,
             "locality_name": request.locality.name,
             "latitude": str(request.location.latitude),
@@ -79,7 +85,67 @@ def _save_live_orchestration(request: OrchestrationRequest, result: Orchestratio
         logger.warning(f"Could not persist live orchestration: {e}")
 
 
-def _run_orchestration(request: OrchestrationRequest) -> JSONResponse:
+def _enrich_provenance(request: OrchestrationRequest, result, initial_prov: dict | None = None, initial_docs: list | None = None):
+    import os
+    import httpx
+
+    prov = dict(initial_prov or {})
+    alloc_map = (result.allocation.allocated_resources if getattr(result, "allocation", None) else {}) or {}
+    target_ids = [rid for rid, qty in alloc_map.items() if (qty or 0) > 0]
+    if not target_ids and getattr(result, "requirement", None):
+        target_ids = [rid for rid, qty in (result.requirement.requirements or {}).items() if (qty or 0) > 0]
+
+    missing_ids = [rid for rid in target_ids if not prov.get(rid)]
+    if missing_ids:
+        ml_url = os.getenv("ML_SERVICE_URL", "http://127.0.0.1:5001").rstrip("/")
+        try:
+            loc_name = getattr(request.locality, "name", "") or ""
+            query_txt = f"{request.incident_type} at {loc_name}".strip()
+            resp = httpx.post(
+                f"{ml_url}/rag/provenance",
+                json={"query": query_txt, "incident_type": request.incident_type, "resource_ids": missing_ids},
+                timeout=8.0,
+            )
+            if resp.status_code == 200:
+                fetched = (resp.json() or {}).get("resource_provenance") or {}
+                for k, v in fetched.items():
+                    if v:
+                        prov[k] = v
+        except Exception as exc:
+            logger.warning("Could not fetch ChromaDB provenance from ml_service: %s", exc)
+
+    # Rebuild deduplicated retrieved_documents across all provenance entries
+    doc_map = {}
+    for rid, entries in prov.items():
+        if not entries:
+            continue
+        e0 = entries[0]
+        fname = e0.get("pdf_filename")
+        if not fname:
+            continue
+        if fname not in doc_map:
+            doc_map[fname] = {
+                "pdf_filename": fname,
+                "document_title": e0.get("document_title", fname),
+                "official_citation": e0.get("official_citation", ""),
+                "pages": [],
+                "resource_ids": [],
+                "pdf_url": e0.get("pdf_url", ""),
+            }
+        pg = e0.get("page_number")
+        if pg is not None and pg not in doc_map[fname]["pages"]:
+            doc_map[fname]["pages"].append(pg)
+        if rid not in doc_map[fname]["resource_ids"]:
+            doc_map[fname]["resource_ids"].append(rid)
+
+    for d in doc_map.values():
+        d["pages"].sort()
+
+    result.resource_provenance = prov
+    result.retrieved_documents = list(doc_map.values()) if doc_map else list(initial_docs or [])
+
+
+def _run_orchestration(request: OrchestrationRequest, initial_prov: dict | None = None, initial_docs: list | None = None) -> JSONResponse:
     try:
         service = OrchestrationService(
             REQUIREMENT_RULES_PATH,
@@ -88,6 +154,7 @@ def _run_orchestration(request: OrchestrationRequest) -> JSONResponse:
         )
 
         result = service.run(request)
+        _enrich_provenance(request, result, initial_prov=initial_prov, initial_docs=initial_docs)
 
         # Persist all live missions (from JEV or dashboard execution)
         _save_live_orchestration(request, result)
@@ -126,7 +193,11 @@ def orchestrate(request: OrchestrationRequest):
 )
 def orchestrate_from_jev(request: JevOrchestrationRequest):
     orchestration_request = jev_to_orchestration_request(request)
-    return _run_orchestration(orchestration_request)
+    return _run_orchestration(
+        orchestration_request,
+        initial_prov=request.resource_provenance,
+        initial_docs=request.retrieved_documents,
+    )
 
 
 @router.get("/orchestrate/live-missions")
@@ -136,6 +207,14 @@ def get_live_missions():
     try:
         with open(LIVE_ORCHESTRATIONS_PATH, "r", encoding="utf-8") as f:
             data = json.load(f)
+        for item in data:
+            if not item.get("mission_id"):
+                fo = item.get("full_orchestration") or {}
+                item["mission_id"] = (
+                    (fo.get("mission") or {}).get("mission_id")
+                    or fo.get("parent_mission_id")
+                    or ((fo.get("phase_a") or {}).get("mission") or {}).get("mission_id")
+                )
         return {"live_missions": data}
     except Exception:
         return {"live_missions": []}
@@ -166,7 +245,13 @@ def reset_test_data():
     with open(LIVE_ORCHESTRATIONS_PATH, "w", encoding="utf-8") as f:
         json.dump([], f, indent=2)
 
-    # 2. Reset fleet responders to AVAILABLE
+    # 2. Clear missions store
+    missions_path = BASE_DIR / "database" / "missions.json"
+    if missions_path.exists():
+        with open(missions_path, "w", encoding="utf-8") as f:
+            json.dump([], f, indent=2)
+
+    # 3. Reset fleet responders to AVAILABLE
     with open(RESPONDERS_PATH, "r", encoding="utf-8") as f:
         responders = json.load(f)
     for r in responders:

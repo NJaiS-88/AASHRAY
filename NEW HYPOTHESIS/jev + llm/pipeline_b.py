@@ -55,7 +55,8 @@ class DisasterRAGPipelineB:
         district_hint: Optional[str] = None,
         clarification_answer: Optional[str] = None,
         bypass_pre_rag: bool = False,
-        follow_up_data: Optional[Dict[str, Any]] = None
+        follow_up_data: Optional[Dict[str, Any]] = None,
+        skip_legacy_retrieval: bool = False
     ) -> Optional[Dict[str, Any]]:
         total_start = time.perf_counter()
 
@@ -243,8 +244,11 @@ class DisasterRAGPipelineB:
         # ─────────────────────────────────────────────────────────────────────
         r_start = time.perf_counter()
 
-        # Build targeted query terms per selected resource
-        raw_retrieved_map = self.retriever.retrieve_for_all_resources(scenario, selected_ids)
+        # Build targeted query terms per selected resource (skip legacy 5s local PDF pass when Pinecone handles retrieval)
+        if skip_legacy_retrieval:
+            raw_retrieved_map = {}
+        else:
+            raw_retrieved_map = self.retriever.retrieve_for_all_resources(scenario, selected_ids)
         r_latency = (time.perf_counter() - r_start) * 1000.0
 
         # Flatten candidate chunks
@@ -259,15 +263,16 @@ class DisasterRAGPipelineB:
                     "chunk_text": c.get("chunk_text")
                 })
 
-        # Run Relevance Gate (Section G2, G4, G6)
-        # Drops hazard-incompatible chunks & below cutoff, extracts 1-3 supporting benchmark sentences
         gate_start = time.perf_counter()
-        passed_excerpts = run_relevance_gate(
-            candidate_chunks=candidate_chunks,
-            scenario=scenario,
-            incident_type=incident_type,
-            cutoff=0.40
-        )
+        if skip_legacy_retrieval or not candidate_chunks:
+            passed_excerpts = []
+        else:
+            passed_excerpts = run_relevance_gate(
+                candidate_chunks=candidate_chunks,
+                scenario=scenario,
+                incident_type=incident_type,
+                cutoff=0.40
+            )
         gate_latency = (time.perf_counter() - gate_start) * 1000.0
         print(f"[Pipeline B] Relevance Gate: {len(passed_excerpts)} / {len(candidate_chunks)} excerpts passed gate.")
 

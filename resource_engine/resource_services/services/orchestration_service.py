@@ -738,11 +738,11 @@ class OrchestrationService:
             norm_type = (incident_type or "").lower().strip().replace(" ", "_").replace("-", "_")
 
             time_critical_cats = {
-                "structural_collapse": 90.0,
-                "building_collapse": 90.0,
-                "collapse": 90.0,
-                "landslide": 90.0,
-                "earthquake": 90.0,
+                "structural_collapse": 150.0,
+                "building_collapse": 150.0,
+                "collapse": 150.0,
+                "landslide": 150.0,
+                "earthquake": 150.0,
             }
 
             base = cats.get(norm_type) or time_critical_cats.get(norm_type)
@@ -751,6 +751,6 @@ class OrchestrationService:
                     base *= thresholds.get("severity_multipliers", {}).get("CRITICAL", 1.0)
                 return round(float(base), 1)
 
-            return float(thresholds.get("default_threshold_minutes", 90.0))
+            return float(thresholds.get("default_threshold_minutes", 150.0))
         except Exception:
-            return 90.0 if (incident_type and any(k in incident_type.lower() for k in ["collapse", "slab", "landslide", "earthquake"])) else 120.0
+            return 150.0

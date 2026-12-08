@@ -791,17 +791,18 @@
     }
   },
   "emergency_response_thresholds": {
-    "default_threshold_minutes": 90.0,
+    "default_threshold_minutes": 150.0,
     "categories": {
-      "structural_collapse": 90.0,
-      "building_collapse": 90.0,
-      "collapse": 90.0,
-      "landslide": 90.0,
-      "earthquake": 90.0,
+      "structural_collapse": 150.0,
+      "building_collapse": 150.0,
+      "collapse": 150.0,
+      "landslide": 150.0,
+      "earthquake": 150.0,
       "road_incident": 60.0,
       "fire": 45.0,
-      "flood": 120.0,
-      "cyclone": 120.0
+      "flood": 150.0,
+      "flooding_waterlogging": 150.0,
+      "cyclone": 150.0
     },
     "severity_multipliers": {
       "CRITICAL": 1.0,

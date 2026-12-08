@@ -15,7 +15,7 @@ import json
 import re
 import os
 import time
-from flask import Flask, request, jsonify
+from flask import Flask, request, jsonify, send_from_directory, abort
 from flask_cors import CORS
 from dotenv import load_dotenv
 
@@ -23,6 +23,7 @@ from dotenv import load_dotenv
 # Paths — go one level up from ml_service/ to find root artifacts and RAG folder
 # ──────────────────────────────────────────────────────────────────────────────
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+load_dotenv(os.path.join(os.path.dirname(__file__), ".env"))
 load_dotenv(os.path.join(ROOT, ".env"))
 load_dotenv(os.path.join(ROOT, "NEW HYPOTHESIS", ".env"))
 load_dotenv(os.path.join(ROOT, "NEW HYPOTHESIS", "jev + llm", ".env"))
@@ -68,6 +69,16 @@ try:
 except Exception as e:
     print(f"Warning: Could not load SentenceTransformer ({e}). /similarity endpoint will be disabled.")
     embedder = None
+
+provenance_retriever = None
+if embedder is not None:
+    try:
+        from knowledge_base.retriever import ResourceProvenanceRetriever
+        provenance_retriever = ResourceProvenanceRetriever(embedder=embedder)
+        print(f"? ResourceProvenanceRetriever loaded ({provenance_retriever.vector_store}).")
+    except Exception as e:
+        print(f"Warning: Could not load ResourceProvenanceRetriever ({e}).")
+        provenance_retriever = None
 
 def semantic_similarity(text1: str, text2: str) -> float:
     if not embedder:
@@ -172,7 +183,12 @@ CORS(app)  # Allow Node.js backend (same host, different port) to call
 
 @app.get("/health")
 def health():
-    return jsonify({"status": "ok", "model": MODEL_NAME, "threshold": THRESHOLD})
+    return jsonify({
+        "status": "ok",
+        "model": MODEL_NAME,
+        "threshold": THRESHOLD,
+        "vector_store": provenance_retriever.vector_store if provenance_retriever else None,
+    })
 
 
 @app.post("/classify")
@@ -298,10 +314,45 @@ def rag_plan_endpoint():
             coordinates=coordinates,
             clarification_answer=clarification_answer,
             bypass_pre_rag=bypass_pre_rag,
-            follow_up_data=follow_up_data
+            follow_up_data=follow_up_data,
+            skip_legacy_retrieval=bool(provenance_retriever)
         )
         if not plan:
             return jsonify({"error": "Failed to generate RAG plan"}), 500
+
+        resource_provenance = {}
+        retrieved_documents = []
+        excerpts = plan.get("excerpts", []) or []
+        if provenance_retriever and plan.get("can_proceed_to_rag", True):
+            sel_ids = [
+                (item if isinstance(item, str) else item.get("resource"))
+                for item in (plan.get("selected_resources") or [])
+            ]
+            sel_ids = [r for r in sel_ids if r]
+            inc_type_str = plan.get("incident_type") or (plan.get("intake_record") or {}).get("incident_type") or ""
+            if sel_ids:
+                prov = provenance_retriever.retrieve_resource_provenance(
+                    query_text=scenario,
+                    resource_ids=sel_ids,
+                    incident_type=inc_type_str,
+                    top_k=1,
+                )
+                resource_provenance = prov.get("resource_provenance", {})
+                retrieved_documents = prov.get("retrieved_documents", [])
+                if not excerpts and resource_provenance:
+                    excerpts = [
+                        {
+                            "title": entries[0]["document_title"],
+                            "pdf_filename": entries[0]["pdf_filename"],
+                            "page_number": entries[0]["page_number"],
+                            "section_title": entries[0]["section_title"],
+                            "official_citation": entries[0]["official_citation"],
+                            "score": entries[0]["similarity_score"],
+                            "text": entries[0]["excerpt"],
+                        }
+                        for entries in resource_provenance.values()
+                        if entries
+                    ]
 
         return jsonify({
             "success": True,
@@ -329,7 +380,9 @@ def rag_plan_endpoint():
             "not_selected_resources": plan.get("not_selected_resources", []),
             "non_selected_resources": plan.get("not_selected_resources", []),
             "raw_probabilities": plan.get("raw_probabilities", {}),
-            "excerpts": plan.get("excerpts", []),
+            "excerpts": excerpts,
+            "resource_provenance": resource_provenance,
+            "retrieved_documents": retrieved_documents,
             "census_context": plan.get("census_context"),
             "place": plan.get("place"),
             "agencies": plan.get("agencies", []),
@@ -339,6 +392,47 @@ def rag_plan_endpoint():
     except Exception as e:
         return jsonify({"error": str(e)}), 500
 
+
+
+@app.post("/rag/provenance")
+def rag_provenance_endpoint():
+    if not provenance_retriever:
+        return jsonify({"error": "Provenance retriever is not available"}), 503
+    data = request.get_json(silent=True) or {}
+    query = (data.get("query") or "").strip()
+    incident_type = (data.get("incident_type") or "").strip()
+    resource_ids = data.get("resource_ids") or []
+    if not isinstance(resource_ids, list):
+        return jsonify({"error": "resource_ids must be a list"}), 400
+    prov = provenance_retriever.retrieve_resource_provenance(
+        query_text=query,
+        resource_ids=[str(r) for r in resource_ids if r],
+        incident_type=incident_type,
+        top_k=1,
+    )
+    return jsonify({
+        "resource_provenance": prov.get("resource_provenance", {}),
+        "retrieved_documents": prov.get("retrieved_documents", []),
+        "vector_store": provenance_retriever.vector_store,
+    })
+
+
+@app.get("/rag/documents/<path:pdf_filename>")
+def serve_rag_document(pdf_filename):
+    if (
+        not pdf_filename
+        or ".." in pdf_filename
+        or "/" in pdf_filename
+        or "\\" in pdf_filename
+        or not pdf_filename.lower().endswith(".pdf")
+    ):
+        return jsonify({"error": "Invalid PDF filename"}), 400
+    pdfs_dir = os.path.abspath(os.path.join(os.path.dirname(__file__), "knowledge_base", "pdfs"))
+    safe_name = os.path.basename(pdf_filename)
+    full_path = os.path.abspath(os.path.join(pdfs_dir, safe_name))
+    if not full_path.startswith(pdfs_dir) or not os.path.isfile(full_path):
+        return jsonify({"error": "Document not found"}), 404
+    return send_from_directory(pdfs_dir, safe_name, mimetype="application/pdf", as_attachment=False)
 
 
 @app.post("/similarity")

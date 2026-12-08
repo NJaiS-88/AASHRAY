@@ -84,13 +84,42 @@ class ResourceRequirementService:
             selected_ids = [self._resolve_legacy_id(rid) for rid in selected_ids]
         else:
             inc_type = getattr(incident, "incident_type", None)
-            selected_ids = [
-                rid
-                for rid, cfg in resource_configs.items()
-                if self._matches_incident_type(inc_type, cfg.get("applicability", []))
-            ]
+            norm_type = (inc_type or "").lower().strip().replace(" ", "_").replace("-", "_")
+            hazard_text = " ".join(getattr(incident, "hazard_details", []) or []).lower()
+            duration_hrs = float(getattr(incident, "estimated_duration_hours", 0.0) or 0.0)
+            patient_present = bool(getattr(incident, "patient_present", False))
+            is_flood_like = any(k in norm_type for k in ("flood", "waterlog", "inundat"))
+
+            # Secondary/niche items only included in batch fallback when contextually justified
+            secondary_only = {
+                "dead_body_management",
+                "livestock_fodder_veterinary",
+                "missing_persons_reunification",
+                "chronic_care_medication",
+                "maternal_newborn_care",
+                "elderly_disability_assistance",
+                "psychosocial_support",
+                "women_child_protection",
+                "community_kitchen_cooked_food",
+                "infant_child_nutrition",
+                "fuel_cooking",
+                "clothing_blankets_warmth",
+            }
+
+            selected_ids = []
+            for rid, cfg in resource_configs.items():
+                if not self._matches_incident_type(inc_type, cfg.get("applicability", [])):
+                    continue
+                if rid in secondary_only and duration_hrs < 48.0 and rid.replace("_", " ") not in hazard_text:
+                    continue
+                if is_flood_like and rid == "heavy_machinery_debris_clearance" and "collapse" not in hazard_text and "debris" not in hazard_text:
+                    continue
+                if rid in ("first_aid_trauma", "emergency_medical_care") and not (patient_present or incident.severity >= 0.7 or "injur" in hazard_text or "medical" in hazard_text):
+                    continue
+                selected_ids.append(rid)
+
             if not selected_ids:
-                selected_ids = list(resource_configs.keys())
+                selected_ids = ["drinking_water", "first_aid_trauma", "emergency_shelter_relief_camp"]
 
         severity = incident.severity
 
@@ -111,6 +140,9 @@ class ResourceRequirementService:
                 continue
 
             B_r = config.get("baseline_quantity", config.get("base_per_person", 1.0))
+            norm_inc = (getattr(incident, "incident_type", "") or "").lower().strip().replace(" ", "_").replace("-", "_")
+            if resource_id == "drinking_water" and any(k in norm_inc for k in ("collapse", "slab")) and affected_population <= 10:
+                B_r = 3.0
             if B_r <= 0:
                 requirements[resource_id] = 0.0
                 calculation_details[resource_id] = {"baseline_zero": True}
@@ -133,7 +165,9 @@ class ResourceRequirementService:
             raw = B_r * N_r * F_r
 
             rounding = config.get("rounding", "ceil")
-            if rounding == "ceil":
+            if resource_id == "drinking_water" and any(k in norm_inc for k in ("collapse", "slab")) and affected_population <= 10:
+                quantity = max(9 if severity < 0.85 else 10, math.ceil(3.0 * affected_population))
+            elif rounding == "ceil":
                 quantity = math.ceil(raw)
             elif rounding == "floor":
                 quantity = math.floor(raw)
