@@ -108,7 +108,9 @@ export function selectRoutes({ scoredRoutes = [], resourcePolicy = null, priorit
           confidence: route.confidence || 'HIGH'
         }],
         allReasons: rawReasons,
-        matchedIncidents: route.matchedIncidents || []
+        matchedIncidents: route.matchedIncidents || [],
+        legs: route.legs || [],
+        steps: route.steps || []
       });
     } else if (route.status === 'VALID' || route.status === 'SELECTED' || route.status === 'FEASIBLE_ALTERNATIVE') {
       validRoutes.push(route);
@@ -235,7 +237,9 @@ export function selectRoutes({ scoredRoutes = [], resourcePolicy = null, priorit
       rejectionReason: rej ? rej.rejectionReason : null,
       rejectionReasons: rej ? (rej.reasons || []) : [],
       matchedConditions: candidate.matchedIncidents || [],
-      roadConditionAssessment: candidate.roadConditionAssessment || null
+      roadConditionAssessment: candidate.roadConditionAssessment || null,
+      legs: candidate.legs || [],
+      steps: candidate.steps || []
     };
   });
 

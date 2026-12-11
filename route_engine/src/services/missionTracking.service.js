@@ -47,7 +47,9 @@ export async function persistMissionRouteState({
     score: primary.score,
     breakdown: primary.breakdown || primary.scoreBreakdown,
     roadConditionAssessment: primary.roadConditionAssessment,
-    matchedConditions: primary.matchedIncidents || primary.matchedConditions || []
+    matchedConditions: primary.matchedIncidents || primary.matchedConditions || [],
+    legs: primary.legs || [],
+    steps: primary.steps || []
   } : null;
 
   const backupRoutesData = backups.map(b => ({
@@ -58,7 +60,9 @@ export async function persistMissionRouteState({
     score: b.score,
     breakdown: b.breakdown || b.scoreBreakdown,
     roadConditionAssessment: b.roadConditionAssessment,
-    matchedConditions: b.matchedIncidents || b.matchedConditions || []
+    matchedConditions: b.matchedIncidents || b.matchedConditions || [],
+    legs: b.legs || [],
+    steps: b.steps || []
   }));
 
   const rejectedRoutesData = rejected.map(r => ({
@@ -72,7 +76,9 @@ export async function persistMissionRouteState({
     confidence: r.confidence,
     rejectionReason: r.rejectionReason,
     reasons: r.reasons || [],
-    matchedConditions: r.matchedIncidents || r.matchedConditions || []
+    matchedConditions: r.matchedIncidents || r.matchedConditions || [],
+    legs: r.legs || [],
+    steps: r.steps || []
   }));
 
   const allCandidatesData = allCandidates.map(c => ({
@@ -88,7 +94,9 @@ export async function persistMissionRouteState({
     scoreBreakdown: c.scoreBreakdown || c.breakdown,
     rejectionReason: c.rejectionReason,
     rejectionReasons: c.rejectionReasons || [],
-    matchedConditions: c.matchedConditions || c.matchedIncidents || []
+    matchedConditions: c.matchedConditions || c.matchedIncidents || [],
+    legs: c.legs || [],
+    steps: c.steps || []
   }));
 
   const memoryRecord = {

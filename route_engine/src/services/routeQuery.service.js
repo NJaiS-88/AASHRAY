@@ -277,7 +277,8 @@ export async function getUserRouteResult(missionId) {
       encodedPolyline: primary?.encodedPolyline || null,
       distanceMeters,
       durationSeconds,
-      status: primary ? 'SELECTED' : record.routeStatus
+      status: primary ? 'SELECTED' : record.routeStatus,
+      steps: primary?.steps || (Array.isArray(primary?.legs) ? primary.legs.flatMap(l => l.steps || []) : [])
     };
   });
 

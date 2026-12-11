@@ -19,6 +19,7 @@ import {
   Truck
 } from 'lucide-react';
 import { decodePolyline } from '../utils/polyline';
+import TurnByTurnDirections from './TurnByTurnDirections';
 
 /**
  * Admin Route Interactive Map & Analysis Component
@@ -731,6 +732,22 @@ export default function AdminRouteMap({
           </button>
         </div>
       )}
+
+      {/* SECTION 5: TURN-BY-TURN DIRECTIONS FOR INSPECTED OR SELECTED ROUTE */}
+      {(() => {
+        const inspectedRoute = candidatesWithCoords.find(c => c.routeId === activeRouteId) || selectedCandidate;
+        if (!inspectedRoute) return null;
+        const steps = inspectedRoute.steps?.length
+          ? inspectedRoute.steps
+          : (Array.isArray(inspectedRoute.legs) ? inspectedRoute.legs.flatMap(l => l.steps || []) : []);
+        return (
+          <TurnByTurnDirections
+            steps={steps}
+            routeLabel={`${inspectedRoute.routeId} (${inspectedRoute.status})`}
+            emptyMessage="No turn-by-turn navigation steps returned by Google Routes API for this candidate."
+          />
+        );
+      })()}
 
     </div>
   );

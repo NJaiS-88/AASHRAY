@@ -37,8 +37,19 @@ export function decodePolyline(encoded) {
     const dlng = ((result & 1) ? ~(result >> 1) : (result >> 1));
     lng += dlng;
 
-    points.push([lat / 1e5, lng / 1e5]);
+    const latVal = lat / 1e5;
+    const lngVal = lng / 1e5;
+    if (
+      Number.isFinite(latVal) &&
+      Number.isFinite(lngVal) &&
+      latVal >= -90 &&
+      latVal <= 90 &&
+      lngVal >= -180 &&
+      lngVal <= 180
+    ) {
+      points.push([latVal, lngVal]);
+    }
   }
 
-  return points;
+  return points.length >= 2 ? points : [];
 }
