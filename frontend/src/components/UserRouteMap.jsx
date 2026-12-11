@@ -1,17 +1,18 @@
 import React, { useState, useEffect, useRef, useMemo } from 'react';
-import { 
-  Maximize2, 
-  ShieldAlert, 
-  CheckCircle2, 
-  Navigation, 
-  MapPin, 
-  Clock, 
+import {
+  Maximize2,
+  ShieldAlert,
+  CheckCircle2,
+  Navigation,
+  MapPin,
+  Clock,
   Activity,
   Compass,
   Truck,
   RotateCcw
 } from 'lucide-react';
 import { decodePolyline } from '../utils/polyline';
+import TurnByTurnDirections from './TurnByTurnDirections';
 
 /**
  * User Route Map Component
@@ -165,7 +166,14 @@ export default function UserRouteMap({
           <div style="background:${badgeBg}; color:white; padding:3px 8px; border-radius:12px; font-size:11px; font-weight:700; box-shadow:0 2px 8px rgba(0,0,0,0.3); display:flex; align-items:center; gap:4px; border:2px solid #FFFFFF; white-space:nowrap;">
             <span>${badgeIcon}</span>
             <span>${cp.label}</span>
-          </div>
+            {/* Turn-by-Turn Directions for Selected Route */}
+      <TurnByTurnDirections
+        steps={legs.flatMap(l => l.steps || [])}
+        routeLabel="Selected Safe Route"
+        emptyMessage="Turn-by-turn navigation steps are not available for this route."
+      />
+
+    </div>
         `;
 
         const customIcon = L.divIcon({
@@ -196,7 +204,14 @@ export default function UserRouteMap({
             <div><strong>Status:</strong> Active Emergency Corridor</div>
             <div><strong>Total Distance:</strong> ${totalDistKm} km</div>
             <div><strong>Est. Travel Time:</strong> ${totalDurationMin} min</div>
-          </div>
+            {/* Turn-by-Turn Directions for Selected Route */}
+      <TurnByTurnDirections
+        steps={legs.flatMap(l => l.steps || [])}
+        routeLabel="Selected Safe Route"
+        emptyMessage="Turn-by-turn navigation steps are not available for this route."
+      />
+
+    </div>
         `);
       }
 
@@ -226,7 +241,7 @@ export default function UserRouteMap({
 
   return (
     <div className="flex flex-col gap-6 w-full">
-      
+
       {/* Route Journey Metrics Overview Card */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3.5">
         <div className="p-4 rounded-xl border bg-white shadow-xs">
@@ -236,25 +251,60 @@ export default function UserRouteMap({
             {routeData?.routeStatus || 'ACTIVE'}
           </span>
           <span className="text-[10px] text-slate-400 block mt-0.5">Optimized Safe Path</span>
+          {/* Turn-by-Turn Directions for Selected Route */}
+          <TurnByTurnDirections
+            steps={legs.flatMap(l => l.steps || [])}
+            routeLabel="Selected Safe Route"
+            emptyMessage="Turn-by-turn navigation steps are not available for this route."
+          />
+
         </div>
 
         <div className="p-4 rounded-xl border bg-white shadow-xs">
           <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500 block mb-1">Total Distance</span>
           <span className="text-xl font-bold font-mono text-slate-900">{totalDistKm} km</span>
           <span className="text-[10px] text-slate-400 block mt-0.5">Ground Road Network</span>
+          {/* Turn-by-Turn Directions for Selected Route */}
+          <TurnByTurnDirections
+            steps={legs.flatMap(l => l.steps || [])}
+            routeLabel="Selected Safe Route"
+            emptyMessage="Turn-by-turn navigation steps are not available for this route."
+          />
+
         </div>
 
         <div className="p-4 rounded-xl border bg-white shadow-xs">
           <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500 block mb-1">Estimated Travel Time</span>
           <span className="text-xl font-bold font-mono text-indigo-700">{totalDurationMin} min</span>
           <span className="text-[10px] text-slate-400 block mt-0.5">Real-time Traffic Aware</span>
+          {/* Turn-by-Turn Directions for Selected Route */}
+          <TurnByTurnDirections
+            steps={legs.flatMap(l => l.steps || [])}
+            routeLabel="Selected Safe Route"
+            emptyMessage="Turn-by-turn navigation steps are not available for this route."
+          />
+
         </div>
 
         <div className="p-4 rounded-xl border bg-white shadow-xs">
           <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500 block mb-1">Mission Waypoints</span>
           <span className="text-xl font-bold font-mono text-slate-900">{legs.length} Leg{legs.length > 1 ? 's' : ''}</span>
           <span className="text-[10px] text-slate-400 block mt-0.5">{checkpoints.length} Checkpoints</span>
+          {/* Turn-by-Turn Directions for Selected Route */}
+          <TurnByTurnDirections
+            steps={legs.flatMap(l => l.steps || [])}
+            routeLabel="Selected Safe Route"
+            emptyMessage="Turn-by-turn navigation steps are not available for this route."
+          />
+
         </div>
+        {/* Turn-by-Turn Directions for Selected Route */}
+        <TurnByTurnDirections
+          steps={legs.flatMap(l => l.steps || [])}
+          routeLabel="Selected Safe Route"
+          emptyMessage="Turn-by-turn navigation steps are not available for this route."
+        />
+
       </div>
 
       {/* Map Card */}
@@ -269,6 +319,13 @@ export default function UserRouteMap({
             <span className="px-2 py-0.5 rounded-full text-[10px] font-mono font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
               Dispatched Path
             </span>
+            {/* Turn-by-Turn Directions for Selected Route */}
+            <TurnByTurnDirections
+              steps={legs.flatMap(l => l.steps || [])}
+              routeLabel="Selected Safe Route"
+              emptyMessage="Turn-by-turn navigation steps are not available for this route."
+            />
+
           </div>
 
           <div className="flex items-center gap-2">
@@ -290,7 +347,21 @@ export default function UserRouteMap({
                 Live Refresh
               </button>
             )}
+            {/* Turn-by-Turn Directions for Selected Route */}
+            <TurnByTurnDirections
+              steps={legs.flatMap(l => l.steps || [])}
+              routeLabel="Selected Safe Route"
+              emptyMessage="Turn-by-turn navigation steps are not available for this route."
+            />
+
           </div>
+          {/* Turn-by-Turn Directions for Selected Route */}
+          <TurnByTurnDirections
+            steps={legs.flatMap(l => l.steps || [])}
+            routeLabel="Selected Safe Route"
+            emptyMessage="Turn-by-turn navigation steps are not available for this route."
+          />
+
         </div>
 
         {/* Map View */}
@@ -304,6 +375,13 @@ export default function UserRouteMap({
               <p className="text-[11px] text-slate-500 max-w-sm mt-1">
                 Route calculation is in progress or awaiting dispatch coordinates from operations command.
               </p>
+              {/* Turn-by-Turn Directions for Selected Route */}
+              <TurnByTurnDirections
+                steps={legs.flatMap(l => l.steps || [])}
+                routeLabel="Selected Safe Route"
+                emptyMessage="Turn-by-turn navigation steps are not available for this route."
+              />
+
             </div>
           )}
 
@@ -313,6 +391,13 @@ export default function UserRouteMap({
             <div className="flex items-center gap-2">
               <span className="w-3.5 h-1.5 rounded-full bg-emerald-500 inline-block"></span>
               <span className="font-medium text-slate-800">Selected Safe Route</span>
+              {/* Turn-by-Turn Directions for Selected Route */}
+              <TurnByTurnDirections
+                steps={legs.flatMap(l => l.steps || [])}
+                routeLabel="Selected Safe Route"
+                emptyMessage="Turn-by-turn navigation steps are not available for this route."
+              />
+
             </div>
             <div className="flex items-center gap-2 pt-1 border-t border-slate-200 text-slate-600">
               <span>🚑 Start</span>
@@ -320,9 +405,37 @@ export default function UserRouteMap({
               <span>📦 Warehouse</span>
               <span>•</span>
               <span>🚨 Destination</span>
+              {/* Turn-by-Turn Directions for Selected Route */}
+              <TurnByTurnDirections
+                steps={legs.flatMap(l => l.steps || [])}
+                routeLabel="Selected Safe Route"
+                emptyMessage="Turn-by-turn navigation steps are not available for this route."
+              />
+
             </div>
+            {/* Turn-by-Turn Directions for Selected Route */}
+            <TurnByTurnDirections
+              steps={legs.flatMap(l => l.steps || [])}
+              routeLabel="Selected Safe Route"
+              emptyMessage="Turn-by-turn navigation steps are not available for this route."
+            />
+
           </div>
+          {/* Turn-by-Turn Directions for Selected Route */}
+          <TurnByTurnDirections
+            steps={legs.flatMap(l => l.steps || [])}
+            routeLabel="Selected Safe Route"
+            emptyMessage="Turn-by-turn navigation steps are not available for this route."
+          />
+
         </div>
+        {/* Turn-by-Turn Directions for Selected Route */}
+        <TurnByTurnDirections
+          steps={legs.flatMap(l => l.steps || [])}
+          routeLabel="Selected Safe Route"
+          emptyMessage="Turn-by-turn navigation steps are not available for this route."
+        />
+
       </div>
 
       {/* Sequential Journey Leg Breakdown */}
@@ -334,13 +447,20 @@ export default function UserRouteMap({
 
         <div className="flex flex-col gap-2.5">
           {legs.map((leg, idx) => (
-            <div 
+            <div
               key={leg.legIndex ?? idx}
               className="p-3.5 rounded-xl border border-slate-200 bg-white flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-xs"
             >
               <div className="flex items-center gap-3">
                 <div className="w-7 h-7 rounded-full bg-emerald-100 text-emerald-800 flex items-center justify-center font-bold text-xs shrink-0">
                   {idx + 1}
+                  {/* Turn-by-Turn Directions for Selected Route */}
+                  <TurnByTurnDirections
+                    steps={legs.flatMap(l => l.steps || [])}
+                    routeLabel="Selected Safe Route"
+                    emptyMessage="Turn-by-turn navigation steps are not available for this route."
+                  />
+
                 </div>
                 <div className="flex flex-col">
                   <span className="text-xs font-bold text-slate-900">
@@ -349,26 +469,89 @@ export default function UserRouteMap({
                   <span className="text-[11px] text-slate-500 font-mono">
                     From: ({leg.source?.latitude.toFixed(4)}, {leg.source?.longitude.toFixed(4)}) ➔ To: ({leg.destination?.latitude.toFixed(4)}, {leg.destination?.longitude.toFixed(4)})
                   </span>
+                  {/* Turn-by-Turn Directions for Selected Route */}
+                  <TurnByTurnDirections
+                    steps={legs.flatMap(l => l.steps || [])}
+                    routeLabel="Selected Safe Route"
+                    emptyMessage="Turn-by-turn navigation steps are not available for this route."
+                  />
+
                 </div>
+                {/* Turn-by-Turn Directions for Selected Route */}
+                <TurnByTurnDirections
+                  steps={legs.flatMap(l => l.steps || [])}
+                  routeLabel="Selected Safe Route"
+                  emptyMessage="Turn-by-turn navigation steps are not available for this route."
+                />
+
               </div>
 
               <div className="flex items-center gap-4 text-xs font-mono text-slate-700">
                 <div>
                   <span className="text-[9px] block uppercase text-slate-400">Distance</span>
                   <span className="font-bold">{(leg.distanceMeters / 1000).toFixed(2)} km</span>
+                  {/* Turn-by-Turn Directions for Selected Route */}
+                  <TurnByTurnDirections
+                    steps={legs.flatMap(l => l.steps || [])}
+                    routeLabel="Selected Safe Route"
+                    emptyMessage="Turn-by-turn navigation steps are not available for this route."
+                  />
+
                 </div>
                 <div>
                   <span className="text-[9px] block uppercase text-slate-400">Duration</span>
                   <span className="font-bold">{Math.round(leg.durationSeconds / 60)} min</span>
+                  {/* Turn-by-Turn Directions for Selected Route */}
+                  <TurnByTurnDirections
+                    steps={legs.flatMap(l => l.steps || [])}
+                    routeLabel="Selected Safe Route"
+                    emptyMessage="Turn-by-turn navigation steps are not available for this route."
+                  />
+
                 </div>
                 <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-100 text-emerald-800">
                   SELECTED
                 </span>
+                {/* Turn-by-Turn Directions for Selected Route */}
+                <TurnByTurnDirections
+                  steps={legs.flatMap(l => l.steps || [])}
+                  routeLabel="Selected Safe Route"
+                  emptyMessage="Turn-by-turn navigation steps are not available for this route."
+                />
+
               </div>
+              {/* Turn-by-Turn Directions for Selected Route */}
+              <TurnByTurnDirections
+                steps={legs.flatMap(l => l.steps || [])}
+                routeLabel="Selected Safe Route"
+                emptyMessage="Turn-by-turn navigation steps are not available for this route."
+              />
+
             </div>
           ))}
+          {/* Turn-by-Turn Directions for Selected Route */}
+          <TurnByTurnDirections
+            steps={legs.flatMap(l => l.steps || [])}
+            routeLabel="Selected Safe Route"
+            emptyMessage="Turn-by-turn navigation steps are not available for this route."
+          />
+
         </div>
+        {/* Turn-by-Turn Directions for Selected Route */}
+        <TurnByTurnDirections
+          steps={legs.flatMap(l => l.steps || [])}
+          routeLabel="Selected Safe Route"
+          emptyMessage="Turn-by-turn navigation steps are not available for this route."
+        />
+
       </div>
+
+      {/* Turn-by-Turn Directions for Selected Route */}
+      <TurnByTurnDirections
+        steps={legs.flatMap(l => l.steps || [])}
+        routeLabel="Selected Safe Route"
+        emptyMessage="Turn-by-turn navigation steps are not available for this route."
+      />
 
     </div>
   );

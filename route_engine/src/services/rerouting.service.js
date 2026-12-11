@@ -225,7 +225,9 @@ export async function evaluateAndReroute({
               score: selection.primaryRoute.score,
               breakdown: selection.primaryRoute.breakdown || selection.primaryRoute.scoreBreakdown,
               roadConditionAssessment: selection.primaryRoute.roadConditionAssessment,
-              matchedConditions: selection.primaryRoute.matchedIncidents || selection.primaryRoute.matchedConditions || []
+              matchedConditions: selection.primaryRoute.matchedIncidents || selection.primaryRoute.matchedConditions || [],
+              legs: selection.primaryRoute.legs || [],
+              steps: selection.primaryRoute.steps || []
             } : null,
             backupRoutesData: selection.backupRoutes.map(b => ({
               routeId: b.routeId,
@@ -235,7 +237,9 @@ export async function evaluateAndReroute({
               score: b.score,
               breakdown: b.breakdown || b.scoreBreakdown,
               roadConditionAssessment: b.roadConditionAssessment,
-              matchedConditions: b.matchedIncidents || b.matchedConditions || []
+              matchedConditions: b.matchedIncidents || b.matchedConditions || [],
+              legs: b.legs || [],
+              steps: b.steps || []
             })),
             rejectedRoutesData: selection.rejectedRoutes.map(r => ({
               routeId: r.routeId,
@@ -248,7 +252,9 @@ export async function evaluateAndReroute({
               confidence: r.confidence,
               rejectionReason: r.rejectionReason,
               reasons: r.reasons || [],
-              matchedConditions: r.matchedIncidents || r.matchedConditions || []
+              matchedConditions: r.matchedIncidents || r.matchedConditions || [],
+              legs: r.legs || [],
+              steps: r.steps || []
             })),
             allCandidatesData: (selection.allCandidates || []).map(c => ({
               routeId: c.routeId,
@@ -263,7 +269,9 @@ export async function evaluateAndReroute({
               scoreBreakdown: c.scoreBreakdown || c.breakdown,
               rejectionReason: c.rejectionReason,
               rejectionReasons: c.rejectionReasons || [],
-              matchedConditions: c.matchedConditions || []
+              matchedConditions: c.matchedConditions || [],
+              legs: c.legs || [],
+              steps: c.steps || []
             })),
             rerouteCount: existing.rerouteCount + 1,
             lastRerouteAt: new Date(),
