@@ -1206,8 +1206,10 @@ export default function ResourceRouteOrchestration() {
                     })()}
                   </div>
 
-                  {/* Live Mission Tracker & 6-Stage Orchestration Visualizer */}
-                  <LiveMissionTrackerMap orchestration={executionResult} incident={selectedRow} refreshTrigger={activeRouteVersion} />
+                  {/* Live Mission Tracker (Visible ONLY on Resource Allocation tab) */}
+                  {activeTab === 'allocation' && (
+                    <LiveMissionTrackerMap orchestration={executionResult} incident={selectedRow} refreshTrigger={activeRouteVersion} />
+                  )}
 
                   {/* Warehouse Distribution Table */}
                   <div className="flex flex-col gap-2">
@@ -1406,11 +1408,12 @@ export default function ResourceRouteOrchestration() {
                           headers: { 'Content-Type': 'application/json' },
                           body: JSON.stringify({
                             route_id: origLegs[legIdx]?.route_id || 'primary-route',
-                            route_geometry: combinedCoords,
-                            eta_minutes: totalEta,
-                            distance_km: totalDist,
+                            coordinates: origLegs[legIdx]?.coordinates || [],
+                            eta_minutes: Number(origLegs[legIdx]?.estimated_time_minutes ?? totalEta),
+                            distance_km: Number(origLegs[legIdx]?.distance_km ?? totalDist),
                             leg_index: legIdx,
-                            leg_geometry: origLegs[legIdx]?.coordinates || []
+                            from_label: origLegs[legIdx]?.source_id || null,
+                            to_label: origLegs[legIdx]?.destination_id || null
                           })
                         }).then(() => setActiveRouteVersion(v => v + 1)).catch(() => {});
                       }
@@ -1490,11 +1493,12 @@ export default function ResourceRouteOrchestration() {
                           headers: { 'Content-Type': 'application/json' },
                           body: JSON.stringify({
                             route_id: candidate.id,
-                            route_geometry: finalGeom,
-                            eta_minutes: totalEta,
-                            distance_km: totalDist,
+                            coordinates: altCoords,
+                            eta_minutes: Number(candidate.estimated_time_minutes ?? totalEta),
+                            distance_km: Number(candidate.distance_km ?? totalDist),
                             leg_index: legIdx,
-                            leg_geometry: altCoords
+                            from_label: candidate.origin_id || candidate.origin_label || null,
+                            to_label: candidate.destination_id || candidate.destination_label || null
                           })
                         }).then(() => setActiveRouteVersion(v => v + 1)).catch(() => {});
                       }

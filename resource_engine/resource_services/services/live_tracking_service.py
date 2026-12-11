@@ -191,7 +191,7 @@ class LiveTrackingService:
         ]
 
         seen_wh = set()
-        legs_geometries: list[dict[str, Any]] = []
+        legs_data: list[dict[str, Any]] = []
         for idx, leg in enumerate(legs):
             # Extract road-following coordinates per leg, decoding polyline fallback if needed
             leg_pts = _normalize_geometry(leg.get("coordinates"))
@@ -199,17 +199,28 @@ class LiveTrackingService:
                 poly = leg.get("encoded_polyline") or leg.get("encodedPolyline")
                 if poly:
                     leg_pts = _normalize_geometry(decode_polyline_pairs(poly))
-            if len(leg_pts) < 2:
-                sloc = leg.get("source_location") or {}
-                dloc_leg = leg.get("destination_location") or {}
-                if sloc.get("latitude") is not None and dloc_leg.get("latitude") is not None:
-                    leg_pts = _normalize_geometry([sloc, dloc_leg])
+            # Zero straight-line fallback: only real road geometry points are preserved
 
-            legs_geometries.append(
+            src_id = leg.get("source_id") or (responder_id if idx == 0 else f"STOP-{idx}")
+            dst_id = leg.get("destination_id") or "Incident Site"
+            from_lbl = base_name if (leg.get("source_type") or "").upper() == "RESPONDER" else src_id
+            to_lbl = (
+                (locality_name if locality_name and locality_name.lower() not in ("gps coordinates", "unknown") else "Incident Site")
+                if (leg.get("destination_type") or "").upper() in ("DESTINATION", "INCIDENT")
+                else dst_id
+            )
+
+            legs_data.append(
                 {
-                    "leg_index": leg.get("leg_index", idx),
+                    "leg_index": int(leg.get("leg_index", idx)),
+                    "from_label": from_lbl,
+                    "to_label": to_lbl,
+                    "source_id": src_id,
+                    "destination_id": dst_id,
                     "route_id": leg.get("route_id") or f"leg-{idx}",
                     "coordinates": leg_pts,
+                    "eta_minutes": float(leg.get("estimated_time_minutes") or 0.0),
+                    "distance_km": float(leg.get("distance_km") or 0.0),
                 }
             )
 
@@ -267,14 +278,16 @@ class LiveTrackingService:
             )
 
         # Stitch ALL legs end-to-end as unambiguous [[lat, lng], ...] road coordinates
-        geometry = _stitch_leg_geometries(legs_geometries) if legs_geometries else []
+        geometry = _stitch_leg_geometries(legs_data) if legs_data else []
         if len(geometry) < 2:
             geometry = _normalize_geometry(route_data.get("coordinates"))
         if len(geometry) < 2:
-            geometry = [[s["latitude"], s["longitude"]] for s in stops]
+            geometry = []
 
         first_active = next((s for s in stops if s["status"] == "active"), stops[-1])
         next_stop = first_active["stop_id"] if first_active["stop_type"] == "WAREHOUSE" else first_active["label"]
+        total_eta = round(sum(float(l.get("eta_minutes") or 0) for l in legs_data), 2) if legs_data else route_data.get("estimated_time_minutes")
+        total_dist = round(sum(float(l.get("distance_km") or 0) for l in legs_data), 2) if legs_data else route_data.get("distance_km")
 
         return {
             "mission_id": mission_id,
@@ -287,11 +300,11 @@ class LiveTrackingService:
             "next_stop": next_stop,
             "stops": stops,
             "active_route_id": route_data.get("route_id") or (legs[0].get("route_id") if legs else None) or "primary-route",
-            "legs_geometries": legs_geometries,
+            "legs": legs_data,
             "active_route_geometry": geometry,
-            "eta_minutes": route_data.get("estimated_time_minutes"),
-            "initial_eta_minutes": route_data.get("estimated_time_minutes"),
-            "distance_km": route_data.get("distance_km"),
+            "eta_minutes": total_eta,
+            "initial_eta_minutes": total_eta,
+            "distance_km": total_dist,
             "updated_at": _now_iso(),
         }
 
@@ -432,39 +445,67 @@ class LiveTrackingService:
         self,
         mission_id: str,
         route_id: str,
-        route_geometry: Any,
+        route_geometry: Any = None,
         eta_minutes: float | None = None,
         distance_km: float | None = None,
         leg_index: int | None = None,
         leg_geometry: Any = None,
+        from_label: str | None = None,
+        to_label: str | None = None,
     ) -> dict[str, Any] | None:
         rec = self.get_tracking(mission_id)
         if not rec:
             return None
 
-        legs_geoms = rec.get("legs_geometries") or []
+        legs_list = rec.get("legs") or rec.get("legs_geometries") or []
+        target_idx = None
+        if leg_index is not None and 0 <= leg_index < len(legs_list):
+            target_idx = leg_index
+        elif (from_label or to_label) and legs_list:
+            f_low = (from_label or "").strip().lower()
+            t_low = (to_label or "").strip().lower()
+            for idx, lg in enumerate(legs_list):
+                src_match = not f_low or f_low in (lg.get("from_label") or "").lower() or f_low == (lg.get("source_id") or "").lower()
+                dst_match = not t_low or t_low in (lg.get("to_label") or "").lower() or t_low == (lg.get("destination_id") or "").lower()
+                if src_match and dst_match:
+                    target_idx = idx
+                    break
 
-        if leg_index is not None and 0 <= leg_index < len(legs_geoms):
-            # Swap only the promoted leg inside the multi-leg path and re-stitch end-to-end
-            leg_pts = _normalize_geometry(leg_geometry if leg_geometry is not None else route_geometry)
+        leg_pts = _normalize_geometry(leg_geometry if leg_geometry is not None else route_geometry)
+
+        if target_idx is not None and legs_list:
+            # Replace ONLY the targeted leg inside the multi-leg path; preserve all other legs untouched
             if leg_pts:
-                legs_geoms[leg_index]["route_id"] = route_id
-                legs_geoms[leg_index]["coordinates"] = leg_pts
-                rec["legs_geometries"] = legs_geoms
-                stitched = _stitch_leg_geometries(legs_geoms)
-                if stitched:
-                    rec["active_route_geometry"] = stitched
+                legs_list[target_idx]["coordinates"] = leg_pts
+            legs_list[target_idx]["route_id"] = route_id
+            if eta_minutes is not None:
+                legs_list[target_idx]["eta_minutes"] = round(float(eta_minutes), 2)
+            if distance_km is not None:
+                legs_list[target_idx]["distance_km"] = round(float(distance_km), 2)
+
+            rec["legs"] = legs_list
+            rec.pop("legs_geometries", None)
+            stitched = _stitch_leg_geometries(legs_list)
+            if stitched:
+                rec["active_route_geometry"] = stitched
+
+            if any(l.get("eta_minutes") is not None for l in legs_list):
+                total_eta = round(sum(float(l.get("eta_minutes") or 0.0) for l in legs_list), 2)
+                rec["eta_minutes"] = total_eta
+                rec["initial_eta_minutes"] = total_eta
+            if any(l.get("distance_km") is not None for l in legs_list):
+                rec["distance_km"] = round(sum(float(l.get("distance_km") or 0.0) for l in legs_list), 2)
         else:
-            norm_geom = _normalize_geometry(route_geometry)
+            norm_geom = _normalize_geometry(leg_geometry if leg_geometry is not None else route_geometry)
             if norm_geom:
                 rec["active_route_geometry"] = norm_geom
+            if eta_minutes is not None:
+                rec["eta_minutes"] = round(float(eta_minutes), 2)
+                rec["initial_eta_minutes"] = round(float(eta_minutes), 2)
+            if distance_km is not None:
+                rec["distance_km"] = round(float(distance_km), 2)
 
         rec["active_route_id"] = route_id
-        if eta_minutes is not None:
-            rec["eta_minutes"] = round(float(eta_minutes), 2)
-            rec["initial_eta_minutes"] = round(float(eta_minutes), 2)
-        if distance_km is not None:
-            rec["distance_km"] = round(float(distance_km), 2)
         rec["updated_at"] = _now_iso()
 
         self._save_record(mission_id, rec)

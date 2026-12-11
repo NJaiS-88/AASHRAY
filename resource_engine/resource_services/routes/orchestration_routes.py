@@ -286,11 +286,14 @@ class LocationPingPayload(BaseModel):
 
 class ActiveRouteUpdatePayload(BaseModel):
     route_id: str
-    route_geometry: list | str
+    route_geometry: list | str | None = None
+    coordinates: list | str | None = None
     eta_minutes: float | None = None
     distance_km: float | None = None
     leg_index: int | None = None
     leg_geometry: list | str | None = None
+    from_label: str | None = None
+    to_label: str | None = None
 
 
 @router.get("/missions/{mission_id}/tracking")
@@ -322,14 +325,17 @@ def post_mission_location(mission_id: str, payload: LocationPingPayload):
 @router.patch("/missions/{mission_id}/active-route")
 def patch_mission_active_route(mission_id: str, payload: ActiveRouteUpdatePayload):
     svc = LiveTrackingService(Path("resource_services/database"))
+    leg_coords = payload.coordinates if payload.coordinates is not None else payload.leg_geometry
     rec = svc.update_active_route(
         mission_id=mission_id,
         route_id=payload.route_id,
-        route_geometry=payload.route_geometry,
+        route_geometry=payload.route_geometry if payload.route_geometry is not None else leg_coords,
         eta_minutes=payload.eta_minutes,
         distance_km=payload.distance_km,
         leg_index=payload.leg_index,
-        leg_geometry=payload.leg_geometry,
+        leg_geometry=leg_coords,
+        from_label=payload.from_label,
+        to_label=payload.to_label,
     )
     if not rec:
         raise HTTPException(status_code=404, detail=f"Live tracking not found for mission {mission_id}")

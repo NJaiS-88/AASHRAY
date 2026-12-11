@@ -1,5 +1,6 @@
 import logging
 import os
+import time
 from typing import Any, Literal
 
 import httpx
@@ -66,6 +67,29 @@ def decode_polyline(encoded: str) -> list[Location]:
         coordinates.append(Location(latitude=lat / 1e5, longitude=lng / 1e5))
 
     return coordinates
+
+
+def _extract_road_coords(route_obj: dict[str, Any] | None) -> list[Location]:
+    """Extract high-resolution road coordinates from route object or encodedPolyline."""
+    if not route_obj:
+        return []
+    raw_coords = route_obj.get("coordinates")
+    extracted: list[Location] = []
+    if isinstance(raw_coords, list) and len(raw_coords) >= 2:
+        for pt in raw_coords:
+            if isinstance(pt, (list, tuple)) and len(pt) >= 2:
+                a, b = float(pt[0]), float(pt[1])
+                lat, lng = (b, a) if (abs(a) > 60 and abs(b) <= 60) else (a, b)
+                extracted.append(Location(latitude=lat, longitude=lng))
+            elif isinstance(pt, dict):
+                lat = pt.get("latitude", pt.get("lat"))
+                lng = pt.get("longitude", pt.get("lng"))
+                if lat is not None and lng is not None:
+                    extracted.append(Location(latitude=float(lat), longitude=float(lng)))
+    if len(extracted) >= 2:
+        return extracted
+    poly = route_obj.get("encodedPolyline") or route_obj.get("encoded_polyline")
+    return decode_polyline(poly) if poly else []
 
 
 def map_responder_vehicle_type(vehicle_type: str | None) -> str | None:
@@ -188,9 +212,8 @@ class RouteEngineClient:
         for i in range(len(waypoints) - 1):
             legs_to_plan.append((i, waypoints[i], waypoints[i + 1]))
 
-        from concurrent.futures import ThreadPoolExecutor
         planned_legs: list[RouteLeg] = []
-        client = self.http_client or httpx.Client(timeout=min(self.timeout, 8.0))
+        client = self.http_client or httpx.Client(timeout=min(self.timeout, 15.0))
         should_close_client = self.http_client is None
 
         def _fetch_leg(item):
@@ -212,11 +235,11 @@ class RouteEngineClient:
             return item, route_engine_mission_id, resp
 
         try:
-            if len(legs_to_plan) > 1 and self.http_client is None:
-                with ThreadPoolExecutor(max_workers=min(6, len(legs_to_plan))) as pool:
-                    leg_responses = list(pool.map(_fetch_leg, legs_to_plan))
-            else:
-                leg_responses = [_fetch_leg(item) for item in legs_to_plan]
+            leg_responses = []
+            for idx_leg, item in enumerate(legs_to_plan):
+                if idx_leg > 0 and self.http_client is None:
+                    time.sleep(0.15)
+                leg_responses.append(_fetch_leg(item))
         except httpx.RequestError as exc:
             logger.warning("Route Engine connection failed: %s", exc)
             if should_close_client:
@@ -261,7 +284,7 @@ class RouteEngineClient:
                 dist_meters = primary.get("distanceMeters", 0)
                 dur_seconds = primary.get("durationSeconds", 0)
                 encoded_poly = primary.get("encodedPolyline")
-                leg_coords = decode_polyline(encoded_poly) if encoded_poly else []
+                leg_coords = _extract_road_coords(primary)
                 assessment = primary.get("roadConditionAssessment") or {}
 
                 raw_reasons = primary.get("reasons") or []
@@ -280,7 +303,7 @@ class RouteEngineClient:
                 formatted_backups = []
                 for idx, b in enumerate(backup_routes_data):
                     b_poly = b.get("encodedPolyline")
-                    b_coords = decode_polyline(b_poly) if b_poly else []
+                    b_coords = _extract_road_coords(b)
                     b_score = b.get("score")
                     b_route_id = b.get("routeId", f"backup-{leg_index}")
                     b_dur_min = round((b.get("durationSeconds") or 0) / 60.0, 2)
@@ -308,7 +331,7 @@ class RouteEngineClient:
                 formatted_rejected = []
                 for idx, r in enumerate(rejected_routes_data):
                     r_poly = r.get("encodedPolyline")
-                    r_coords = decode_polyline(r_poly) if r_poly else []
+                    r_coords = _extract_road_coords(r)
                     r_route_id = r.get("routeId", f"rejected-{leg_index}")
                     r_dur_min = round((r.get("durationSeconds") or 0) / 60.0, 2)
                     formatted_rejected.append({

@@ -91,31 +91,70 @@ function buildOsrmInstruction(step = {}) {
   return `${type.charAt(0).toUpperCase() + type.slice(1)} ${modifier}${road}`.replace(/\s+/g, ' ').trim();
 }
 
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
 async function getOsrmCandidateRoutes({ origin, destination }) {
   const coords = `${origin.longitude},${origin.latitude};${destination.longitude},${destination.latitude}`;
-  const url = `${OSRM_API_URL}/${coords}?alternatives=true&overview=full&geometries=polyline&steps=true`;
+  const url = `${OSRM_API_URL}/${coords}?overview=full&geometries=geojson&alternatives=3&steps=true`;
 
-  const response = await axios.get(url, { timeout: 6000 });
+  let response = null;
+  let lastError = null;
+  for (let attempt = 0; attempt < 2; attempt++) {
+    try {
+      response = await axios.get(url, {
+        timeout: 12000,
+        headers: { 'User-Agent': 'AASHRAY-RouteEngine/1.0' }
+      });
+      break;
+    } catch (err) {
+      lastError = err;
+      if (attempt === 0) {
+        await sleep(400);
+      }
+    }
+  }
+
+  if (!response) {
+    throw new Error(`OSRM routing failed after retry: ${lastError?.message || 'Unknown error'}`);
+  }
+
   const routes = response.data?.routes || [];
   if (!routes.length) {
     throw new Error('OSRM returned no road routes for the given coordinates.');
   }
 
   return routes.map((route, index) => {
+    // Convert GeoJSON [lng, lat] -> unambiguous [[lat, lng], ...] AND encodedPolyline
+    const geoCoords = Array.isArray(route.geometry?.coordinates)
+      ? route.geometry.coordinates
+          .filter((c) => Array.isArray(c) && c.length >= 2)
+          .map(([lng, lat]) => [Number(lat), Number(lng)])
+      : [];
+    const encodedPolyline = geoCoords.length >= 2
+      ? polyline.encode(geoCoords)
+      : (typeof route.geometry === 'string' ? route.geometry : null);
+
     const legs = (route.legs || []).map((leg, legIdx) => {
-      const steps = (leg.steps || []).map((step, stepIdx) => ({
-        stepIndex: stepIdx,
-        instructions: buildOsrmInstruction(step),
-        maneuver: formatOsrmManeuver(step.maneuver),
-        distanceMeters: Math.round(step.distance || 0),
-        staticDurationSeconds: Math.round(step.duration || 0),
-        encodedPolyline: step.geometry || null,
-        startLocation: step.maneuver?.location ? {
-          latitude: step.maneuver.location[1],
-          longitude: step.maneuver.location[0]
-        } : null,
-        endLocation: null
-      }));
+      const steps = (leg.steps || []).map((step, stepIdx) => {
+        const stepGeo = Array.isArray(step.geometry?.coordinates)
+          ? step.geometry.coordinates.map(([lng, lat]) => [Number(lat), Number(lng)])
+          : [];
+        return {
+          stepIndex: stepIdx,
+          instructions: buildOsrmInstruction(step),
+          maneuver: formatOsrmManeuver(step.maneuver),
+          distanceMeters: Math.round(step.distance || 0),
+          staticDurationSeconds: Math.round(step.duration || 0),
+          encodedPolyline: stepGeo.length >= 2
+            ? polyline.encode(stepGeo)
+            : (typeof step.geometry === 'string' ? step.geometry : null),
+          startLocation: step.maneuver?.location ? {
+            latitude: step.maneuver.location[1],
+            longitude: step.maneuver.location[0]
+          } : null,
+          endLocation: null
+        };
+      });
 
       return {
         legIndex: legIdx,
@@ -133,9 +172,10 @@ async function getOsrmCandidateRoutes({ origin, destination }) {
       distanceMeters: Math.round(route.distance || 0),
       durationSeconds: Math.round(route.duration || 0),
       staticDurationSeconds: Math.round(route.duration || 0),
-      encodedPolyline: route.geometry || null,
+      encodedPolyline,
+      coordinates: geoCoords,
       routeLabels: index === 0 ? ['DEFAULT_ROUTE'] : ['ALTERNATE_ROUTE'],
-      description: route.legs?.[0]?.summary || (index === 0 ? 'Primary road route' : `Alternative road route ${index}`),
+      description: route.legs?.[0]?.summary || (index === 0 ? 'Primary road route (OSRM)' : `Alternative road route ${index} (OSRM)`),
       warnings: [],
       legs,
       steps: allSteps
@@ -144,11 +184,8 @@ async function getOsrmCandidateRoutes({ origin, destination }) {
 }
 
 /**
- * Fetches route alternatives from Google Routes API (or OSRM when Google key is unavailable)
- * @param {Object} params 
- * @param {Object} params.origin { latitude, longitude }
- * @param {Object} params.destination { latitude, longitude }
- * @returns {Promise<Array>} Array of normalized route objects
+ * Fetches real road-network route alternatives from Google Routes API or OSRM.
+ * Zero synthetic/straight-line fallback routes are ever generated.
  */
 export const getCandidateRoutes = async ({ origin, destination }) => {
   const apiKey = process.env.GOOGLE_MAPS_API_KEY;
@@ -157,20 +194,10 @@ export const getCandidateRoutes = async ({ origin, destination }) => {
   if (hasGoogleKey) {
     const requestBody = {
       origin: {
-        location: {
-          latLng: {
-            latitude: origin.latitude,
-            longitude: origin.longitude
-          }
-        }
+        location: { latLng: { latitude: origin.latitude, longitude: origin.longitude } }
       },
       destination: {
-        location: {
-          latLng: {
-            latitude: destination.latitude,
-            longitude: destination.longitude
-          }
-        }
+        location: { latLng: { latitude: destination.latitude, longitude: destination.longitude } }
       },
       travelMode: 'DRIVE',
       routingPreference: 'TRAFFIC_AWARE',
@@ -184,12 +211,14 @@ export const getCandidateRoutes = async ({ origin, destination }) => {
           'X-Goog-Api-Key': apiKey,
           'X-Goog-FieldMask': GOOGLE_ROUTES_FIELD_MASK
         },
-        timeout: 10000 // 10 seconds timeout
+        timeout: 10000
       });
 
       const routes = response.data?.routes || [];
       if (routes.length > 0) {
         return routes.map((route, index) => {
+          const encoded = route.polyline?.encodedPolyline || null;
+          const decodedCoords = encoded ? polyline.decode(encoded) : [];
           const legs = normalizeLegs(route.legs);
           const steps = legs.flatMap(l => l.steps || []);
           return {
@@ -197,7 +226,8 @@ export const getCandidateRoutes = async ({ origin, destination }) => {
             distanceMeters: parseInt(route.distanceMeters, 10),
             durationSeconds: parseDurationSeconds(route.duration),
             staticDurationSeconds: parseDurationSeconds(route.staticDuration),
-            encodedPolyline: route.polyline?.encodedPolyline || null,
+            encodedPolyline: encoded,
+            coordinates: decodedCoords,
             routeLabels: route.routeLabels || [],
             description: route.description || '',
             warnings: route.warnings || [],
@@ -211,55 +241,5 @@ export const getCandidateRoutes = async ({ origin, destination }) => {
     }
   }
 
-  const dLat = destination.latitude - origin.latitude;
-  const dLng = destination.longitude - origin.longitude;
-  const directKm = Math.sqrt(dLat * dLat + dLng * dLng) * 111;
-  const baseMeters = Math.max(1000, Math.round(directKm * 1000 * 1.25));
-  const baseDuration = Math.round((baseMeters / 1000 / 30) * 3600);
-
-  const buildGeometricBypass = () => ({
-    routeId: 'candidate-route-bypass',
-    distanceMeters: Math.round(baseMeters * 1.15),
-    durationSeconds: Math.round(baseDuration * 1.18),
-    encodedPolyline: polyline.encode([
-      [origin.latitude, origin.longitude],
-      [origin.latitude + dLat * 0.25 - 0.008, origin.longitude + dLng * 0.25 + 0.010],
-      [origin.latitude + dLat * 0.75 + 0.008, origin.longitude + dLng * 0.75 - 0.010],
-      [destination.latitude, destination.longitude]
-    ]),
-    routeLabels: ['ALTERNATE_ROUTE'],
-    description: 'Secondary bypass corridor',
-    warnings: [],
-    legs: [],
-    steps: []
-  });
-
-  try {
-    const osrmRoutes = await getOsrmCandidateRoutes({ origin, destination });
-    if (osrmRoutes.length === 1) {
-      return [...osrmRoutes, buildGeometricBypass()];
-    }
-    return osrmRoutes;
-  } catch (osrmErr) {
-    console.warn('OSRM routing failed, falling back to geometric candidate corridors:', osrmErr.message);
-    return [
-      {
-        routeId: 'candidate-route-primary',
-        distanceMeters: baseMeters,
-        durationSeconds: baseDuration,
-        encodedPolyline: polyline.encode([
-          [origin.latitude, origin.longitude],
-          [origin.latitude + dLat * 0.33, origin.longitude + dLng * 0.33],
-          [origin.latitude + dLat * 0.66, origin.longitude + dLng * 0.66],
-          [destination.latitude, destination.longitude]
-        ]),
-        routeLabels: ['DEFAULT_ROUTE'],
-        description: 'Primary emergency transit corridor',
-        warnings: [],
-        legs: [],
-        steps: []
-      },
-      buildGeometricBypass()
-    ];
-  }
+  return await getOsrmCandidateRoutes({ origin, destination });
 };

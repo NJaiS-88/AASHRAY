@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Truck, Navigation, Clock, Radio, CheckCircle2, MapPin } from 'lucide-react';
+import { Truck, Navigation, Clock, Radio, CheckCircle2, MapPin, RefreshCw } from 'lucide-react';
 
 const RESOURCE_ENGINE_URL = 'http://127.0.0.1:8000';
 
@@ -188,7 +188,7 @@ const normalizeTrackingPayload = (raw, orchestration, incident, fallbackMissionI
     nextStop: firstActive?.stopType === 'WAREHOUSE' ? firstActive.stopId : firstActive?.label || 'Incident Site',
     stops,
     activeRouteId: routePlan?.route_id || (legs[0]?.route_id) || 'primary-route',
-    activeRouteGeometry: planGeom.length >= 2 ? planGeom : stops.map((s) => [s.latitude, s.longitude]),
+    activeRouteGeometry: planGeom.length >= 2 ? planGeom : [],
     etaMinutes: routePlan?.estimated_time_minutes ?? null,
     updatedAt: null,
   };
@@ -221,6 +221,10 @@ export default function LiveMissionTrackerMap({
   const [serverTracking, setServerTracking] = useState(null);
   const [renderedPos, setRenderedPos] = useState(null);
   const [nowMs, setNowMs] = useState(Date.now());
+  const [lastFetchedAt, setLastFetchedAt] = useState(null);
+  const [isRefreshing, setIsRefreshing] = useState(false);
+  const activeKeyRef = useRef(null);
+  activeKeyRef.current = `${resolvedMissionId || ''}::${refreshTrigger}`;
 
   const resolvedMissionId =
     missionId ||
@@ -266,41 +270,46 @@ export default function LiveMissionTrackerMap({
     };
   }, []);
 
+  const fetchTrackingSnapshot = async (isManual = false) => {
+    if (!resolvedMissionId && !fetchTracking) return null;
+    const reqKey = activeKeyRef.current;
+    if (isManual) setIsRefreshing(true);
+    try {
+      let data = null;
+      if (typeof fetchTracking === 'function') {
+        data = await fetchTracking();
+      } else if (resolvedMissionId) {
+        const res = await fetch(`${RESOURCE_ENGINE_URL}/missions/${encodeURIComponent(resolvedMissionId)}/tracking`);
+        if (res.ok) {
+          data = await res.json();
+        }
+      }
+      if (data && activeKeyRef.current === reqKey) {
+        setServerTracking(data);
+        const ts = Date.now();
+        setLastFetchedAt(ts);
+        setNowMs(ts);
+      }
+      return data;
+    } catch (_) {
+      return null;
+    } finally {
+      if (isManual) setIsRefreshing(false);
+    }
+  };
+
   // Poll real live tracking every 4 seconds (and immediately on mission change or route promotion)
   useEffect(() => {
     if (!resolvedMissionId && !fetchTracking) return;
-    let cancelled = false;
-
-    const load = async () => {
-      try {
-        let data = null;
-        if (typeof fetchTracking === 'function') {
-          data = await fetchTracking();
-        } else if (resolvedMissionId) {
-          const res = await fetch(`${RESOURCE_ENGINE_URL}/missions/${encodeURIComponent(resolvedMissionId)}/tracking`);
-          if (res.ok) {
-            data = await res.json();
-          }
-        }
-        if (!cancelled && data) {
-          setServerTracking(data);
-        }
-      } catch (_) {
-        // Non-blocking polling
-      }
-    };
-
-    load();
-    const timer = setInterval(load, 4000);
-    return () => {
-      cancelled = true;
-      clearInterval(timer);
-    };
+    fetchTrackingSnapshot(false);
+    const timer = setInterval(() => fetchTrackingSnapshot(false), 4000);
+    return () => clearInterval(timer);
   }, [resolvedMissionId, refreshTrigger]);
 
   // Reset cached tracking when switching missions in Admin
   useEffect(() => {
     setServerTracking(null);
+    setLastFetchedAt(null);
     fittedKeyRef.current = null;
     displayedPosRef.current = null;
   }, [resolvedMissionId]);
@@ -546,7 +555,9 @@ export default function LiveMissionTrackerMap({
     );
   }
 
-  const updatedAgoSec = model.updatedAt
+  const updatedAgoSec = lastFetchedAt != null
+    ? Math.max(0, Math.round((nowMs - lastFetchedAt) / 1000))
+    : model.updatedAt
     ? Math.max(0, Math.round((nowMs - new Date(model.updatedAt).getTime()) / 1000))
     : null;
   const statusCls = STATUS_BADGE[model.status] || 'bg-slate-100 text-slate-700 border-slate-200';
@@ -569,9 +580,25 @@ export default function LiveMissionTrackerMap({
             <Radio className="w-3 h-3" />
             Live{updatedAgoSec != null ? ` • Updated ${updatedAgoSec}s ago` : ''}
           </span>
-          <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-white border border-slate-200 text-slate-600">
-            Route: {model.activeRouteId} ({model.activeRouteGeometry.length} pts)
-          </span>
+          <button
+            type="button"
+            onClick={() => fetchTrackingSnapshot(true)}
+            disabled={isRefreshing}
+            className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md border border-slate-200 bg-white hover:bg-slate-100 text-slate-700 font-medium text-[11px] transition cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
+            title="Refresh live responder GPS & ETA"
+          >
+            <RefreshCw className={`w-3 h-3 ${isRefreshing ? 'animate-spin text-indigo-600' : ''}`} />
+            Refresh
+          </button>
+          {model.activeRouteGeometry.length >= 2 ? (
+            <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-white border border-slate-200 text-slate-600">
+              Route: {model.activeRouteId} ({model.activeRouteGeometry.length} pts)
+            </span>
+          ) : (
+            <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-amber-50 border border-amber-200 text-amber-800">
+              Route geometry unavailable
+            </span>
+          )}
         </div>
       </div>
 

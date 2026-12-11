@@ -14,6 +14,45 @@ import {
   Ban
 } from 'lucide-react';
 
+const decodePolylineString = (encoded) => {
+  if (!encoded || typeof encoded !== 'string') return [];
+  const pts = [];
+  let index = 0, lat = 0, lng = 0;
+  while (index < encoded.length) {
+    for (const isLng of [false, true]) {
+      let shift = 0, result = 0, b;
+      do {
+        b = encoded.charCodeAt(index++) - 63;
+        result |= (b & 0x1f) << shift;
+        shift += 5;
+      } while (b >= 0x20 && index < encoded.length);
+      const d = (result & 1) !== 0 ? ~(result >> 1) : result >> 1;
+      if (isLng) lng += d;
+      else lat += d;
+    }
+    pts.push([lat / 1e5, lng / 1e5]);
+  }
+  return pts;
+};
+
+const extractCandCoords = (obj) => {
+  const raw = obj?.coordinates;
+  if (Array.isArray(raw) && raw.length >= 2) {
+    const pts = raw
+      .map(c => {
+        if (Array.isArray(c) && c.length >= 2) {
+          const a = Number(c[0]), b = Number(c[1]);
+          return (Math.abs(a) > 60 && Math.abs(b) <= 60) ? [b, a] : [a, b];
+        }
+        return [Number(c?.latitude ?? c?.lat), Number(c?.longitude ?? c?.lng)];
+      })
+      .filter(pt => !isNaN(pt[0]) && !isNaN(pt[1]) && pt[0] !== 0 && pt[1] !== 0);
+    if (pts.length >= 2) return pts;
+  }
+  const poly = obj?.encoded_polyline || obj?.encodedPolyline;
+  return poly ? decodePolylineString(poly) : [];
+};
+
 function RouteMapInner({
   routeData,
   agentAssignment,
@@ -66,31 +105,22 @@ function RouteMapInner({
     document.body.appendChild(script);
   }, []);
 
-  // Collect primary route points from actual routeData
+  // Collect primary route points from actual routeData or leg encoded_polyline
   const primaryCoords = React.useMemo(() => {
     if (!routeData) return [];
-    if (Array.isArray(routeData.coordinates) && routeData.coordinates.length > 0) {
-      return routeData.coordinates
-        .map(c => [Number(c.latitude ?? c[0]), Number(c.longitude ?? c[1])])
-        .filter(pt => !isNaN(pt[0]) && !isNaN(pt[1]) && pt[0] !== 0 && pt[1] !== 0);
-    }
-    // Fallback: collect from legs
-    if (Array.isArray(routeData.legs)) {
+    if (Array.isArray(routeData.legs) && routeData.legs.length > 0) {
       const pts = [];
       routeData.legs.forEach(leg => {
-        if (Array.isArray(leg.coordinates)) {
-          leg.coordinates.forEach(c => {
-            const lat = Number(c.latitude ?? c[0]);
-            const lng = Number(c.longitude ?? c[1]);
-            if (!isNaN(lat) && !isNaN(lng) && lat !== 0 && lng !== 0) {
-              pts.push([lat, lng]);
-            }
-          });
-        }
+        extractCandCoords(leg).forEach(pt => {
+          const prev = pts[pts.length - 1];
+          if (!prev || Math.abs(prev[0] - pt[0]) > 1e-7 || Math.abs(prev[1] - pt[1]) > 1e-7) {
+            pts.push(pt);
+          }
+        });
       });
-      return pts;
+      if (pts.length >= 2) return pts;
     }
-    return [];
+    return extractCandCoords(routeData);
   }, [routeData]);
 
   // Extract checkpoints
@@ -161,9 +191,7 @@ function RouteMapInner({
     const backupList = routeData?.alternative_routes || [];
     const legs = routeData?.legs || [];
     return backupList.map((b, i) => {
-      const pts = (b.coordinates || [])
-        .map(c => [Number(c.latitude ?? c[0]), Number(c.longitude ?? c[1])])
-        .filter(pt => !isNaN(pt[0]) && !isNaN(pt[1]) && pt[0] !== 0 && pt[1] !== 0);
+      const pts = extractCandCoords(b);
       const legIdx = b.leg_index != null ? Number(b.leg_index) : i;
       const legId = b.leg_id || `L${legIdx + 1}`;
       const matchedLeg = legs[legIdx];
@@ -196,9 +224,7 @@ function RouteMapInner({
   const rejectedCandidates = React.useMemo(() => {
     const rejectedList = routeData?.rejected_routes || [];
     return rejectedList.map((r, i) => {
-      const pts = (r.coordinates || [])
-        .map(c => [Number(c.latitude ?? c[0]), Number(c.longitude ?? c[1])])
-        .filter(pt => !isNaN(pt[0]) && !isNaN(pt[1]) && pt[0] !== 0 && pt[1] !== 0);
+      const pts = extractCandCoords(r);
       return {
         id: r.route_id || `rejected-corridor-${i + 1}`,
         status: r.status === 'UNAVAILABLE' ? 'UNAVAILABLE' : 'REJECTED',
@@ -434,7 +460,7 @@ function RouteMapInner({
               </span>
             ) : (
               <span className="px-2 py-0.5 rounded-full text-[10px] font-mono font-semibold border" style={{ background: '#FFFBEB', borderColor: '#FDE68A', color: 'var(--warning)' }}>
-                Awaiting Route Coordinates
+                Route geometry unavailable
               </span>
             )}
           </div>
