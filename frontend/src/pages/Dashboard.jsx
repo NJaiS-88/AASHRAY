@@ -8,6 +8,32 @@ import LiveMissionTrackerMap from '../components/LiveMissionTrackerMap';
 
 const WHISPER_URL = import.meta.env.VITE_WHISPER_API_URL;
 
+class LiveMapErrorBoundary extends React.Component {
+  constructor(props) {
+    super(props);
+    this.state = { hasError: false };
+  }
+
+  static getDerivedStateFromError() {
+    return { hasError: true };
+  }
+
+  componentDidCatch(error, info) {
+    console.error('LiveMissionTrackerMap render error:', error, info);
+  }
+
+  render() {
+    if (this.state.hasError) {
+      return (
+        <div className="rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-xs text-slate-600">
+          Live tracking unavailable for archived mission.
+        </div>
+      );
+    }
+    return this.props.children;
+  }
+}
+
 export default function Dashboard() {
   const [text, setText] = useState('');
   const composerRef = useRef(null);
@@ -1388,7 +1414,7 @@ export default function Dashboard() {
                                       const isFailed = dmAllocStatus === 'FAILED';
                                       const isNoStock = dmAllocStatus === 'NO_STOCK_AVAILABLE' || dmAllocStatus === 'STOCK_EXHAUSTED';
                                       const displayed = [...confirmed]
-                                        .sort((a, b) => (Number(b.quantity) - Number(a.quantity)) || a.resource_name.localeCompare(b.resource_name))
+                                        .sort((a, b) => (Number(b.quantity) - Number(a.quantity)) || String(a.resource_name || '').localeCompare(String(b.resource_name || '')))
                                         .slice(0, 8);
 
                                       return (
@@ -1442,15 +1468,17 @@ export default function Dashboard() {
                                   if (!liveMid || liveMid === 'Pending Mission Assignment' || dmIsUnavailable) return null;
                                   return (
                                     <div className="mt-3">
-                                      <LiveMissionTrackerMap
-                                        missionId={liveMid}
-                                        mode="citizen"
-                                        fetchTracking={() =>
-                                          axiosClient
-                                            .get(`/entries/${entry._id}/live-tracking?missionId=${encodeURIComponent(liveMid)}`)
-                                            .then((r) => r.data)
-                                        }
-                                      />
+                                      <LiveMapErrorBoundary key={liveMid}>
+                                        <LiveMissionTrackerMap
+                                          missionId={liveMid}
+                                          mode="citizen"
+                                          fetchTracking={() =>
+                                            axiosClient
+                                              .get(`/entries/${entry._id}/live-tracking?missionId=${encodeURIComponent(liveMid)}`)
+                                              .then((r) => r.data)
+                                          }
+                                        />
+                                      </LiveMapErrorBoundary>
                                     </div>
                                   );
                                 })()}

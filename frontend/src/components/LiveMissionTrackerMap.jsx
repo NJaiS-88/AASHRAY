@@ -73,30 +73,55 @@ const haversineMeters = (p1, p2) => {
 };
 
 const normalizeTrackingPayload = (raw, orchestration, incident, fallbackMissionId) => {
-  if (raw) {
-    const curLat = Number(raw.current_lat ?? raw.currentLocation?.lat ?? raw.responderLocation?.lat);
-    const curLng = Number(raw.current_lng ?? raw.currentLocation?.lng ?? raw.responderLocation?.lng);
-    const curPos = !isNaN(curLat) && !isNaN(curLng) ? [curLat, curLng] : null;
+  const isValidTracking =
+    raw &&
+    typeof raw === 'object' &&
+    !raw.error &&
+    !raw.detail &&
+    raw.available !== false &&
+    (raw.mission_id ||
+      raw.missionId ||
+      Array.isArray(raw.stops) ||
+      raw.active_route_geometry ||
+      raw.activeRouteGeometry);
+
+  if (isValidTracking) {
+    const rawLat = raw.current_lat ?? raw.currentLocation?.lat ?? raw.responderLocation?.lat;
+    const rawLng = raw.current_lng ?? raw.currentLocation?.lng ?? raw.responderLocation?.lng;
+    const curLat = rawLat !== null && rawLat !== undefined && rawLat !== '' ? Number(rawLat) : NaN;
+    const curLng = rawLng !== null && rawLng !== undefined && rawLng !== '' ? Number(rawLng) : NaN;
+    const curPos =
+      Number.isFinite(curLat) && Number.isFinite(curLng) && !(curLat === 0 && curLng === 0)
+        ? [curLat, curLng]
+        : null;
     const geom = extractRouteGeometry(raw.active_route_geometry || raw.activeRouteGeometry);
-    const stops = (raw.stops || []).map((s) => ({
-      stopId: s.stop_id || s.stopId,
-      stopType: (s.stop_type || s.stopType || '').toUpperCase(),
-      label: s.label || s.stop_id || s.stopId,
-      latitude: Number(s.latitude),
-      longitude: Number(s.longitude),
-      status: (s.status || 'upcoming').toLowerCase(),
-    }));
+    const rawStops = Array.isArray(raw.stops) ? raw.stops : [];
+    const stops = rawStops
+      .filter((s) => s && typeof s === 'object')
+      .map((s, idx) => ({
+        stopId: String(s.stop_id || s.stopId || `STOP-${idx + 1}`),
+        stopType: String(s.stop_type || s.stopType || '').toUpperCase(),
+        label: String(s.label || s.stop_id || s.stopId || `Stop ${idx + 1}`),
+        latitude: s.latitude != null && s.latitude !== '' ? Number(s.latitude) : NaN,
+        longitude: s.longitude != null && s.longitude !== '' ? Number(s.longitude) : NaN,
+        status: String(s.status || 'upcoming').toLowerCase(),
+      }));
+    const etaRaw = raw.eta_minutes ?? raw.etaMinutes;
+    const etaVal =
+      etaRaw !== null && etaRaw !== undefined && etaRaw !== '' && Number.isFinite(Number(etaRaw))
+        ? Number(etaRaw)
+        : null;
     return {
-      missionId: raw.mission_id || raw.missionId || fallbackMissionId || 'MIS-ACTIVE',
-      responderId: raw.responder_id || raw.responderId || raw.responderUnitId || 'UNASSIGNED',
-      responderType: raw.responder_type || raw.responderType || 'RESCUE_TRUCK',
+      missionId: String(raw.mission_id || raw.missionId || fallbackMissionId || 'MIS-ACTIVE'),
+      responderId: String(raw.responder_id || raw.responderId || raw.responderUnitId || 'UNASSIGNED'),
+      responderType: String(raw.responder_type || raw.responderType || 'RESCUE_TRUCK'),
       currentPos: curPos,
-      status: raw.status || 'DISPATCHED',
-      nextStop: raw.next_stop || raw.nextStop || 'Incident Site',
+      status: String(raw.status || 'DISPATCHED'),
+      nextStop: String(raw.next_stop || raw.nextStop || 'Incident Site'),
       stops,
-      activeRouteId: raw.active_route_id || raw.activeRouteId || 'primary-route',
-      activeRouteGeometry: geom,
-      etaMinutes: raw.eta_minutes ?? raw.etaMinutes ?? null,
+      activeRouteId: String(raw.active_route_id || raw.activeRouteId || 'primary-route'),
+      activeRouteGeometry: Array.isArray(geom) ? geom : [],
+      etaMinutes: etaVal,
       updatedAt: raw.updated_at || raw.updatedAt || null,
     };
   }
@@ -202,7 +227,7 @@ const STATUS_BADGE = {
   ARRIVED: 'bg-emerald-50 text-emerald-700 border-emerald-200',
 };
 
-export default function LiveMissionTrackerMap({
+function LiveMissionTrackerMapInner({
   missionId = null,
   orchestration = null,
   incident = null,
@@ -217,21 +242,24 @@ export default function LiveMissionTrackerMap({
   const animFrameRef = useRef(null);
   const displayedPosRef = useRef(null);
 
-  const [leafletReady, setLeafletReady] = useState(Boolean(typeof window !== 'undefined' && window.L));
-  const [serverTracking, setServerTracking] = useState(null);
-  const [renderedPos, setRenderedPos] = useState(null);
-  const [nowMs, setNowMs] = useState(Date.now());
-  const [lastFetchedAt, setLastFetchedAt] = useState(null);
-  const [isRefreshing, setIsRefreshing] = useState(false);
-  const activeKeyRef = useRef(null);
-  activeKeyRef.current = `${resolvedMissionId || ''}::${refreshTrigger}`;
-
   const resolvedMissionId =
     missionId ||
     orchestration?.mission?.mission_id ||
     orchestration?.parent_mission_id ||
     orchestration?.phase_a?.mission?.mission_id ||
     null;
+
+  const [leafletReady, setLeafletReady] = useState(Boolean(typeof window !== 'undefined' && window.L));
+  const [serverTracking, setServerTracking] = useState(null);
+  const [trackingUnavailable, setTrackingUnavailable] = useState(false);
+  const [renderedPos, setRenderedPos] = useState(null);
+  const [nowMs, setNowMs] = useState(Date.now());
+  const [lastFetchedAt, setLastFetchedAt] = useState(null);
+  const [isRefreshing, setIsRefreshing] = useState(false);
+  const activeKeyRef = useRef(null);
+  const stopPollingRef = useRef(false);
+  const hasServerTrackingRef = useRef(false);
+  activeKeyRef.current = `${resolvedMissionId || ''}::${refreshTrigger}`;
 
   // Safely load Leaflet CSS + JS without script-tag race conditions
   useEffect(() => {
@@ -280,18 +308,46 @@ export default function LiveMissionTrackerMap({
         data = await fetchTracking();
       } else if (resolvedMissionId) {
         const res = await fetch(`${RESOURCE_ENGINE_URL}/missions/${encodeURIComponent(resolvedMissionId)}/tracking`);
+        if (res.status === 404) {
+          if (activeKeyRef.current === reqKey && !hasServerTrackingRef.current && !orchestration) {
+            setTrackingUnavailable(true);
+            stopPollingRef.current = true;
+          }
+          return null;
+        }
         if (res.ok) {
           data = await res.json();
+        } else if (activeKeyRef.current === reqKey && !hasServerTrackingRef.current && !orchestration) {
+          setTrackingUnavailable(true);
         }
       }
-      if (data && activeKeyRef.current === reqKey) {
-        setServerTracking(data);
-        const ts = Date.now();
-        setLastFetchedAt(ts);
-        setNowMs(ts);
+      if (activeKeyRef.current !== reqKey) return null;
+      const invalidPayload = !data || data.error || data.detail || data.available === false;
+      if (invalidPayload) {
+        if (!hasServerTrackingRef.current && !orchestration) {
+          setTrackingUnavailable(true);
+          if (data?.available === false || data?.detail) {
+            stopPollingRef.current = true;
+          }
+        }
+        return null;
       }
+      hasServerTrackingRef.current = true;
+      setTrackingUnavailable(false);
+      stopPollingRef.current = false;
+      setServerTracking(data);
+      const ts = Date.now();
+      setLastFetchedAt(ts);
+      setNowMs(ts);
       return data;
-    } catch (_) {
+    } catch (err) {
+      const status = err?.response?.status ?? err?.status;
+      if (activeKeyRef.current === reqKey && !hasServerTrackingRef.current && !orchestration) {
+        setTrackingUnavailable(true);
+        if (status === 404) {
+          stopPollingRef.current = true;
+        }
+      }
       return null;
     } finally {
       if (isManual) setIsRefreshing(false);
@@ -301,14 +357,20 @@ export default function LiveMissionTrackerMap({
   // Poll real live tracking every 4 seconds (and immediately on mission change or route promotion)
   useEffect(() => {
     if (!resolvedMissionId && !fetchTracking) return;
+    stopPollingRef.current = false;
     fetchTrackingSnapshot(false);
-    const timer = setInterval(() => fetchTrackingSnapshot(false), 4000);
+    const timer = setInterval(() => {
+      if (!stopPollingRef.current) fetchTrackingSnapshot(false);
+    }, 4000);
     return () => clearInterval(timer);
   }, [resolvedMissionId, refreshTrigger]);
 
   // Reset cached tracking when switching missions in Admin
   useEffect(() => {
+    hasServerTrackingRef.current = false;
     setServerTracking(null);
+    setTrackingUnavailable(false);
+    stopPollingRef.current = false;
     setLastFetchedAt(null);
     fittedKeyRef.current = null;
     displayedPosRef.current = null;
@@ -418,8 +480,8 @@ export default function LiveMissionTrackerMap({
     layersRef.current.staticLayers = [];
 
     const boundsPts = [];
-    model.stops.forEach((st) => {
-      if (isNaN(st.latitude) || isNaN(st.longitude)) return;
+    (Array.isArray(model.stops) ? model.stops : []).forEach((st) => {
+      if (!Number.isFinite(st.latitude) || !Number.isFinite(st.longitude) || (st.latitude === 0 && st.longitude === 0)) return;
       const pt = [st.latitude, st.longitude];
       boundsPts.push(pt);
 
@@ -467,15 +529,20 @@ export default function LiveMissionTrackerMap({
       }
     });
 
-    model.activeRouteGeometry.forEach((p) => boundsPts.push(p));
+    (Array.isArray(model.activeRouteGeometry) ? model.activeRouteGeometry : []).forEach((p) => {
+      if (Array.isArray(p) && Number.isFinite(p[0]) && Number.isFinite(p[1])) boundsPts.push(p);
+    });
 
     const fitKey = `${model.missionId}::${model.activeRouteId}::${model.activeRouteGeometry.length}`;
     if (boundsPts.length > 0 && fittedKeyRef.current !== fitKey) {
       fittedKeyRef.current = fitKey;
       try {
         map.invalidateSize();
-        map.fitBounds(L.latLngBounds(boundsPts), { padding: [40, 40], maxZoom: 14 });
-      } catch (_) {}
+        const bounds = L.latLngBounds(boundsPts);
+        if (bounds && bounds.isValid()) {
+          map.fitBounds(bounds, { padding: [40, 40], maxZoom: 14 });
+        }
+      } catch { /* ignore fitBounds timing error */ }
     }
   }, [leafletReady, model?.missionId, model?.activeRouteId, model?.activeRouteGeometry?.length, JSON.stringify(model?.stops)]);
 
@@ -548,6 +615,25 @@ export default function LiveMissionTrackerMap({
 
   if (!model) {
     if (!resolvedMissionId) return null;
+    if (trackingUnavailable) {
+      return (
+        <div className="rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-xs text-slate-600 flex flex-wrap items-center justify-between gap-2">
+          <span>
+            Live tracking unavailable for archived mission{' '}
+            <span className="font-mono font-semibold text-slate-700">{resolvedMissionId}</span>.
+          </span>
+          <button
+            type="button"
+            onClick={() => fetchTrackingSnapshot(true)}
+            disabled={isRefreshing}
+            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md border border-slate-200 bg-white hover:bg-slate-100 text-slate-700 font-medium text-[11px] transition cursor-pointer disabled:opacity-60 shrink-0"
+          >
+            <RefreshCw className={`w-3 h-3 ${isRefreshing ? 'animate-spin text-indigo-600' : ''}`} />
+            Retry
+          </button>
+        </div>
+      );
+    }
     return (
       <div className="rounded-xl border border-slate-200 bg-slate-50 px-4 py-6 text-xs text-slate-500 text-center">
         Connecting live responder tracking feed ({resolvedMissionId})...
@@ -626,7 +712,7 @@ export default function LiveMissionTrackerMap({
                   {model.status.replace(/_/g, ' ')}
                 </span>
               </div>
-              {model.currentPos && (
+              {Array.isArray(model.currentPos) && Number.isFinite(model.currentPos[0]) && Number.isFinite(model.currentPos[1]) && (
                 <div className="text-[11px] text-slate-500 font-mono mt-0.5 flex items-center gap-1">
                   <MapPin className="w-3 h-3 text-slate-400" />
                   Live GPS: {model.currentPos[0].toFixed(5)}, {model.currentPos[1].toFixed(5)}
@@ -652,7 +738,7 @@ export default function LiveMissionTrackerMap({
         </div>
 
         {/* Horizontal Stop-by-Stop Progress Tracker */}
-        {model.stops.length > 0 && (
+        {Array.isArray(model.stops) && model.stops.length > 0 && (
           <div className="flex items-center gap-1.5 pt-2 border-t border-slate-100 overflow-x-auto">
             {model.stops.map((st, idx) => {
               const isDone = st.status === 'completed';
@@ -699,5 +785,45 @@ export default function LiveMissionTrackerMap({
         )}
       </div>
     </div>
+  );
+}
+
+class LiveMissionErrorBoundary extends React.Component {
+  constructor(props) {
+    super(props);
+    this.state = { hasError: false };
+  }
+
+  static getDerivedStateFromError() {
+    return { hasError: true };
+  }
+
+  componentDidCatch(error, info) {
+    console.error('LiveMissionTrackerMap error:', error, info);
+  }
+
+  render() {
+    if (this.state.hasError) {
+      return (
+        <div className="rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-xs text-slate-600">
+          Live tracking unavailable for archived or incomplete mission data.
+        </div>
+      );
+    }
+    return this.props.children;
+  }
+}
+
+export default function LiveMissionTrackerMap(props) {
+  const keyId =
+    props?.missionId ||
+    props?.orchestration?.mission?.mission_id ||
+    props?.orchestration?.parent_mission_id ||
+    props?.orchestration?.phase_a?.mission?.mission_id ||
+    'default';
+  return (
+    <LiveMissionErrorBoundary key={keyId}>
+      <LiveMissionTrackerMapInner {...props} />
+    </LiveMissionErrorBoundary>
   );
 }
