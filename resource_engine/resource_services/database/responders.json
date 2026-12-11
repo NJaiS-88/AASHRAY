@@ -7,7 +7,7 @@
       "latitude": 19.08,
       "longitude": 72.88
     },
-    "status": "BUSY"
+    "status": "AVAILABLE"
   },
   {
     "responder_id": "R002",
@@ -46,6 +46,76 @@
     "location": {
       "latitude": 19.03,
       "longitude": 72.87
+    },
+    "status": "AVAILABLE"
+  },
+  {
+    "responder_id": "R006",
+    "name": "Borivali North Rescue Squad",
+    "vehicle_type": "RESCUE_TRUCK",
+    "location": {
+      "latitude": 19.2315,
+      "longitude": 72.8542
+    },
+    "status": "BUSY"
+  },
+  {
+    "responder_id": "R007",
+    "name": "Borivali Trauma Ambulance",
+    "vehicle_type": "AMBULANCE",
+    "location": {
+      "latitude": 19.2288,
+      "longitude": 72.8591
+    },
+    "status": "BUSY"
+  },
+  {
+    "responder_id": "R008",
+    "name": "Andheri West Rapid Flood Boat",
+    "vehicle_type": "BOAT_RESCUE_UNIT",
+    "location": {
+      "latitude": 19.1204,
+      "longitude": 72.8475
+    },
+    "status": "AVAILABLE"
+  },
+  {
+    "responder_id": "R009",
+    "name": "Andheri MIDC Heavy Collapse Unit",
+    "vehicle_type": "HEAVY_RESCUE",
+    "location": {
+      "latitude": 19.1142,
+      "longitude": 72.869
+    },
+    "status": "AVAILABLE"
+  },
+  {
+    "responder_id": "R010",
+    "name": "Andheri East Medical Response",
+    "vehicle_type": "AMBULANCE",
+    "location": {
+      "latitude": 19.1038,
+      "longitude": 72.8865
+    },
+    "status": "AVAILABLE"
+  },
+  {
+    "responder_id": "R011",
+    "name": "Colaba Coastal Boat Rescue",
+    "vehicle_type": "BOAT_RESCUE_UNIT",
+    "location": {
+      "latitude": 18.9218,
+      "longitude": 72.8339
+    },
+    "status": "AVAILABLE"
+  },
+  {
+    "responder_id": "R012",
+    "name": "Byculla Heavy Rescue & Fire",
+    "vehicle_type": "RESCUE_TRUCK",
+    "location": {
+      "latitude": 18.9702,
+      "longitude": 72.8345
     },
     "status": "AVAILABLE"
   }

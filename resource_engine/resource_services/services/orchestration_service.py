@@ -130,6 +130,7 @@ class OrchestrationService:
                 severity=request.severity,
                 urgency=request.urgency,
                 priority=request.priority,
+                incident_location=request.location,
             )
         except Exception as error:
             return self._failed(result, "ALLOCATION", error)
@@ -364,6 +365,7 @@ class OrchestrationService:
                 urgency=request.urgency,
                 priority=request.priority,
                 working_inventory=working_inventory,
+                incident_location=request.location,
             )
             res_a.allocation = alloc_a
             res_a.completed_stages.append("ALLOCATION")
@@ -496,6 +498,7 @@ class OrchestrationService:
                 urgency=request.urgency,
                 priority=request.priority,
                 working_inventory=working_inventory,
+                incident_location=request.location,
             )
             res_b.allocation = alloc_b
             res_b.completed_stages.append("ALLOCATION")

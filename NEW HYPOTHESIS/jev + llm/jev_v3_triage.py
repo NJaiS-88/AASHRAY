@@ -418,7 +418,8 @@ WORD_NUMS_TABLE = {
     "eighty": 80, "ninety": 90, "hundred": 100
 }
 
-from population_extractor import extract_affected_population
+from population_extractor import extract_affected_population, HUMAN_NOUNS
+HUMAN_NOUNS.update({'commuter', 'commuters', 'infant', 'infants', 'baby', 'babies', 'senior', 'seniors', 'tourist', 'tourists', 'pilgrim', 'pilgrims', 'occupant', 'occupants'})
 
 
 def extract_structured_facts(text: str) -> Dict[str, Any]:
@@ -427,13 +428,13 @@ def extract_structured_facts(text: str) -> Dict[str, Any]:
     population_extractor module (zero hardcoded phrase tables).
     """
     t_lower = text.lower()
-    people_affected = extract_affected_population(text)
+    people_affected = extract_affected_population(t_lower)
 
     people_trapped = None
     if re.search(r"\b(?:trapped|tsuck|stuck|pinned|inside)\b", t_lower):
         for sent in re.split(r"[.!?\n]", text):
             if re.search(r"\b(?:trapped|tsuck|stuck|pinned|inside)\b", sent.lower()):
-                v = extract_affected_population(sent)
+                v = extract_affected_population(sent.lower())
                 if v is not None:
                     people_trapped = v
                     break
@@ -442,7 +443,7 @@ def extract_structured_facts(text: str) -> Dict[str, Any]:
     if re.search(r"\b(?:injured|hurt|bleeding|casualties)\b", t_lower):
         for sent in re.split(r"[.!?\n]", text):
             if re.search(r"\b(?:injured|hurt|bleeding|casualties)\b", sent.lower()):
-                v = extract_affected_population(sent)
+                v = extract_affected_population(sent.lower())
                 if v is not None:
                     people_injured = v
                     break

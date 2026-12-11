@@ -17,8 +17,21 @@ const optimizeRouteSchema = z.object({
   resourceType: z.string().optional(),
   priority: z.enum(['LOW', 'MEDIUM', 'HIGH', 'CRITICAL']).optional(),
   missionId: z.string().optional(),
+  hazards: z.array(z.object({
+    id: z.string().optional(),
+    latitude: z.number().min(-90).max(90),
+    longitude: z.number().min(-180).max(180),
+    conditionType: z.string().optional(),
+    type: z.string().optional(),
+    status: z.string().optional(),
+    source: z.string().optional(),
+    confidence: z.string().optional(),
+    street: z.string().optional(),
+    description: z.string().optional()
+  })).optional(),
   options: z.object({
-    corridorToleranceMeters: z.number().positive().optional()
+    corridorToleranceMeters: z.number().positive().optional(),
+    hazards: z.array(z.any()).optional()
   }).optional()
 });
 

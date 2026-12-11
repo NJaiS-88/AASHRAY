@@ -9,7 +9,8 @@
         "assigned_at": "2026-10-08T16:35:51.467238Z"
       }
     ],
-    "closed_at": "2026-10-08T16:36:03.006385Z"
+    "closed_at": "2026-10-08T16:36:03.006385Z",
+    "live_tracking": null
   },
   {
     "mission_id": "MIS-018D7DE9",
@@ -21,7 +22,8 @@
         "assigned_at": "2026-10-08T16:36:03.034458Z"
       }
     ],
-    "closed_at": "2026-10-08T16:36:11.656747Z"
+    "closed_at": "2026-10-08T16:36:11.656747Z",
+    "live_tracking": null
   },
   {
     "mission_id": "MIS-B6D20A8B",
@@ -33,7 +35,8 @@
         "assigned_at": "2026-10-08T16:36:11.702992Z"
       }
     ],
-    "closed_at": "2026-10-08T16:36:16.370216Z"
+    "closed_at": "2026-10-08T16:36:16.370216Z",
+    "live_tracking": null
   },
   {
     "mission_id": "MIS-7EEFD469",
@@ -45,7 +48,8 @@
         "assigned_at": "2026-10-08T16:36:16.432441Z"
       }
     ],
-    "closed_at": "2026-10-08T16:36:24.658062Z"
+    "closed_at": "2026-10-08T16:36:24.658062Z",
+    "live_tracking": null
   },
   {
     "mission_id": "MIS-1092A4A0",
@@ -57,7 +61,8 @@
         "assigned_at": "2026-10-08T16:36:24.712685Z"
       }
     ],
-    "closed_at": "2026-10-08T16:36:31.031117Z"
+    "closed_at": "2026-10-08T16:36:31.031117Z",
+    "live_tracking": null
   },
   {
     "mission_id": "MIS-372D16AA",
@@ -69,7 +74,8 @@
         "assigned_at": "2026-10-08T16:36:31.078933Z"
       }
     ],
-    "closed_at": "2026-10-08T16:36:38.364222Z"
+    "closed_at": "2026-10-08T16:36:38.364222Z",
+    "live_tracking": null
   },
   {
     "mission_id": "MIS-60D1B6A0",
@@ -81,7 +87,8 @@
         "assigned_at": "2026-10-08T16:36:38.413957Z"
       }
     ],
-    "closed_at": "2026-10-08T16:36:46.269680Z"
+    "closed_at": "2026-10-08T16:36:46.269680Z",
+    "live_tracking": null
   },
   {
     "mission_id": "MIS-3FD3A51D",
@@ -93,7 +100,8 @@
         "assigned_at": "2026-10-08T16:36:46.317781Z"
       }
     ],
-    "closed_at": "2026-10-08T16:36:54.101688Z"
+    "closed_at": "2026-10-08T16:36:54.101688Z",
+    "live_tracking": null
   },
   {
     "mission_id": "MIS-F95D74EB",
@@ -105,7 +113,8 @@
         "assigned_at": "2026-10-08T16:36:54.181512Z"
       }
     ],
-    "closed_at": "2026-10-08T16:37:00.525384Z"
+    "closed_at": "2026-10-08T16:37:00.525384Z",
+    "live_tracking": null
   },
   {
     "mission_id": "MIS-AB4902B8",
@@ -117,7 +126,8 @@
         "assigned_at": "2026-10-08T16:37:00.562669Z"
       }
     ],
-    "closed_at": "2026-10-08T16:37:05.010035Z"
+    "closed_at": "2026-10-08T16:37:05.010035Z",
+    "live_tracking": null
   },
   {
     "mission_id": "MIS-7CE69335",
@@ -129,7 +139,8 @@
         "assigned_at": "2026-10-08T16:37:05.062858Z"
       }
     ],
-    "closed_at": "2026-10-08T16:37:13.286866Z"
+    "closed_at": "2026-10-08T16:37:13.286866Z",
+    "live_tracking": null
   },
   {
     "mission_id": "MIS-9532735D",
@@ -141,7 +152,8 @@
         "assigned_at": "2026-10-08T16:37:13.339401Z"
       }
     ],
-    "closed_at": "2026-10-08T16:37:16.957615Z"
+    "closed_at": "2026-10-08T16:37:16.957615Z",
+    "live_tracking": null
   },
   {
     "mission_id": "MIS-C4F108B0",
@@ -153,7 +165,8 @@
         "assigned_at": "2026-10-08T16:37:17.022546Z"
       }
     ],
-    "closed_at": "2026-10-08T16:37:20.086475Z"
+    "closed_at": "2026-10-08T16:37:20.086475Z",
+    "live_tracking": null
   },
   {
     "mission_id": "MIS-E190434E",
@@ -165,7 +178,8 @@
         "assigned_at": "2026-10-08T16:37:20.137626Z"
       }
     ],
-    "closed_at": "2026-10-08T16:37:22.958943Z"
+    "closed_at": "2026-10-08T16:37:22.958943Z",
+    "live_tracking": null
   },
   {
     "mission_id": "MIS-274200C5",
@@ -177,7 +191,8 @@
         "assigned_at": "2026-10-08T16:37:22.996133Z"
       }
     ],
-    "closed_at": "2026-10-08T16:37:24.329638Z"
+    "closed_at": "2026-10-08T16:37:24.329638Z",
+    "live_tracking": null
   },
   {
     "mission_id": "MIS-6201FF5C",
@@ -189,7 +204,8 @@
         "assigned_at": "2026-10-08T16:37:24.364161Z"
       }
     ],
-    "closed_at": "2026-10-08T16:37:29.246820Z"
+    "closed_at": "2026-10-08T16:37:29.246820Z",
+    "live_tracking": null
   },
   {
     "mission_id": "MIS-AFE9027A",
@@ -201,7 +217,8 @@
         "assigned_at": "2026-10-08T16:37:29.317698Z"
       }
     ],
-    "closed_at": "2026-10-08T16:37:34.705998Z"
+    "closed_at": "2026-10-08T16:37:34.705998Z",
+    "live_tracking": null
   },
   {
     "mission_id": "MIS-F40687C5",
@@ -213,7 +230,8 @@
         "assigned_at": "2026-10-08T16:37:34.735003Z"
       }
     ],
-    "closed_at": "2026-10-08T16:37:35.265167Z"
+    "closed_at": "2026-10-08T16:37:35.265167Z",
+    "live_tracking": null
   },
   {
     "mission_id": "MIS-951901D0",
@@ -225,7 +243,8 @@
         "assigned_at": "2026-10-08T16:37:35.291819Z"
       }
     ],
-    "closed_at": "2026-10-08T16:37:35.812458Z"
+    "closed_at": "2026-10-08T16:37:35.812458Z",
+    "live_tracking": null
   },
   {
     "mission_id": "MIS-06F1B977",
@@ -237,7 +256,8 @@
         "assigned_at": "2026-10-08T16:37:35.846566Z"
       }
     ],
-    "closed_at": "2026-10-08T16:37:37.624841Z"
+    "closed_at": "2026-10-08T16:37:37.624841Z",
+    "live_tracking": null
   },
   {
     "mission_id": "MIS-4F887B54",
@@ -249,7 +269,8 @@
         "assigned_at": "2026-10-08T16:37:37.660134Z"
       }
     ],
-    "closed_at": "2026-10-08T16:37:38.286069Z"
+    "closed_at": "2026-10-08T16:37:38.286069Z",
+    "live_tracking": null
   },
   {
     "mission_id": "MIS-E6F1DD0E",
@@ -261,7 +282,8 @@
         "assigned_at": "2026-10-08T16:37:38.317465Z"
       }
     ],
-    "closed_at": "2026-10-08T16:37:39.014472Z"
+    "closed_at": "2026-10-08T16:37:39.014472Z",
+    "live_tracking": null
   },
   {
     "mission_id": "MIS-380F9E8E",
@@ -273,7 +295,8 @@
         "assigned_at": "2026-10-08T16:37:39.046389Z"
       }
     ],
-    "closed_at": "2026-10-08T16:37:39.566493Z"
+    "closed_at": "2026-10-08T16:37:39.566493Z",
+    "live_tracking": null
   },
   {
     "mission_id": "MIS-72C1FB54",
@@ -285,7 +308,8 @@
         "assigned_at": "2026-10-08T16:37:39.601527Z"
       }
     ],
-    "closed_at": "2026-10-08T16:37:40.981974Z"
+    "closed_at": "2026-10-08T16:37:40.981974Z",
+    "live_tracking": null
   },
   {
     "mission_id": "MIS-2C3FCDB8",
@@ -297,7 +321,8 @@
         "assigned_at": "2026-10-08T16:37:41.005491Z"
       }
     ],
-    "closed_at": "2026-10-08T16:37:41.451262Z"
+    "closed_at": "2026-10-08T16:37:41.451262Z",
+    "live_tracking": null
   },
   {
     "mission_id": "MIS-238CDD68",
@@ -309,7 +334,8 @@
         "assigned_at": "2026-10-08T16:37:41.484267Z"
       }
     ],
-    "closed_at": "2026-10-08T16:37:42.121728Z"
+    "closed_at": "2026-10-08T16:37:42.121728Z",
+    "live_tracking": null
   },
   {
     "mission_id": "MIS-72BDCBB6",
@@ -321,7 +347,8 @@
         "assigned_at": "2026-10-08T16:37:42.153878Z"
       }
     ],
-    "closed_at": "2026-10-08T16:37:42.623179Z"
+    "closed_at": "2026-10-08T16:37:42.623179Z",
+    "live_tracking": null
   },
   {
     "mission_id": "MIS-91CEF86D",
@@ -333,7 +360,8 @@
         "assigned_at": "2026-10-08T16:37:42.654768Z"
       }
     ],
-    "closed_at": "2026-10-08T16:37:43.124036Z"
+    "closed_at": "2026-10-08T16:37:43.124036Z",
+    "live_tracking": null
   },
   {
     "mission_id": "MIS-9A8432A3",
@@ -345,7 +373,8 @@
         "assigned_at": "2026-10-08T16:37:43.159092Z"
       }
     ],
-    "closed_at": "2026-10-08T16:37:44.434127Z"
+    "closed_at": "2026-10-08T16:37:44.434127Z",
+    "live_tracking": null
   },
   {
     "mission_id": "MIS-FA1CFCFA",
@@ -357,7 +386,8 @@
         "assigned_at": "2026-10-08T16:37:44.468292Z"
       }
     ],
-    "closed_at": "2026-10-08T16:37:46.435310Z"
+    "closed_at": "2026-10-08T16:37:46.435310Z",
+    "live_tracking": null
   },
   {
     "mission_id": "MIS-7A4EF197",
@@ -369,7 +399,8 @@
         "assigned_at": "2026-10-08T16:37:46.468401Z"
       }
     ],
-    "closed_at": "2026-10-08T16:37:46.912744Z"
+    "closed_at": "2026-10-08T16:37:46.912744Z",
+    "live_tracking": null
   },
   {
     "mission_id": "MIS-040F0E5D",
@@ -381,7 +412,8 @@
         "assigned_at": "2026-10-08T16:37:46.947744Z"
       }
     ],
-    "closed_at": "2026-10-08T16:37:47.370838Z"
+    "closed_at": "2026-10-08T16:37:47.370838Z",
+    "live_tracking": null
   },
   {
     "mission_id": "MIS-0FD93BD5",
@@ -393,7 +425,8 @@
         "assigned_at": "2026-10-08T16:37:47.406353Z"
       }
     ],
-    "closed_at": "2026-10-08T16:37:47.793594Z"
+    "closed_at": "2026-10-08T16:37:47.793594Z",
+    "live_tracking": null
   },
   {
     "mission_id": "MIS-FD8D68D2",
@@ -405,7 +438,8 @@
         "assigned_at": "2026-10-08T16:37:47.826738Z"
       }
     ],
-    "closed_at": "2026-10-08T16:37:48.265277Z"
+    "closed_at": "2026-10-08T16:37:48.265277Z",
+    "live_tracking": null
   },
   {
     "mission_id": "MIS-2DAF1751",
@@ -417,7 +451,8 @@
         "assigned_at": "2026-10-08T16:37:48.298800Z"
       }
     ],
-    "closed_at": "2026-10-08T16:37:52.218081Z"
+    "closed_at": "2026-10-08T16:37:52.218081Z",
+    "live_tracking": null
   },
   {
     "mission_id": "MIS-BE8E68D9",
@@ -429,7 +464,8 @@
         "assigned_at": "2026-10-08T16:37:52.283709Z"
       }
     ],
-    "closed_at": "2026-10-08T16:37:52.779470Z"
+    "closed_at": "2026-10-08T16:37:52.779470Z",
+    "live_tracking": null
   },
   {
     "mission_id": "MIS-E88C28AB",
@@ -441,7 +477,8 @@
         "assigned_at": "2026-10-08T16:37:52.810059Z"
       }
     ],
-    "closed_at": "2026-10-08T16:37:53.271007Z"
+    "closed_at": "2026-10-08T16:37:53.271007Z",
+    "live_tracking": null
   },
   {
     "mission_id": "MIS-4F64FBA3",
@@ -453,7 +490,8 @@
         "assigned_at": "2026-10-08T16:37:53.303530Z"
       }
     ],
-    "closed_at": "2026-10-08T16:37:55.576427Z"
+    "closed_at": "2026-10-08T16:37:55.576427Z",
+    "live_tracking": null
   },
   {
     "mission_id": "MIS-4457773F",
@@ -465,7 +503,8 @@
         "assigned_at": "2026-10-08T16:37:55.611697Z"
       }
     ],
-    "closed_at": "2026-10-08T16:37:56.069463Z"
+    "closed_at": "2026-10-08T16:37:56.069463Z",
+    "live_tracking": null
   },
   {
     "mission_id": "MIS-88F5831F",
@@ -477,7 +516,8 @@
         "assigned_at": "2026-10-08T16:37:56.108599Z"
       }
     ],
-    "closed_at": "2026-10-08T16:37:56.560249Z"
+    "closed_at": "2026-10-08T16:37:56.560249Z",
+    "live_tracking": null
   },
   {
     "mission_id": "MIS-FBAC30B7",
@@ -489,7 +529,8 @@
         "assigned_at": "2026-10-08T16:37:56.594255Z"
       }
     ],
-    "closed_at": "2026-10-08T16:37:57.123829Z"
+    "closed_at": "2026-10-08T16:37:57.123829Z",
+    "live_tracking": null
   },
   {
     "mission_id": "MIS-2D709408",
@@ -501,7 +542,8 @@
         "assigned_at": "2026-10-08T16:37:57.160342Z"
       }
     ],
-    "closed_at": "2026-10-08T16:37:57.576970Z"
+    "closed_at": "2026-10-08T16:37:57.576970Z",
+    "live_tracking": null
   },
   {
     "mission_id": "MIS-2EC20743",
@@ -513,7 +555,8 @@
         "assigned_at": "2026-10-08T16:37:57.611163Z"
       }
     ],
-    "closed_at": "2026-10-08T16:37:58.067460Z"
+    "closed_at": "2026-10-08T16:37:58.067460Z",
+    "live_tracking": null
   },
   {
     "mission_id": "MIS-36EBFE06",
@@ -525,7 +568,8 @@
         "assigned_at": "2026-10-08T16:37:58.102100Z"
       }
     ],
-    "closed_at": "2026-10-08T16:37:59.628471Z"
+    "closed_at": "2026-10-08T16:37:59.628471Z",
+    "live_tracking": null
   },
   {
     "mission_id": "MIS-0C681880",
@@ -537,7 +581,8 @@
         "assigned_at": "2026-10-08T16:37:59.664587Z"
       }
     ],
-    "closed_at": "2026-10-08T16:38:00.139719Z"
+    "closed_at": "2026-10-08T16:38:00.139719Z",
+    "live_tracking": null
   },
   {
     "mission_id": "MIS-3DA76621",
@@ -549,7 +594,8 @@
         "assigned_at": "2026-10-08T16:38:00.170721Z"
       }
     ],
-    "closed_at": "2026-10-08T16:38:00.596841Z"
+    "closed_at": "2026-10-08T16:38:00.596841Z",
+    "live_tracking": null
   },
   {
     "mission_id": "MIS-147FFEF0",
@@ -561,7 +607,8 @@
         "assigned_at": "2026-10-08T16:38:00.634822Z"
       }
     ],
-    "closed_at": "2026-10-08T16:38:01.062175Z"
+    "closed_at": "2026-10-08T16:38:01.062175Z",
+    "live_tracking": null
   },
   {
     "mission_id": "MIS-34CB2B01",
@@ -573,7 +620,8 @@
         "assigned_at": "2026-10-08T16:38:01.092999Z"
       }
     ],
-    "closed_at": "2026-10-08T16:38:02.775672Z"
+    "closed_at": "2026-10-08T16:38:02.775672Z",
+    "live_tracking": null
   },
   {
     "mission_id": "MIS-8992EB13",
@@ -585,7 +633,8 @@
         "assigned_at": "2026-10-08T16:38:02.814315Z"
       }
     ],
-    "closed_at": "2026-10-08T16:38:04.019289Z"
+    "closed_at": "2026-10-08T16:38:04.019289Z",
+    "live_tracking": null
   },
   {
     "mission_id": "MIS-3EAB0921",
@@ -597,7 +646,8 @@
         "assigned_at": "2026-10-08T16:38:04.059423Z"
       }
     ],
-    "closed_at": "2026-10-08T16:38:04.501573Z"
+    "closed_at": "2026-10-08T16:38:04.501573Z",
+    "live_tracking": null
   },
   {
     "mission_id": "MIS-B2E666EE",
@@ -609,7 +659,8 @@
         "assigned_at": "2026-10-08T16:38:04.538431Z"
       }
     ],
-    "closed_at": "2026-10-08T16:38:05.760784Z"
+    "closed_at": "2026-10-08T16:38:05.760784Z",
+    "live_tracking": null
   },
   {
     "mission_id": "MIS-CC4D1E56",
@@ -621,7 +672,8 @@
         "assigned_at": "2026-10-08T16:38:05.792786Z"
       }
     ],
-    "closed_at": "2026-10-08T16:38:06.235215Z"
+    "closed_at": "2026-10-08T16:38:06.235215Z",
+    "live_tracking": null
   },
   {
     "mission_id": "MIS-9B2B9183",
@@ -633,7 +685,8 @@
         "assigned_at": "2026-10-08T16:38:06.270855Z"
       }
     ],
-    "closed_at": "2026-10-08T16:38:06.699858Z"
+    "closed_at": "2026-10-08T16:38:06.699858Z",
+    "live_tracking": null
   },
   {
     "mission_id": "MIS-F7EBA814",
@@ -645,7 +698,8 @@
         "assigned_at": "2026-10-08T16:38:06.739577Z"
       }
     ],
-    "closed_at": "2026-10-08T16:38:07.217569Z"
+    "closed_at": "2026-10-08T16:38:07.217569Z",
+    "live_tracking": null
   },
   {
     "mission_id": "MIS-9F2857A9",
@@ -657,7 +711,8 @@
         "assigned_at": "2026-10-08T16:38:07.245575Z"
       }
     ],
-    "closed_at": "2026-10-08T16:38:07.662221Z"
+    "closed_at": "2026-10-08T16:38:07.662221Z",
+    "live_tracking": null
   },
   {
     "mission_id": "MIS-9D85E2CA",
@@ -669,7 +724,8 @@
         "assigned_at": "2026-10-08T16:38:07.699221Z"
       }
     ],
-    "closed_at": "2026-10-08T16:38:08.093885Z"
+    "closed_at": "2026-10-08T16:38:08.093885Z",
+    "live_tracking": null
   },
   {
     "mission_id": "MIS-035DFE5A",
@@ -681,7 +737,8 @@
         "assigned_at": "2026-10-08T16:38:08.125987Z"
       }
     ],
-    "closed_at": "2026-10-08T16:38:08.555308Z"
+    "closed_at": "2026-10-08T16:38:08.555308Z",
+    "live_tracking": null
   },
   {
     "mission_id": "MIS-C8F8AAFF",
@@ -693,7 +750,8 @@
         "assigned_at": "2026-10-08T16:38:08.593863Z"
       }
     ],
-    "closed_at": "2026-10-08T16:38:09.053202Z"
+    "closed_at": "2026-10-08T16:38:09.053202Z",
+    "live_tracking": null
   },
   {
     "mission_id": "MIS-17089B01",
@@ -705,7 +763,8 @@
         "assigned_at": "2026-10-08T16:38:09.084295Z"
       }
     ],
-    "closed_at": "2026-10-08T16:38:09.453152Z"
+    "closed_at": "2026-10-08T16:38:09.453152Z",
+    "live_tracking": null
   },
   {
     "mission_id": "MIS-A6DD461D",
@@ -717,7 +776,8 @@
         "assigned_at": "2026-10-08T16:38:09.481305Z"
       }
     ],
-    "closed_at": "2026-10-08T16:38:10.572353Z"
+    "closed_at": "2026-10-08T16:38:10.572353Z",
+    "live_tracking": null
   },
   {
     "mission_id": "MIS-C7B8F953",
@@ -729,7 +789,8 @@
         "assigned_at": "2026-10-08T16:38:10.608917Z"
       }
     ],
-    "closed_at": "2026-10-08T16:38:11.059115Z"
+    "closed_at": "2026-10-08T16:38:11.059115Z",
+    "live_tracking": null
   },
   {
     "mission_id": "MIS-36E112EE",
@@ -741,7 +802,8 @@
         "assigned_at": "2026-10-08T16:38:11.097542Z"
       }
     ],
-    "closed_at": "2026-10-08T16:38:12.339227Z"
+    "closed_at": "2026-10-08T16:38:12.339227Z",
+    "live_tracking": null
   },
   {
     "mission_id": "MIS-99767A09",
@@ -753,7 +815,8 @@
         "assigned_at": "2026-10-08T16:38:12.379674Z"
       }
     ],
-    "closed_at": "2026-10-08T16:38:13.775321Z"
+    "closed_at": "2026-10-08T16:38:13.775321Z",
+    "live_tracking": null
   },
   {
     "mission_id": "MIS-CD4F7016",
@@ -765,7 +828,8 @@
         "assigned_at": "2026-10-08T16:38:13.806320Z"
       }
     ],
-    "closed_at": "2026-10-08T16:38:15.029157Z"
+    "closed_at": "2026-10-08T16:38:15.029157Z",
+    "live_tracking": null
   },
   {
     "mission_id": "MIS-492B0082",
@@ -777,7 +841,8 @@
         "assigned_at": "2026-10-08T16:38:15.065471Z"
       }
     ],
-    "closed_at": "2026-10-08T16:38:15.499165Z"
+    "closed_at": "2026-10-08T16:38:15.499165Z",
+    "live_tracking": null
   },
   {
     "mission_id": "MIS-124ABCCC",
@@ -789,7 +854,8 @@
         "assigned_at": "2026-10-08T16:38:15.537127Z"
       }
     ],
-    "closed_at": "2026-10-08T16:38:16.699687Z"
+    "closed_at": "2026-10-08T16:38:16.699687Z",
+    "live_tracking": null
   },
   {
     "mission_id": "MIS-81128DBF",
@@ -801,7 +867,8 @@
         "assigned_at": "2026-10-08T16:38:16.737670Z"
       }
     ],
-    "closed_at": "2026-10-08T16:38:17.178409Z"
+    "closed_at": "2026-10-08T16:38:17.178409Z",
+    "live_tracking": null
   },
   {
     "mission_id": "MIS-B76F496B",
@@ -813,7 +880,8 @@
         "assigned_at": "2026-10-08T16:38:17.219215Z"
       }
     ],
-    "closed_at": "2026-10-08T16:38:17.756002Z"
+    "closed_at": "2026-10-08T16:38:17.756002Z",
+    "live_tracking": null
   },
   {
     "mission_id": "MIS-541C9E19",
@@ -825,7 +893,8 @@
         "assigned_at": "2026-10-08T16:38:17.796178Z"
       }
     ],
-    "closed_at": "2026-10-08T16:38:18.177499Z"
+    "closed_at": "2026-10-08T16:38:18.177499Z",
+    "live_tracking": null
   },
   {
     "mission_id": "MIS-48F1EDEC",
@@ -837,7 +906,8 @@
         "assigned_at": "2026-10-08T16:38:18.212015Z"
       }
     ],
-    "closed_at": "2026-10-08T16:38:18.523811Z"
+    "closed_at": "2026-10-08T16:38:18.523811Z",
+    "live_tracking": null
   },
   {
     "mission_id": "MIS-F1C5AE5D",
@@ -849,7 +919,8 @@
         "assigned_at": "2026-10-08T16:38:18.563942Z"
       }
     ],
-    "closed_at": "2026-10-08T16:38:20.612955Z"
+    "closed_at": "2026-10-08T16:38:20.612955Z",
+    "live_tracking": null
   },
   {
     "mission_id": "MIS-9B4DF1CC",
@@ -861,7 +932,8 @@
         "assigned_at": "2026-10-08T16:38:20.654102Z"
       }
     ],
-    "closed_at": "2026-10-08T16:38:21.053913Z"
+    "closed_at": "2026-10-08T16:38:21.053913Z",
+    "live_tracking": null
   },
   {
     "mission_id": "MIS-3B069CB6",
@@ -873,7 +945,8 @@
         "assigned_at": "2026-10-08T16:38:21.095025Z"
       }
     ],
-    "closed_at": "2026-10-08T16:38:21.457913Z"
+    "closed_at": "2026-10-08T16:38:21.457913Z",
+    "live_tracking": null
   },
   {
     "mission_id": "MIS-322C9054",
@@ -885,7 +958,8 @@
         "assigned_at": "2026-10-08T16:38:21.493912Z"
       }
     ],
-    "closed_at": "2026-10-08T16:38:21.914272Z"
+    "closed_at": "2026-10-08T16:38:21.914272Z",
+    "live_tracking": null
   },
   {
     "mission_id": "MIS-4D7A708F",
@@ -897,7 +971,8 @@
         "assigned_at": "2026-10-08T16:38:21.950566Z"
       }
     ],
-    "closed_at": "2026-10-08T16:38:23.139072Z"
+    "closed_at": "2026-10-08T16:38:23.139072Z",
+    "live_tracking": null
   },
   {
     "mission_id": "MIS-78593282",
@@ -909,7 +984,8 @@
         "assigned_at": "2026-10-08T16:38:23.181442Z"
       }
     ],
-    "closed_at": "2026-10-08T16:38:23.610475Z"
+    "closed_at": "2026-10-08T16:38:23.610475Z",
+    "live_tracking": null
   },
   {
     "mission_id": "MIS-2336C945",
@@ -921,7 +997,8 @@
         "assigned_at": "2026-10-08T16:38:23.647485Z"
       }
     ],
-    "closed_at": "2026-10-08T16:38:24.346771Z"
+    "closed_at": "2026-10-08T16:38:24.346771Z",
+    "live_tracking": null
   },
   {
     "mission_id": "MIS-F206AB72",
@@ -933,7 +1010,8 @@
         "assigned_at": "2026-10-08T16:38:24.387904Z"
       }
     ],
-    "closed_at": "2026-10-08T16:38:25.178730Z"
+    "closed_at": "2026-10-08T16:38:25.178730Z",
+    "live_tracking": null
   },
   {
     "mission_id": "MIS-F55B4A92",
@@ -945,7 +1023,8 @@
         "assigned_at": "2026-10-08T16:38:25.217746Z"
       }
     ],
-    "closed_at": "2026-10-08T16:38:25.859032Z"
+    "closed_at": "2026-10-08T16:38:25.859032Z",
+    "live_tracking": null
   },
   {
     "mission_id": "MIS-F3DBFFC7",
@@ -957,7 +1036,8 @@
         "assigned_at": "2026-10-08T16:38:25.896036Z"
       }
     ],
-    "closed_at": "2026-10-08T16:38:27.450580Z"
+    "closed_at": "2026-10-08T16:38:27.450580Z",
+    "live_tracking": null
   },
   {
     "mission_id": "MIS-7E228B12",
@@ -969,7 +1049,8 @@
         "assigned_at": "2026-10-08T16:38:27.508581Z"
       }
     ],
-    "closed_at": "2026-10-08T16:38:29.185364Z"
+    "closed_at": "2026-10-08T16:38:29.185364Z",
+    "live_tracking": null
   },
   {
     "mission_id": "MIS-B8FBDB4F",
@@ -981,7 +1062,8 @@
         "assigned_at": "2026-10-08T16:38:29.222382Z"
       }
     ],
-    "closed_at": "2026-10-08T16:38:29.614381Z"
+    "closed_at": "2026-10-08T16:38:29.614381Z",
+    "live_tracking": null
   },
   {
     "mission_id": "MIS-5FA12165",
@@ -993,7 +1075,8 @@
         "assigned_at": "2026-10-08T16:38:29.645998Z"
       }
     ],
-    "closed_at": "2026-10-08T16:38:30.092664Z"
+    "closed_at": "2026-10-08T16:38:30.092664Z",
+    "live_tracking": null
   },
   {
     "mission_id": "MIS-CE4CF760",
@@ -1005,7 +1088,8 @@
         "assigned_at": "2026-10-08T16:38:30.133181Z"
       }
     ],
-    "closed_at": "2026-10-08T16:38:30.570925Z"
+    "closed_at": "2026-10-08T16:38:30.570925Z",
+    "live_tracking": null
   },
   {
     "mission_id": "MIS-D39A0792",
@@ -1017,7 +1101,8 @@
         "assigned_at": "2026-10-08T16:38:30.609925Z"
       }
     ],
-    "closed_at": "2026-10-08T16:38:31.043894Z"
+    "closed_at": "2026-10-08T16:38:31.043894Z",
+    "live_tracking": null
   },
   {
     "mission_id": "MIS-18C77CD5",
@@ -1029,7 +1114,8 @@
         "assigned_at": "2026-10-08T16:38:31.086551Z"
       }
     ],
-    "closed_at": "2026-10-08T16:38:31.545676Z"
+    "closed_at": "2026-10-08T16:38:31.545676Z",
+    "live_tracking": null
   },
   {
     "mission_id": "MIS-217EC56B",
@@ -1041,7 +1127,8 @@
         "assigned_at": "2026-10-08T16:38:31.585793Z"
       }
     ],
-    "closed_at": "2026-10-08T16:38:32.001931Z"
+    "closed_at": "2026-10-08T16:38:32.001931Z",
+    "live_tracking": null
   },
   {
     "mission_id": "MIS-8C0C6C46",
@@ -1053,7 +1140,8 @@
         "assigned_at": "2026-10-08T16:38:32.036937Z"
       }
     ],
-    "closed_at": "2026-10-08T16:38:32.462874Z"
+    "closed_at": "2026-10-08T16:38:32.462874Z",
+    "live_tracking": null
   },
   {
     "mission_id": "MIS-C6BA76AF",
@@ -1065,7 +1153,8 @@
         "assigned_at": "2026-10-08T16:38:32.503911Z"
       }
     ],
-    "closed_at": "2026-10-08T16:38:32.847984Z"
+    "closed_at": "2026-10-08T16:38:32.847984Z",
+    "live_tracking": null
   },
   {
     "mission_id": "MIS-31B02B10",
@@ -1077,7 +1166,8 @@
         "assigned_at": "2026-10-08T16:38:32.881298Z"
       }
     ],
-    "closed_at": "2026-10-08T16:38:33.413593Z"
+    "closed_at": "2026-10-08T16:38:33.413593Z",
+    "live_tracking": null
   },
   {
     "mission_id": "MIS-389F4B80",
@@ -1089,7 +1179,8 @@
         "assigned_at": "2026-10-08T16:38:33.449318Z"
       }
     ],
-    "closed_at": "2026-10-08T16:38:33.813016Z"
+    "closed_at": "2026-10-08T16:38:33.813016Z",
+    "live_tracking": null
   },
   {
     "mission_id": "MIS-A440C381",
@@ -1101,7 +1192,8 @@
         "assigned_at": "2026-10-08T16:38:33.853053Z"
       }
     ],
-    "closed_at": "2026-10-08T16:38:34.183590Z"
+    "closed_at": "2026-10-08T16:38:34.183590Z",
+    "live_tracking": null
   },
   {
     "mission_id": "MIS-F5F0797B",
@@ -1113,7 +1205,8 @@
         "assigned_at": "2026-10-08T16:38:34.226591Z"
       }
     ],
-    "closed_at": "2026-10-08T16:38:34.654511Z"
+    "closed_at": "2026-10-08T16:38:34.654511Z",
+    "live_tracking": null
   },
   {
     "mission_id": "MIS-2921440C",
@@ -1125,7 +1218,8 @@
         "assigned_at": "2026-10-08T16:38:34.697328Z"
       }
     ],
-    "closed_at": "2026-10-08T16:38:35.130936Z"
+    "closed_at": "2026-10-08T16:38:35.130936Z",
+    "live_tracking": null
   },
   {
     "mission_id": "MIS-324A8C4D",
@@ -1137,7 +1231,8 @@
         "assigned_at": "2026-10-08T16:38:35.172440Z"
       }
     ],
-    "closed_at": "2026-10-08T16:38:35.761005Z"
+    "closed_at": "2026-10-08T16:38:35.761005Z",
+    "live_tracking": null
   },
   {
     "mission_id": "MIS-6C93D145",
@@ -1149,7 +1244,8 @@
         "assigned_at": "2026-10-08T16:38:35.795449Z"
       }
     ],
-    "closed_at": "2026-10-08T16:38:36.249466Z"
+    "closed_at": "2026-10-08T16:38:36.249466Z",
+    "live_tracking": null
   },
   {
     "mission_id": "MIS-66FD4DBA",
@@ -1161,7 +1257,8 @@
         "assigned_at": "2026-10-08T16:38:36.293850Z"
       }
     ],
-    "closed_at": "2026-10-08T16:38:36.815199Z"
+    "closed_at": "2026-10-08T16:38:36.815199Z",
+    "live_tracking": null
   },
   {
     "mission_id": "MIS-0916C6B5",
@@ -1173,7 +1270,8 @@
         "assigned_at": "2026-10-08T16:38:36.857624Z"
       }
     ],
-    "closed_at": "2026-10-08T16:38:37.318099Z"
+    "closed_at": "2026-10-08T16:38:37.318099Z",
+    "live_tracking": null
   },
   {
     "mission_id": "MIS-D6F06208",
@@ -1185,7 +1283,8 @@
         "assigned_at": "2026-10-08T16:38:37.354205Z"
       }
     ],
-    "closed_at": "2026-10-08T16:38:37.748438Z"
+    "closed_at": "2026-10-08T16:38:37.748438Z",
+    "live_tracking": null
   },
   {
     "mission_id": "MIS-A719E281",
@@ -1197,7 +1296,8 @@
         "assigned_at": "2026-10-08T16:38:37.784566Z"
       }
     ],
-    "closed_at": "2026-10-08T16:38:38.149848Z"
+    "closed_at": "2026-10-08T16:38:38.149848Z",
+    "live_tracking": null
   },
   {
     "mission_id": "MIS-478B534C",
@@ -1209,7 +1309,8 @@
         "assigned_at": "2026-10-09T07:06:14.849170Z"
       }
     ],
-    "closed_at": "2026-10-09T07:06:29.137152Z"
+    "closed_at": "2026-10-09T07:06:29.137152Z",
+    "live_tracking": null
   },
   {
     "mission_id": "MIS-2A57613B",
@@ -1221,7 +1322,8 @@
         "assigned_at": "2026-10-09T07:06:29.169174Z"
       }
     ],
-    "closed_at": "2026-10-09T07:06:33.968360Z"
+    "closed_at": "2026-10-09T07:06:33.968360Z",
+    "live_tracking": null
   },
   {
     "mission_id": "MIS-5FA91B55",
@@ -1233,7 +1335,8 @@
         "assigned_at": "2026-10-09T07:06:33.993325Z"
       }
     ],
-    "closed_at": "2026-10-09T07:06:36.065669Z"
+    "closed_at": "2026-10-09T07:06:36.065669Z",
+    "live_tracking": null
   },
   {
     "mission_id": "MIS-A233CDAB",
@@ -1245,7 +1348,8 @@
         "assigned_at": "2026-10-09T07:06:36.092464Z"
       }
     ],
-    "closed_at": "2026-10-09T07:06:39.755779Z"
+    "closed_at": "2026-10-09T07:06:39.755779Z",
+    "live_tracking": null
   },
   {
     "mission_id": "MIS-15D6B67C",
@@ -1257,7 +1361,8 @@
         "assigned_at": "2026-10-09T07:06:39.780300Z"
       }
     ],
-    "closed_at": "2026-10-09T07:06:41.625114Z"
+    "closed_at": "2026-10-09T07:06:41.625114Z",
+    "live_tracking": null
   },
   {
     "mission_id": "MIS-F4DEE99E",
@@ -1269,7 +1374,8 @@
         "assigned_at": "2026-10-09T07:06:41.655376Z"
       }
     ],
-    "closed_at": "2026-10-09T07:06:43.766830Z"
+    "closed_at": "2026-10-09T07:06:43.766830Z",
+    "live_tracking": null
   },
   {
     "mission_id": "MIS-3FD7A95A",
@@ -1281,7 +1387,8 @@
         "assigned_at": "2026-10-09T07:06:43.793326Z"
       }
     ],
-    "closed_at": "2026-10-09T07:06:47.016147Z"
+    "closed_at": "2026-10-09T07:06:47.016147Z",
+    "live_tracking": null
   },
   {
     "mission_id": "MIS-3E86E1E5",
@@ -1293,7 +1400,8 @@
         "assigned_at": "2026-10-09T07:06:47.044494Z"
       }
     ],
-    "closed_at": "2026-10-09T07:06:53.513445Z"
+    "closed_at": "2026-10-09T07:06:53.513445Z",
+    "live_tracking": null
   },
   {
     "mission_id": "MIS-96FFF6BA",
@@ -1305,7 +1413,8 @@
         "assigned_at": "2026-10-09T07:06:53.543779Z"
       }
     ],
-    "closed_at": "2026-10-09T07:06:57.352201Z"
+    "closed_at": "2026-10-09T07:06:57.352201Z",
+    "live_tracking": null
   },
   {
     "mission_id": "MIS-6AAED4F7",
@@ -1317,7 +1426,8 @@
         "assigned_at": "2026-10-09T07:06:57.381814Z"
       }
     ],
-    "closed_at": "2026-10-09T07:06:59.477824Z"
+    "closed_at": "2026-10-09T07:06:59.477824Z",
+    "live_tracking": null
   },
   {
     "mission_id": "MIS-24392753",
@@ -1329,7 +1439,8 @@
         "assigned_at": "2026-10-09T07:06:59.505252Z"
       }
     ],
-    "closed_at": "2026-10-09T07:07:03.144425Z"
+    "closed_at": "2026-10-09T07:07:03.144425Z",
+    "live_tracking": null
   },
   {
     "mission_id": "MIS-0C981FC6",
@@ -1341,7 +1452,8 @@
         "assigned_at": "2026-10-09T17:53:36.523830Z"
       }
     ],
-    "closed_at": null
+    "closed_at": null,
+    "live_tracking": null
   },
   {
     "mission_id": "MIS-0F638A97",
@@ -1353,7 +1465,8 @@
         "assigned_at": "2026-10-27T13:06:40.670357Z"
       }
     ],
-    "closed_at": null
+    "closed_at": null,
+    "live_tracking": null
   },
   {
     "mission_id": "MIS-4DF0CAF0",
@@ -1365,7 +1478,8 @@
         "assigned_at": "2026-10-27T17:13:09.216480Z"
       }
     ],
-    "closed_at": null
+    "closed_at": null,
+    "live_tracking": null
   },
   {
     "mission_id": "MIS-A7C94E36",
@@ -1377,7 +1491,8 @@
         "assigned_at": "2026-10-27T17:46:43.340242Z"
       }
     ],
-    "closed_at": null
+    "closed_at": null,
+    "live_tracking": null
   },
   {
     "mission_id": "MIS-09D4F1CC",
@@ -1389,7 +1504,8 @@
         "assigned_at": "2026-10-27T17:46:57.428781Z"
       }
     ],
-    "closed_at": null
+    "closed_at": null,
+    "live_tracking": null
   },
   {
     "mission_id": "MIS-D3F3A620",
@@ -1401,7 +1517,8 @@
         "assigned_at": "2026-10-27T18:10:57.837471Z"
       }
     ],
-    "closed_at": null
+    "closed_at": null,
+    "live_tracking": null
   },
   {
     "mission_id": "MIS-1C5E0384",
@@ -1413,7 +1530,8 @@
         "assigned_at": "2026-10-27T18:34:38.249555Z"
       }
     ],
-    "closed_at": null
+    "closed_at": null,
+    "live_tracking": null
   },
   {
     "mission_id": "MIS-BA30D8E4",
@@ -1425,7 +1543,8 @@
         "assigned_at": "2026-10-27T19:19:03.454500Z"
       }
     ],
-    "closed_at": null
+    "closed_at": null,
+    "live_tracking": null
   },
   {
     "mission_id": "MIS-F3481707",
@@ -1437,7 +1556,8 @@
         "assigned_at": "2026-10-27T19:21:09.056919Z"
       }
     ],
-    "closed_at": null
+    "closed_at": null,
+    "live_tracking": null
   },
   {
     "mission_id": "MIS-7D65FB8E",
@@ -1449,7 +1569,8 @@
         "assigned_at": "2026-10-27T19:51:17.375264Z"
       }
     ],
-    "closed_at": null
+    "closed_at": null,
+    "live_tracking": null
   },
   {
     "mission_id": "MIS-51444464",
@@ -1461,7 +1582,8 @@
         "assigned_at": "2026-10-27T19:52:38.683511Z"
       }
     ],
-    "closed_at": null
+    "closed_at": null,
+    "live_tracking": null
   },
   {
     "mission_id": "MIS-F0F7C30C",
@@ -1473,7 +1595,8 @@
         "assigned_at": "2026-10-27T19:53:22.282328Z"
       }
     ],
-    "closed_at": null
+    "closed_at": null,
+    "live_tracking": null
   },
   {
     "mission_id": "MIS-A7CA704C",
@@ -1485,7 +1608,8 @@
         "assigned_at": "2026-10-27T19:53:41.790890Z"
       }
     ],
-    "closed_at": null
+    "closed_at": null,
+    "live_tracking": null
   },
   {
     "mission_id": "MIS-EA221570",
@@ -1497,7 +1621,8 @@
         "assigned_at": "2026-10-27T19:55:21.030654Z"
       }
     ],
-    "closed_at": null
+    "closed_at": null,
+    "live_tracking": null
   },
   {
     "mission_id": "MIS-D83BDB40",
@@ -1509,7 +1634,8 @@
         "assigned_at": "2026-10-27T19:56:23.711303Z"
       }
     ],
-    "closed_at": null
+    "closed_at": null,
+    "live_tracking": null
   },
   {
     "mission_id": "MIS-DBDFE338",
@@ -1521,7 +1647,8 @@
         "assigned_at": "2026-10-27T20:06:46.280184Z"
       }
     ],
-    "closed_at": null
+    "closed_at": null,
+    "live_tracking": null
   },
   {
     "mission_id": "MIS-DCA15A6C",
@@ -1533,7 +1660,8 @@
         "assigned_at": "2026-10-27T20:08:32.442791Z"
       }
     ],
-    "closed_at": null
+    "closed_at": null,
+    "live_tracking": null
   },
   {
     "mission_id": "MIS-B126E807",
@@ -1545,7 +1673,8 @@
         "assigned_at": "2026-10-27T20:08:42.329754Z"
       }
     ],
-    "closed_at": null
+    "closed_at": null,
+    "live_tracking": null
   },
   {
     "mission_id": "MIS-7CDAFDC1",
@@ -1557,7 +1686,8 @@
         "assigned_at": "2026-10-27T20:08:47.667119Z"
       }
     ],
-    "closed_at": null
+    "closed_at": null,
+    "live_tracking": null
   },
   {
     "mission_id": "MIS-DF3C39D8",
@@ -1569,7 +1699,8 @@
         "assigned_at": "2026-10-27T20:08:49.481872Z"
       }
     ],
-    "closed_at": null
+    "closed_at": null,
+    "live_tracking": null
   },
   {
     "mission_id": "MIS-C518FE0A",
@@ -1581,7 +1712,8 @@
         "assigned_at": "2026-10-27T20:09:24.226447Z"
       }
     ],
-    "closed_at": null
+    "closed_at": null,
+    "live_tracking": null
   },
   {
     "mission_id": "MIS-403C141C",
@@ -1593,7 +1725,8 @@
         "assigned_at": "2026-10-27T20:10:11.007327Z"
       }
     ],
-    "closed_at": null
+    "closed_at": null,
+    "live_tracking": null
   },
   {
     "mission_id": "MIS-D2EF68F8",
@@ -1605,7 +1738,8 @@
         "assigned_at": "2026-10-27T20:10:53.569378Z"
       }
     ],
-    "closed_at": null
+    "closed_at": null,
+    "live_tracking": null
   },
   {
     "mission_id": "MIS-3B07A690",
@@ -1617,7 +1751,8 @@
         "assigned_at": "2026-10-27T20:11:04.894944Z"
       }
     ],
-    "closed_at": null
+    "closed_at": null,
+    "live_tracking": null
   },
   {
     "mission_id": "MIS-B7B3548D",
@@ -1629,7 +1764,8 @@
         "assigned_at": "2026-10-27T20:11:12.632803Z"
       }
     ],
-    "closed_at": null
+    "closed_at": null,
+    "live_tracking": null
   },
   {
     "mission_id": "MIS-85F777D5",
@@ -1641,7 +1777,8 @@
         "assigned_at": "2026-10-27T20:11:20.420552Z"
       }
     ],
-    "closed_at": null
+    "closed_at": null,
+    "live_tracking": null
   },
   {
     "mission_id": "MIS-A6580F96",
@@ -1653,7 +1790,8 @@
         "assigned_at": "2026-10-27T20:11:23.195697Z"
       }
     ],
-    "closed_at": null
+    "closed_at": null,
+    "live_tracking": null
   },
   {
     "mission_id": "MIS-066DBD79",
@@ -1665,7 +1803,8 @@
         "assigned_at": "2026-10-27T20:12:24.711806Z"
       }
     ],
-    "closed_at": null
+    "closed_at": null,
+    "live_tracking": null
   },
   {
     "mission_id": "MIS-836BE175",
@@ -1677,7 +1816,8 @@
         "assigned_at": "2026-10-27T20:12:35.847984Z"
       }
     ],
-    "closed_at": null
+    "closed_at": null,
+    "live_tracking": null
   },
   {
     "mission_id": "MIS-B183B245",
@@ -1689,7 +1829,8 @@
         "assigned_at": "2026-10-27T20:12:46.241437Z"
       }
     ],
-    "closed_at": null
+    "closed_at": null,
+    "live_tracking": null
   },
   {
     "mission_id": "MIS-8D6EF26B",
@@ -1701,7 +1842,8 @@
         "assigned_at": "2026-10-27T20:12:48.876657Z"
       }
     ],
-    "closed_at": null
+    "closed_at": null,
+    "live_tracking": null
   },
   {
     "mission_id": "MIS-64B38C40",
@@ -1713,7 +1855,8 @@
         "assigned_at": "2026-10-27T20:16:42.685907Z"
       }
     ],
-    "closed_at": null
+    "closed_at": null,
+    "live_tracking": null
   },
   {
     "mission_id": "MIS-A45E4F45",
@@ -1725,7 +1868,8 @@
         "assigned_at": "2026-10-27T20:17:08.699521Z"
       }
     ],
-    "closed_at": null
+    "closed_at": null,
+    "live_tracking": null
   },
   {
     "mission_id": "MIS-47B929AB",
@@ -1737,7 +1881,8 @@
         "assigned_at": "2026-10-27T20:34:33.260445Z"
       }
     ],
-    "closed_at": null
+    "closed_at": null,
+    "live_tracking": null
   },
   {
     "mission_id": "MIS-49EE62D9",
@@ -1749,7 +1894,8 @@
         "assigned_at": "2026-10-27T20:34:55.986709Z"
       }
     ],
-    "closed_at": null
+    "closed_at": null,
+    "live_tracking": null
   },
   {
     "mission_id": "MIS-8E8CE69B",
@@ -1761,7 +1907,8 @@
         "assigned_at": "2026-10-27T20:35:29.120871Z"
       }
     ],
-    "closed_at": null
+    "closed_at": null,
+    "live_tracking": null
   },
   {
     "mission_id": "MIS-C793735F",
@@ -1773,7 +1920,8 @@
         "assigned_at": "2026-10-27T20:38:11.778997Z"
       }
     ],
-    "closed_at": null
+    "closed_at": null,
+    "live_tracking": null
   },
   {
     "mission_id": "MIS-00F6CB27",
@@ -1785,7 +1933,8 @@
         "assigned_at": "2026-10-27T20:38:20.290118Z"
       }
     ],
-    "closed_at": null
+    "closed_at": null,
+    "live_tracking": null
   },
   {
     "mission_id": "MIS-9AEEC7B9",
@@ -1797,7 +1946,8 @@
         "assigned_at": "2026-10-27T20:38:28.017716Z"
       }
     ],
-    "closed_at": null
+    "closed_at": null,
+    "live_tracking": null
   },
   {
     "mission_id": "MIS-9EEDE92A",
@@ -1809,7 +1959,8 @@
         "assigned_at": "2026-10-27T20:38:38.361788Z"
       }
     ],
-    "closed_at": null
+    "closed_at": null,
+    "live_tracking": null
   },
   {
     "mission_id": "MIS-288A907C",
@@ -1821,7 +1972,8 @@
         "assigned_at": "2026-10-27T20:38:41.061582Z"
       }
     ],
-    "closed_at": null
+    "closed_at": null,
+    "live_tracking": null
   },
   {
     "mission_id": "MIS-B5A69A39",
@@ -1833,7 +1985,8 @@
         "assigned_at": "2026-10-27T20:39:14.685723Z"
       }
     ],
-    "closed_at": null
+    "closed_at": null,
+    "live_tracking": null
   },
   {
     "mission_id": "MIS-5FD0B443",
@@ -1845,7 +1998,8 @@
         "assigned_at": "2026-10-27T20:39:58.442073Z"
       }
     ],
-    "closed_at": null
+    "closed_at": null,
+    "live_tracking": null
   },
   {
     "mission_id": "MIS-1865BFC5",
@@ -1857,7 +2011,8 @@
         "assigned_at": "2026-10-27T20:40:27.561584Z"
       }
     ],
-    "closed_at": null
+    "closed_at": null,
+    "live_tracking": null
   },
   {
     "mission_id": "MIS-17A83193",
@@ -1869,7 +2024,8 @@
         "assigned_at": "2026-10-27T20:41:29.169922Z"
       }
     ],
-    "closed_at": null
+    "closed_at": null,
+    "live_tracking": null
   },
   {
     "mission_id": "MIS-AD0CA7AB",
@@ -1881,7 +2037,8 @@
         "assigned_at": "2026-10-27T20:41:39.381619Z"
       }
     ],
-    "closed_at": null
+    "closed_at": null,
+    "live_tracking": null
   },
   {
     "mission_id": "MIS-4364AEEB",
@@ -1893,7 +2050,8 @@
         "assigned_at": "2026-10-27T20:45:34.831395Z"
       }
     ],
-    "closed_at": null
+    "closed_at": null,
+    "live_tracking": null
   },
   {
     "mission_id": "MIS-9A9AB0E8",
@@ -1905,7 +2063,8 @@
         "assigned_at": "2026-10-27T20:47:16.151761Z"
       }
     ],
-    "closed_at": null
+    "closed_at": null,
+    "live_tracking": null
   },
   {
     "mission_id": "MIS-ED7A2353",
@@ -1917,7 +2076,8 @@
         "assigned_at": "2026-10-27T21:13:11.733136Z"
       }
     ],
-    "closed_at": null
+    "closed_at": null,
+    "live_tracking": null
   },
   {
     "mission_id": "MIS-F4D3474A",
@@ -1929,7 +2089,8 @@
         "assigned_at": "2026-10-27T21:13:23.409623Z"
       }
     ],
-    "closed_at": null
+    "closed_at": null,
+    "live_tracking": null
   },
   {
     "mission_id": "MIS-EF6B4406",
@@ -1941,7 +2102,8 @@
         "assigned_at": "2026-10-27T21:13:33.568242Z"
       }
     ],
-    "closed_at": null
+    "closed_at": null,
+    "live_tracking": null
   },
   {
     "mission_id": "MIS-6FFF9018",
@@ -1953,7 +2115,8 @@
         "assigned_at": "2026-10-27T21:13:36.226313Z"
       }
     ],
-    "closed_at": null
+    "closed_at": null,
+    "live_tracking": null
   },
   {
     "mission_id": "MIS-90642AF3",
@@ -1965,7 +2128,8 @@
         "assigned_at": "2026-10-27T21:18:03.758609Z"
       }
     ],
-    "closed_at": null
+    "closed_at": null,
+    "live_tracking": null
   },
   {
     "mission_id": "MIS-CFF5BF77",
@@ -1977,7 +2141,8 @@
         "assigned_at": "2026-10-27T21:18:14.906459Z"
       }
     ],
-    "closed_at": null
+    "closed_at": null,
+    "live_tracking": null
   },
   {
     "mission_id": "MIS-4625FE98",
@@ -1989,7 +2154,8 @@
         "assigned_at": "2026-10-27T21:18:25.546704Z"
       }
     ],
-    "closed_at": null
+    "closed_at": null,
+    "live_tracking": null
   },
   {
     "mission_id": "MIS-B301981A",
@@ -2001,7 +2167,8 @@
         "assigned_at": "2026-10-27T21:18:28.424505Z"
       }
     ],
-    "closed_at": null
+    "closed_at": null,
+    "live_tracking": null
   },
   {
     "mission_id": "MIS-1590A9A2",
@@ -2013,7 +2180,8 @@
         "assigned_at": "2026-10-27T21:20:13.057099Z"
       }
     ],
-    "closed_at": null
+    "closed_at": null,
+    "live_tracking": null
   },
   {
     "mission_id": "MIS-3C07194B",
@@ -2025,7 +2193,8 @@
         "assigned_at": "2026-10-27T21:20:35.520043Z"
       }
     ],
-    "closed_at": null
+    "closed_at": null,
+    "live_tracking": null
   },
   {
     "mission_id": "MIS-E62317B1",
@@ -2037,7 +2206,8 @@
         "assigned_at": "2026-10-27T21:56:24.774895Z"
       }
     ],
-    "closed_at": null
+    "closed_at": null,
+    "live_tracking": null
   },
   {
     "mission_id": "MIS-67D8F957",
@@ -2049,7 +2219,8 @@
         "assigned_at": "2026-10-27T21:56:29.254266Z"
       }
     ],
-    "closed_at": null
+    "closed_at": null,
+    "live_tracking": null
   },
   {
     "mission_id": "MIS-4BF7A0FC",
@@ -2061,7 +2232,8 @@
         "assigned_at": "2026-10-27T21:58:27.711464Z"
       }
     ],
-    "closed_at": null
+    "closed_at": null,
+    "live_tracking": null
   },
   {
     "mission_id": "MIS-D4AB4608",
@@ -2073,7 +2245,8 @@
         "assigned_at": "2026-10-27T21:58:42.887556Z"
       }
     ],
-    "closed_at": null
+    "closed_at": null,
+    "live_tracking": null
   },
   {
     "mission_id": "MIS-17DD0B79",
@@ -2085,7 +2258,8 @@
         "assigned_at": "2026-10-27T22:03:52.755677Z"
       }
     ],
-    "closed_at": null
+    "closed_at": null,
+    "live_tracking": null
   },
   {
     "mission_id": "MIS-F1655BA9",
@@ -2097,7 +2271,8 @@
         "assigned_at": "2026-10-27T22:04:12.953731Z"
       }
     ],
-    "closed_at": null
+    "closed_at": null,
+    "live_tracking": null
   },
   {
     "mission_id": "MIS-5611193C",
@@ -2109,7 +2284,8 @@
         "assigned_at": "2026-10-27T22:04:46.022670Z"
       }
     ],
-    "closed_at": null
+    "closed_at": null,
+    "live_tracking": null
   },
   {
     "mission_id": "MIS-0F1EBE28",
@@ -2121,7 +2297,8 @@
         "assigned_at": "2026-10-27T22:05:09.654479Z"
       }
     ],
-    "closed_at": null
+    "closed_at": null,
+    "live_tracking": null
   },
   {
     "mission_id": "MIS-9B061052",
@@ -2133,7 +2310,8 @@
         "assigned_at": "2026-10-27T22:05:35.228679Z"
       }
     ],
-    "closed_at": null
+    "closed_at": null,
+    "live_tracking": null
   },
   {
     "mission_id": "MIS-C2076801",
@@ -2145,7 +2323,8 @@
         "assigned_at": "2026-10-27T22:12:54.725273Z"
       }
     ],
-    "closed_at": null
+    "closed_at": null,
+    "live_tracking": null
   },
   {
     "mission_id": "MIS-F7A9C5AB",
@@ -2157,7 +2336,8 @@
         "assigned_at": "2026-10-27T22:13:23.276466Z"
       }
     ],
-    "closed_at": null
+    "closed_at": null,
+    "live_tracking": null
   },
   {
     "mission_id": "MIS-F7853F41",
@@ -2169,7 +2349,8 @@
         "assigned_at": "2026-10-27T22:14:04.970572Z"
       }
     ],
-    "closed_at": null
+    "closed_at": null,
+    "live_tracking": null
   },
   {
     "mission_id": "MIS-43D93034",
@@ -2181,7 +2362,8 @@
         "assigned_at": "2026-10-27T22:14:13.315741Z"
       }
     ],
-    "closed_at": null
+    "closed_at": null,
+    "live_tracking": null
   },
   {
     "mission_id": "MIS-07F7410A",
@@ -2193,7 +2375,8 @@
         "assigned_at": "2026-10-27T22:14:21.758542Z"
       }
     ],
-    "closed_at": null
+    "closed_at": null,
+    "live_tracking": null
   },
   {
     "mission_id": "MIS-B00F0706",
@@ -2205,7 +2388,8 @@
         "assigned_at": "2026-10-27T22:14:31.870901Z"
       }
     ],
-    "closed_at": null
+    "closed_at": null,
+    "live_tracking": null
   },
   {
     "mission_id": "MIS-ADCBE762",
@@ -2217,7 +2401,8 @@
         "assigned_at": "2026-10-27T22:14:34.527011Z"
       }
     ],
-    "closed_at": null
+    "closed_at": null,
+    "live_tracking": null
   },
   {
     "mission_id": "MIS-D1C11BD7",
@@ -2229,7 +2414,8 @@
         "assigned_at": "2026-10-27T22:31:53.168062Z"
       }
     ],
-    "closed_at": null
+    "closed_at": null,
+    "live_tracking": null
   },
   {
     "mission_id": "MIS-93066F14",
@@ -2241,7 +2427,8 @@
         "assigned_at": "2026-10-27T22:32:02.239831Z"
       }
     ],
-    "closed_at": null
+    "closed_at": null,
+    "live_tracking": null
   },
   {
     "mission_id": "MIS-BCC8AB3A",
@@ -2253,7 +2440,8 @@
         "assigned_at": "2026-10-27T22:32:09.887762Z"
       }
     ],
-    "closed_at": null
+    "closed_at": null,
+    "live_tracking": null
   },
   {
     "mission_id": "MIS-720380BB",
@@ -2265,7 +2453,8 @@
         "assigned_at": "2026-10-27T22:32:19.997397Z"
       }
     ],
-    "closed_at": null
+    "closed_at": null,
+    "live_tracking": null
   },
   {
     "mission_id": "MIS-DA468CE4",
@@ -2277,7 +2466,8 @@
         "assigned_at": "2026-10-27T22:32:22.784461Z"
       }
     ],
-    "closed_at": null
+    "closed_at": null,
+    "live_tracking": null
   },
   {
     "mission_id": "MIS-CD3C2D5C",
@@ -2289,7 +2479,8 @@
         "assigned_at": "2026-10-27T22:39:00.745077Z"
       }
     ],
-    "closed_at": null
+    "closed_at": null,
+    "live_tracking": null
   },
   {
     "mission_id": "MIS-1E154EC0",
@@ -2301,7 +2492,8 @@
         "assigned_at": "2026-10-28T08:01:23.093935Z"
       }
     ],
-    "closed_at": null
+    "closed_at": null,
+    "live_tracking": null
   },
   {
     "mission_id": "MIS-C15D16C0",
@@ -2313,7 +2505,8 @@
         "assigned_at": "2026-10-28T08:02:44.552463Z"
       }
     ],
-    "closed_at": null
+    "closed_at": null,
+    "live_tracking": null
   },
   {
     "mission_id": "MIS-B959564E",
@@ -2325,7 +2518,8 @@
         "assigned_at": "2026-10-28T08:06:28.140686Z"
       }
     ],
-    "closed_at": null
+    "closed_at": null,
+    "live_tracking": null
   },
   {
     "mission_id": "MIS-F6625042",
@@ -2337,7 +2531,8 @@
         "assigned_at": "2026-10-28T08:09:09.003404Z"
       }
     ],
-    "closed_at": null
+    "closed_at": null,
+    "live_tracking": null
   },
   {
     "mission_id": "MIS-25D268D2",
@@ -2349,7 +2544,8 @@
         "assigned_at": "2026-10-28T08:09:56.526666Z"
       }
     ],
-    "closed_at": null
+    "closed_at": null,
+    "live_tracking": null
   },
   {
     "mission_id": "MIS-F55530DE",
@@ -2361,7 +2557,8 @@
         "assigned_at": "2026-10-28T08:11:22.881700Z"
       }
     ],
-    "closed_at": null
+    "closed_at": null,
+    "live_tracking": null
   },
   {
     "mission_id": "MIS-9B4E88DA",
@@ -2373,7 +2570,8 @@
         "assigned_at": "2026-10-28T08:12:20.724751Z"
       }
     ],
-    "closed_at": null
+    "closed_at": null,
+    "live_tracking": null
   },
   {
     "mission_id": "MIS-E36CC9CC",
@@ -2385,7 +2583,8 @@
         "assigned_at": "2026-10-28T08:14:01.993945Z"
       }
     ],
-    "closed_at": null
+    "closed_at": null,
+    "live_tracking": null
   },
   {
     "mission_id": "MIS-BC5E635D",
@@ -2397,7 +2596,8 @@
         "assigned_at": "2026-10-28T08:15:02.936875Z"
       }
     ],
-    "closed_at": null
+    "closed_at": null,
+    "live_tracking": null
   },
   {
     "mission_id": "MIS-B2459053",
@@ -2409,7 +2609,8 @@
         "assigned_at": "2026-10-28T08:16:01.706511Z"
       }
     ],
-    "closed_at": null
+    "closed_at": null,
+    "live_tracking": null
   },
   {
     "mission_id": "MIS-127BAF68",
@@ -2421,7 +2622,8 @@
         "assigned_at": "2026-10-28T08:18:26.161086Z"
       }
     ],
-    "closed_at": null
+    "closed_at": null,
+    "live_tracking": null
   },
   {
     "mission_id": "MIS-479E66AA",
@@ -2433,7 +2635,8 @@
         "assigned_at": "2026-10-28T08:19:11.671817Z"
       }
     ],
-    "closed_at": null
+    "closed_at": null,
+    "live_tracking": null
   },
   {
     "mission_id": "MIS-495F7DF7",
@@ -2445,7 +2648,8 @@
         "assigned_at": "2026-10-28T08:20:58.341119Z"
       }
     ],
-    "closed_at": null
+    "closed_at": null,
+    "live_tracking": null
   },
   {
     "mission_id": "MIS-CD296D26",
@@ -2457,7 +2661,8 @@
         "assigned_at": "2026-10-28T08:21:06.840614Z"
       }
     ],
-    "closed_at": null
+    "closed_at": null,
+    "live_tracking": null
   },
   {
     "mission_id": "MIS-DD1E2D46",
@@ -2469,7 +2674,8 @@
         "assigned_at": "2026-10-28T08:21:57.186063Z"
       }
     ],
-    "closed_at": null
+    "closed_at": null,
+    "live_tracking": null
   },
   {
     "mission_id": "MIS-7FA4D6F4",
@@ -2481,7 +2687,8 @@
         "assigned_at": "2026-10-28T08:22:45.567153Z"
       }
     ],
-    "closed_at": null
+    "closed_at": null,
+    "live_tracking": null
   },
   {
     "mission_id": "MIS-9B746474",
@@ -2493,7 +2700,8 @@
         "assigned_at": "2026-10-28T08:22:54.038143Z"
       }
     ],
-    "closed_at": null
+    "closed_at": null,
+    "live_tracking": null
   },
   {
     "mission_id": "MIS-35CACA52",
@@ -2505,7 +2713,8 @@
         "assigned_at": "2026-10-28T08:23:06.621375Z"
       }
     ],
-    "closed_at": null
+    "closed_at": null,
+    "live_tracking": null
   },
   {
     "mission_id": "MIS-86D6E9C0",
@@ -2517,7 +2726,8 @@
         "assigned_at": "2026-10-28T08:23:20.476943Z"
       }
     ],
-    "closed_at": null
+    "closed_at": null,
+    "live_tracking": null
   },
   {
     "mission_id": "MIS-F819D2A4",
@@ -2529,7 +2739,8 @@
         "assigned_at": "2026-10-28T08:23:32.300701Z"
       }
     ],
-    "closed_at": null
+    "closed_at": null,
+    "live_tracking": null
   },
   {
     "mission_id": "MIS-E1CF4871",
@@ -2541,7 +2752,8 @@
         "assigned_at": "2026-10-28T08:23:48.390452Z"
       }
     ],
-    "closed_at": null
+    "closed_at": null,
+    "live_tracking": null
   },
   {
     "mission_id": "MIS-455EE9DC",
@@ -2553,7 +2765,8 @@
         "assigned_at": "2026-10-28T08:23:52.606237Z"
       }
     ],
-    "closed_at": null
+    "closed_at": null,
+    "live_tracking": null
   },
   {
     "mission_id": "MIS-2929F62B",
@@ -2565,7 +2778,8 @@
         "assigned_at": "2026-10-28T08:34:43.439916Z"
       }
     ],
-    "closed_at": null
+    "closed_at": null,
+    "live_tracking": null
   },
   {
     "mission_id": "MIS-287AEE3B",
@@ -2577,7 +2791,8 @@
         "assigned_at": "2026-10-28T08:37:37.802022Z"
       }
     ],
-    "closed_at": null
+    "closed_at": null,
+    "live_tracking": null
   },
   {
     "mission_id": "MIS-CE78848C",
@@ -2589,7 +2804,8 @@
         "assigned_at": "2026-10-28T17:42:30.599865Z"
       }
     ],
-    "closed_at": null
+    "closed_at": null,
+    "live_tracking": null
   },
   {
     "mission_id": "MIS-841BB6FD",
@@ -2601,7 +2817,8 @@
         "assigned_at": "2026-10-28T18:08:29.478420Z"
       }
     ],
-    "closed_at": null
+    "closed_at": null,
+    "live_tracking": null
   },
   {
     "mission_id": "MIS-C7BF82B9",
@@ -2613,7 +2830,8 @@
         "assigned_at": "2026-10-28T18:21:10.564823Z"
       }
     ],
-    "closed_at": null
+    "closed_at": null,
+    "live_tracking": null
   },
   {
     "mission_id": "MIS-C91C1133",
@@ -2625,7 +2843,8 @@
         "assigned_at": "2026-10-28T18:21:27.674288Z"
       }
     ],
-    "closed_at": null
+    "closed_at": null,
+    "live_tracking": null
   },
   {
     "mission_id": "MIS-85E2E99F",
@@ -2637,7 +2856,8 @@
         "assigned_at": "2026-10-28T18:21:44.274348Z"
       }
     ],
-    "closed_at": null
+    "closed_at": null,
+    "live_tracking": null
   },
   {
     "mission_id": "MIS-EED140E5",
@@ -2649,7 +2869,8 @@
         "assigned_at": "2026-10-28T18:21:52.626768Z"
       }
     ],
-    "closed_at": null
+    "closed_at": null,
+    "live_tracking": null
   },
   {
     "mission_id": "MIS-613837AA",
@@ -2661,7 +2882,8 @@
         "assigned_at": "2026-10-28T18:21:57.781086Z"
       }
     ],
-    "closed_at": null
+    "closed_at": null,
+    "live_tracking": null
   },
   {
     "mission_id": "MIS-BD278C6E",
@@ -2673,7 +2895,8 @@
         "assigned_at": "2026-10-28T18:22:26.029098Z"
       }
     ],
-    "closed_at": null
+    "closed_at": null,
+    "live_tracking": null
   },
   {
     "mission_id": "MIS-ED809539",
@@ -2685,7 +2908,8 @@
         "assigned_at": "2026-10-28T18:22:42.998911Z"
       }
     ],
-    "closed_at": null
+    "closed_at": null,
+    "live_tracking": null
   },
   {
     "mission_id": "MIS-7F3DB89A",
@@ -2697,7 +2921,8 @@
         "assigned_at": "2026-10-28T18:23:00.033957Z"
       }
     ],
-    "closed_at": null
+    "closed_at": null,
+    "live_tracking": null
   },
   {
     "mission_id": "MIS-759B7961",
@@ -2709,7 +2934,8 @@
         "assigned_at": "2026-10-28T18:23:08.316902Z"
       }
     ],
-    "closed_at": null
+    "closed_at": null,
+    "live_tracking": null
   },
   {
     "mission_id": "MIS-2C8B8CFF",
@@ -2721,7 +2947,8 @@
         "assigned_at": "2026-10-28T18:23:14.073895Z"
       }
     ],
-    "closed_at": null
+    "closed_at": null,
+    "live_tracking": null
   },
   {
     "mission_id": "MIS-04880578",
@@ -2733,7 +2960,8 @@
         "assigned_at": "2026-10-28T18:37:43.399620Z"
       }
     ],
-    "closed_at": null
+    "closed_at": null,
+    "live_tracking": null
   },
   {
     "mission_id": "MIS-1A8886C3",
@@ -2745,7 +2973,8 @@
         "assigned_at": "2026-10-28T18:39:11.205666Z"
       }
     ],
-    "closed_at": null
+    "closed_at": null,
+    "live_tracking": null
   },
   {
     "mission_id": "MIS-1C643CB3",
@@ -2757,7 +2986,8 @@
         "assigned_at": "2026-10-28T18:41:04.953284Z"
       }
     ],
-    "closed_at": null
+    "closed_at": null,
+    "live_tracking": null
   },
   {
     "mission_id": "MIS-178DEBB2",
@@ -2769,7 +2999,8 @@
         "assigned_at": "2026-10-28T18:53:57.997191Z"
       }
     ],
-    "closed_at": null
+    "closed_at": null,
+    "live_tracking": null
   },
   {
     "mission_id": "MIS-18E2DDEA-A",
@@ -2781,7 +3012,8 @@
         "assigned_at": "2026-10-28T19:01:44.493239Z"
       }
     ],
-    "closed_at": null
+    "closed_at": null,
+    "live_tracking": null
   },
   {
     "mission_id": "MIS-18E2DDEA-B",
@@ -2793,7 +3025,8 @@
         "assigned_at": "2026-10-28T19:01:50.694092Z"
       }
     ],
-    "closed_at": null
+    "closed_at": null,
+    "live_tracking": null
   },
   {
     "mission_id": "MIS-4CA2FD12",
@@ -2805,7 +3038,8 @@
         "assigned_at": "2026-10-28T19:01:56.206991Z"
       }
     ],
-    "closed_at": null
+    "closed_at": null,
+    "live_tracking": null
   },
   {
     "mission_id": "MIS-95B7901D",
@@ -2817,7 +3051,8 @@
         "assigned_at": "2026-10-28T19:02:26.182152Z"
       }
     ],
-    "closed_at": null
+    "closed_at": null,
+    "live_tracking": null
   },
   {
     "mission_id": "MIS-0B8A92CE",
@@ -2829,7 +3064,8 @@
         "assigned_at": "2026-10-28T19:02:43.263964Z"
       }
     ],
-    "closed_at": null
+    "closed_at": null,
+    "live_tracking": null
   },
   {
     "mission_id": "MIS-F1196FF5",
@@ -2841,7 +3077,8 @@
         "assigned_at": "2026-10-28T19:03:00.808680Z"
       }
     ],
-    "closed_at": null
+    "closed_at": null,
+    "live_tracking": null
   },
   {
     "mission_id": "MIS-10CAB448",
@@ -2853,7 +3090,8 @@
         "assigned_at": "2026-10-28T19:03:08.667239Z"
       }
     ],
-    "closed_at": null
+    "closed_at": null,
+    "live_tracking": null
   },
   {
     "mission_id": "MIS-6679B769",
@@ -2865,7 +3103,8 @@
         "assigned_at": "2026-10-28T19:03:13.870951Z"
       }
     ],
-    "closed_at": null
+    "closed_at": null,
+    "live_tracking": null
   },
   {
     "mission_id": "MIS-071CDE06",
@@ -2877,7 +3116,8 @@
         "assigned_at": "2026-10-28T19:04:44.965206Z"
       }
     ],
-    "closed_at": null
+    "closed_at": null,
+    "live_tracking": null
   },
   {
     "mission_id": "MIS-CE12AE4B-A",
@@ -2889,7 +3129,8 @@
         "assigned_at": "2026-10-28T19:08:58.705836Z"
       }
     ],
-    "closed_at": null
+    "closed_at": null,
+    "live_tracking": null
   },
   {
     "mission_id": "MIS-CE12AE4B-B",
@@ -2901,7 +3142,8 @@
         "assigned_at": "2026-10-28T19:09:04.214351Z"
       }
     ],
-    "closed_at": null
+    "closed_at": null,
+    "live_tracking": null
   },
   {
     "mission_id": "MIS-48DEF729",
@@ -2913,7 +3155,8 @@
         "assigned_at": "2026-10-28T19:24:52.428443Z"
       }
     ],
-    "closed_at": null
+    "closed_at": null,
+    "live_tracking": null
   },
   {
     "mission_id": "MIS-5794BB7F-A",
@@ -2925,7 +3168,8 @@
         "assigned_at": "2026-10-28T19:25:20.267570Z"
       }
     ],
-    "closed_at": null
+    "closed_at": null,
+    "live_tracking": null
   },
   {
     "mission_id": "MIS-5794BB7F-B",
@@ -2937,7 +3181,8 @@
         "assigned_at": "2026-10-28T19:25:24.928648Z"
       }
     ],
-    "closed_at": null
+    "closed_at": null,
+    "live_tracking": null
   },
   {
     "mission_id": "MIS-291D7D7B-A",
@@ -2949,7 +3194,8 @@
         "assigned_at": "2026-10-28T19:26:14.388801Z"
       }
     ],
-    "closed_at": null
+    "closed_at": null,
+    "live_tracking": null
   },
   {
     "mission_id": "MIS-291D7D7B-B",
@@ -2961,7 +3207,8 @@
         "assigned_at": "2026-10-28T19:26:20.647317Z"
       }
     ],
-    "closed_at": null
+    "closed_at": null,
+    "live_tracking": null
   },
   {
     "mission_id": "MIS-9A3F3EE2-A",
@@ -2973,7 +3220,8 @@
         "assigned_at": "2026-10-28T19:26:33.190046Z"
       }
     ],
-    "closed_at": null
+    "closed_at": null,
+    "live_tracking": null
   },
   {
     "mission_id": "MIS-9A3F3EE2-B",
@@ -2985,7 +3233,8 @@
         "assigned_at": "2026-10-28T19:26:37.262384Z"
       }
     ],
-    "closed_at": null
+    "closed_at": null,
+    "live_tracking": null
   },
   {
     "mission_id": "MIS-FC50E61C-A",
@@ -2997,7 +3246,8 @@
         "assigned_at": "2026-10-28T19:28:02.081869Z"
       }
     ],
-    "closed_at": null
+    "closed_at": null,
+    "live_tracking": null
   },
   {
     "mission_id": "MIS-FC50E61C-B",
@@ -3009,7 +3259,8 @@
         "assigned_at": "2026-10-28T19:28:06.740928Z"
       }
     ],
-    "closed_at": null
+    "closed_at": null,
+    "live_tracking": null
   },
   {
     "mission_id": "MIS-03E514FB-A",
@@ -3021,7 +3272,8 @@
         "assigned_at": "2026-10-28T19:28:24.130111Z"
       }
     ],
-    "closed_at": null
+    "closed_at": null,
+    "live_tracking": null
   },
   {
     "mission_id": "MIS-03E514FB-B",
@@ -3033,7 +3285,8 @@
         "assigned_at": "2026-10-28T19:28:29.514793Z"
       }
     ],
-    "closed_at": null
+    "closed_at": null,
+    "live_tracking": null
   },
   {
     "mission_id": "MIS-C7935AB0",
@@ -3045,7 +3298,8 @@
         "assigned_at": "2026-10-28T19:28:34.707797Z"
       }
     ],
-    "closed_at": null
+    "closed_at": null,
+    "live_tracking": null
   },
   {
     "mission_id": "MIS-77F08114",
@@ -3057,7 +3311,8 @@
         "assigned_at": "2026-10-28T19:28:53.272473Z"
       }
     ],
-    "closed_at": null
+    "closed_at": null,
+    "live_tracking": null
   },
   {
     "mission_id": "MIS-A6E28774",
@@ -3069,7 +3324,8 @@
         "assigned_at": "2026-10-28T19:29:10.101139Z"
       }
     ],
-    "closed_at": null
+    "closed_at": null,
+    "live_tracking": null
   },
   {
     "mission_id": "MIS-CD19CAF2",
@@ -3081,7 +3337,8 @@
         "assigned_at": "2026-10-28T19:29:26.797523Z"
       }
     ],
-    "closed_at": null
+    "closed_at": null,
+    "live_tracking": null
   },
   {
     "mission_id": "MIS-7B0D506D",
@@ -3093,7 +3350,8 @@
         "assigned_at": "2026-10-28T19:29:34.799716Z"
       }
     ],
-    "closed_at": null
+    "closed_at": null,
+    "live_tracking": null
   },
   {
     "mission_id": "MIS-BD09A74A",
@@ -3105,7 +3363,8 @@
         "assigned_at": "2026-10-28T19:29:40.127859Z"
       }
     ],
-    "closed_at": null
+    "closed_at": null,
+    "live_tracking": null
   },
   {
     "mission_id": "MIS-A6359385-A",
@@ -3117,7 +3376,8 @@
         "assigned_at": "2026-10-28T19:36:28.481418Z"
       }
     ],
-    "closed_at": null
+    "closed_at": null,
+    "live_tracking": null
   },
   {
     "mission_id": "MIS-A6359385-B",
@@ -3129,7 +3389,8 @@
         "assigned_at": "2026-10-28T19:36:34.623075Z"
       }
     ],
-    "closed_at": null
+    "closed_at": null,
+    "live_tracking": null
   },
   {
     "mission_id": "MIS-39AF2A93-A",
@@ -3141,7 +3402,8 @@
         "assigned_at": "2026-11-04T10:17:05.215065Z"
       }
     ],
-    "closed_at": null
+    "closed_at": null,
+    "live_tracking": null
   },
   {
     "mission_id": "MIS-39AF2A93-B",
@@ -3153,7 +3415,8 @@
         "assigned_at": "2026-11-04T10:17:22.739796Z"
       }
     ],
-    "closed_at": null
+    "closed_at": null,
+    "live_tracking": null
   },
   {
     "mission_id": "MIS-2EC699C3-A",
@@ -3165,7 +3428,8 @@
         "assigned_at": "2026-11-04T10:23:31.919852Z"
       }
     ],
-    "closed_at": null
+    "closed_at": null,
+    "live_tracking": null
   },
   {
     "mission_id": "MIS-48E9CF36-A",
@@ -3177,7 +3441,8 @@
         "assigned_at": "2026-11-04T10:40:59.209584Z"
       }
     ],
-    "closed_at": null
+    "closed_at": null,
+    "live_tracking": null
   },
   {
     "mission_id": "MIS-48E9CF36-B",
@@ -3189,7 +3454,8 @@
         "assigned_at": "2026-11-04T10:41:05.023462Z"
       }
     ],
-    "closed_at": null
+    "closed_at": null,
+    "live_tracking": null
   },
   {
     "mission_id": "MIS-90DD0520-A",
@@ -3201,7 +3467,8 @@
         "assigned_at": "2026-11-04T10:41:33.710872Z"
       }
     ],
-    "closed_at": null
+    "closed_at": null,
+    "live_tracking": null
   },
   {
     "mission_id": "MIS-90DD0520-B",
@@ -3213,7 +3480,8 @@
         "assigned_at": "2026-11-04T10:41:41.708326Z"
       }
     ],
-    "closed_at": null
+    "closed_at": null,
+    "live_tracking": null
   },
   {
     "mission_id": "MIS-FD320E1B",
@@ -3225,7 +3493,8 @@
         "assigned_at": "2026-11-04T10:41:53.813120Z"
       }
     ],
-    "closed_at": null
+    "closed_at": null,
+    "live_tracking": null
   },
   {
     "mission_id": "MIS-5F6B7862-A",
@@ -3237,7 +3506,8 @@
         "assigned_at": "2026-11-04T11:06:41.196868Z"
       }
     ],
-    "closed_at": null
+    "closed_at": null,
+    "live_tracking": null
   },
   {
     "mission_id": "MIS-5F6B7862-B",
@@ -3249,7 +3519,8 @@
         "assigned_at": "2026-11-04T11:06:46.768252Z"
       }
     ],
-    "closed_at": null
+    "closed_at": null,
+    "live_tracking": null
   },
   {
     "mission_id": "MIS-97272D27",
@@ -3261,6 +3532,927 @@
         "assigned_at": "2026-11-04T11:17:20.121321Z"
       }
     ],
-    "closed_at": null
+    "closed_at": null,
+    "live_tracking": null
+  },
+  {
+    "mission_id": "MIS-2DC1C2EB-A",
+    "status": "ASSIGNED",
+    "assignments": [
+      {
+        "assignment_id": "ASSIGN-DDAF0E64",
+        "responder_id": "R002",
+        "assigned_at": "2026-12-01T09:18:00.519372Z"
+      }
+    ],
+    "closed_at": null,
+    "live_tracking": null
+  },
+  {
+    "mission_id": "MIS-2DC1C2EB-B",
+    "status": "ASSIGNED",
+    "assignments": [
+      {
+        "assignment_id": "ASSIGN-89F23C80",
+        "responder_id": "R005",
+        "assigned_at": "2026-12-01T09:18:00.853556Z"
+      }
+    ],
+    "closed_at": null,
+    "live_tracking": null
+  },
+  {
+    "mission_id": "MIS-E31AA647",
+    "status": "ASSIGNED",
+    "assignments": [
+      {
+        "assignment_id": "ASSIGN-32CF4F02",
+        "responder_id": "R004",
+        "assigned_at": "2026-12-01T09:56:57.805918Z"
+      }
+    ],
+    "closed_at": null,
+    "live_tracking": null
+  },
+  {
+    "mission_id": "MIS-C93DBA9D",
+    "status": "ASSIGNED",
+    "assignments": [
+      {
+        "assignment_id": "ASSIGN-894399C6",
+        "responder_id": "R001",
+        "assigned_at": "2026-12-01T10:04:36.213172Z"
+      }
+    ],
+    "closed_at": null,
+    "live_tracking": null
+  },
+  {
+    "mission_id": "MIS-2C5CA200",
+    "status": "ASSIGNED",
+    "assignments": [
+      {
+        "assignment_id": "ASSIGN-4A572FF1",
+        "responder_id": "R004",
+        "assigned_at": "2026-12-01T10:11:49.946462Z"
+      }
+    ],
+    "closed_at": null,
+    "live_tracking": null
+  },
+  {
+    "mission_id": "MIS-12FDE630-A",
+    "status": "ASSIGNED",
+    "assignments": [
+      {
+        "assignment_id": "ASSIGN-272AAD52",
+        "responder_id": "R002",
+        "assigned_at": "2026-12-01T10:21:04.039712Z"
+      }
+    ],
+    "closed_at": null,
+    "live_tracking": null
+  },
+  {
+    "mission_id": "MIS-12FDE630-B",
+    "status": "ASSIGNED",
+    "assignments": [
+      {
+        "assignment_id": "ASSIGN-5DABF1F5",
+        "responder_id": "R005",
+        "assigned_at": "2026-12-01T10:21:06.365319Z"
+      }
+    ],
+    "closed_at": null,
+    "live_tracking": null
+  },
+  {
+    "mission_id": "MIS-781814E0",
+    "status": "ASSIGNED",
+    "assignments": [
+      {
+        "assignment_id": "ASSIGN-29C87AD0",
+        "responder_id": "R001",
+        "assigned_at": "2026-12-01T10:40:26.853452Z"
+      }
+    ],
+    "closed_at": null,
+    "live_tracking": null
+  },
+  {
+    "mission_id": "MIS-D0748BF9-A",
+    "status": "ASSIGNED",
+    "assignments": [
+      {
+        "assignment_id": "ASSIGN-A9DD39D3",
+        "responder_id": "R004",
+        "assigned_at": "2026-12-01T10:49:39.398290Z"
+      }
+    ],
+    "closed_at": null,
+    "live_tracking": null
+  },
+  {
+    "mission_id": "MIS-CB3246A0",
+    "status": "ASSIGNED",
+    "assignments": [
+      {
+        "assignment_id": "ASSIGN-78F6AA19",
+        "responder_id": "R002",
+        "assigned_at": "2026-12-01T10:53:26.600795Z"
+      }
+    ],
+    "closed_at": null,
+    "live_tracking": null
+  },
+  {
+    "mission_id": "MIS-6F29C527",
+    "status": "ASSIGNED",
+    "assignments": [
+      {
+        "assignment_id": "ASSIGN-57F91EFB",
+        "responder_id": "R001",
+        "assigned_at": "2026-12-01T11:10:36.274982Z"
+      }
+    ],
+    "closed_at": null,
+    "live_tracking": null
+  },
+  {
+    "mission_id": "MIS-4D430AEB",
+    "status": "ASSIGNED",
+    "assignments": [
+      {
+        "assignment_id": "ASSIGN-FB2295EC",
+        "responder_id": "R002",
+        "assigned_at": "2026-12-01T11:11:01.034795Z"
+      }
+    ],
+    "closed_at": null,
+    "live_tracking": null
+  },
+  {
+    "mission_id": "MIS-4F9BF2A6",
+    "status": "ASSIGNED",
+    "assignments": [
+      {
+        "assignment_id": "ASSIGN-C1878BE1",
+        "responder_id": "R004",
+        "assigned_at": "2026-12-01T11:16:36.309859Z"
+      }
+    ],
+    "closed_at": null,
+    "live_tracking": null
+  },
+  {
+    "mission_id": "MIS-3DA59E6C",
+    "status": "ASSIGNED",
+    "assignments": [
+      {
+        "assignment_id": "ASSIGN-F2316E0D",
+        "responder_id": "R005",
+        "assigned_at": "2026-12-01T18:43:56.880314Z"
+      }
+    ],
+    "closed_at": null,
+    "live_tracking": null
+  },
+  {
+    "mission_id": "MIS-3941EF9C-A",
+    "status": "ASSIGNED",
+    "assignments": [
+      {
+        "assignment_id": "ASSIGN-1835E97F",
+        "responder_id": "R002",
+        "assigned_at": "2026-12-06T05:56:26.085278Z"
+      }
+    ],
+    "closed_at": null,
+    "live_tracking": null
+  },
+  {
+    "mission_id": "MIS-3941EF9C-B",
+    "status": "ASSIGNED",
+    "assignments": [
+      {
+        "assignment_id": "ASSIGN-99DC7C6D",
+        "responder_id": "R005",
+        "assigned_at": "2026-12-06T05:56:33.623646Z"
+      }
+    ],
+    "closed_at": null,
+    "live_tracking": null
+  },
+  {
+    "mission_id": "MIS-652F5E7F",
+    "status": "ASSIGNED",
+    "assignments": [
+      {
+        "assignment_id": "ASSIGN-D53D5B4A",
+        "responder_id": "R001",
+        "assigned_at": "2026-12-06T06:05:09.791410Z"
+      }
+    ],
+    "closed_at": null,
+    "live_tracking": null
+  },
+  {
+    "mission_id": "MIS-C8F3667A",
+    "status": "ASSIGNED",
+    "assignments": [
+      {
+        "assignment_id": "ASSIGN-0AB5534E",
+        "responder_id": "R004",
+        "assigned_at": "2026-12-06T06:13:49.955615Z"
+      }
+    ],
+    "closed_at": null,
+    "live_tracking": null
+  },
+  {
+    "mission_id": "MIS-E67FBE13",
+    "status": "ASSIGNED",
+    "assignments": [
+      {
+        "assignment_id": "ASSIGN-ADBCAD68",
+        "responder_id": "R001",
+        "assigned_at": "2026-12-06T06:21:22.149212Z"
+      }
+    ],
+    "closed_at": null,
+    "live_tracking": null
+  },
+  {
+    "mission_id": "MIS-8DE82BCE-A",
+    "status": "ASSIGNED",
+    "assignments": [
+      {
+        "assignment_id": "ASSIGN-276649DA",
+        "responder_id": "R004",
+        "assigned_at": "2026-12-06T06:23:24.058921Z"
+      }
+    ],
+    "closed_at": null,
+    "live_tracking": null
+  },
+  {
+    "mission_id": "MIS-66A06546",
+    "status": "ASSIGNED",
+    "assignments": [
+      {
+        "assignment_id": "ASSIGN-5E449416",
+        "responder_id": "R001",
+        "assigned_at": "2026-12-06T06:39:24.746505Z"
+      }
+    ],
+    "closed_at": null,
+    "live_tracking": null
+  },
+  {
+    "mission_id": "MIS-F1EF0C6F",
+    "status": "ASSIGNED",
+    "assignments": [
+      {
+        "assignment_id": "ASSIGN-3E8799B7",
+        "responder_id": "R004",
+        "assigned_at": "2026-12-06T06:45:07.668355Z"
+      }
+    ],
+    "closed_at": null,
+    "live_tracking": null
+  },
+  {
+    "mission_id": "MIS-F7DEBF79",
+    "status": "ASSIGNED",
+    "assignments": [
+      {
+        "assignment_id": "ASSIGN-2BAB8523",
+        "responder_id": "R001",
+        "assigned_at": "2026-12-08T06:41:29.118177Z"
+      }
+    ],
+    "closed_at": null,
+    "live_tracking": null
+  },
+  {
+    "mission_id": "MIS-5EFDC6D6",
+    "status": "ASSIGNED",
+    "assignments": [
+      {
+        "assignment_id": "ASSIGN-ECC5C590",
+        "responder_id": "R001",
+        "assigned_at": "2026-12-08T06:42:20.737504Z"
+      }
+    ],
+    "closed_at": null,
+    "live_tracking": null
+  },
+  {
+    "mission_id": "MIS-3EB2E97D",
+    "status": "ASSIGNED",
+    "assignments": [
+      {
+        "assignment_id": "ASSIGN-D5051100",
+        "responder_id": "R004",
+        "assigned_at": "2026-12-08T06:42:55.443536Z"
+      }
+    ],
+    "closed_at": null,
+    "live_tracking": null
+  },
+  {
+    "mission_id": "MIS-4A8E53EF-A",
+    "status": "ASSIGNED",
+    "assignments": [
+      {
+        "assignment_id": "ASSIGN-4FBA1A5D",
+        "responder_id": "R002",
+        "assigned_at": "2026-12-08T06:43:21.172592Z"
+      }
+    ],
+    "closed_at": null,
+    "live_tracking": null
+  },
+  {
+    "mission_id": "MIS-07CB3651-A",
+    "status": "ASSIGNED",
+    "assignments": [
+      {
+        "assignment_id": "ASSIGN-D2B8ED94",
+        "responder_id": "R005",
+        "assigned_at": "2026-12-08T06:43:35.251387Z"
+      }
+    ],
+    "closed_at": null,
+    "live_tracking": null
+  },
+  {
+    "mission_id": "MIS-18087C34",
+    "status": "ASSIGNED",
+    "assignments": [
+      {
+        "assignment_id": "ASSIGN-AAF9157A",
+        "responder_id": "R001",
+        "assigned_at": "2026-12-08T06:46:25.115646Z"
+      }
+    ],
+    "closed_at": null,
+    "live_tracking": null
+  },
+  {
+    "mission_id": "MIS-AB6CF1DC",
+    "status": "ASSIGNED",
+    "assignments": [
+      {
+        "assignment_id": "ASSIGN-46D90B27",
+        "responder_id": "R004",
+        "assigned_at": "2026-12-08T06:46:28.748584Z"
+      }
+    ],
+    "closed_at": null,
+    "live_tracking": null
+  },
+  {
+    "mission_id": "MIS-AFACC9DE",
+    "status": "ASSIGNED",
+    "assignments": [
+      {
+        "assignment_id": "ASSIGN-F9C5CA86",
+        "responder_id": "R001",
+        "assigned_at": "2026-12-08T06:47:51.195033Z"
+      }
+    ],
+    "closed_at": null,
+    "live_tracking": null
+  },
+  {
+    "mission_id": "MIS-FEF2919F",
+    "status": "ASSIGNED",
+    "assignments": [
+      {
+        "assignment_id": "ASSIGN-060BE12A",
+        "responder_id": "R004",
+        "assigned_at": "2026-12-08T06:47:55.288638Z"
+      }
+    ],
+    "closed_at": null,
+    "live_tracking": null
+  },
+  {
+    "mission_id": "MIS-CBE7EEC6",
+    "status": "ASSIGNED",
+    "assignments": [
+      {
+        "assignment_id": "ASSIGN-6041DE3A",
+        "responder_id": "R001",
+        "assigned_at": "2026-12-08T06:48:39.973876Z"
+      }
+    ],
+    "closed_at": null,
+    "live_tracking": null
+  },
+  {
+    "mission_id": "MIS-7820144F",
+    "status": "ASSIGNED",
+    "assignments": [
+      {
+        "assignment_id": "ASSIGN-D77A7283",
+        "responder_id": "R001",
+        "assigned_at": "2026-12-08T07:00:38.070629Z"
+      }
+    ],
+    "closed_at": null,
+    "live_tracking": null
+  },
+  {
+    "mission_id": "MIS-D8B6B023-A",
+    "status": "ASSIGNED",
+    "assignments": [
+      {
+        "assignment_id": "ASSIGN-0B6734AA",
+        "responder_id": "R001",
+        "assigned_at": "2026-12-08T07:06:02.364054Z"
+      }
+    ],
+    "closed_at": null,
+    "live_tracking": null
+  },
+  {
+    "mission_id": "MIS-D8B6B023-B",
+    "status": "ASSIGNED",
+    "assignments": [
+      {
+        "assignment_id": "ASSIGN-A862D416",
+        "responder_id": "R004",
+        "assigned_at": "2026-12-08T07:06:05.656785Z"
+      }
+    ],
+    "closed_at": null,
+    "live_tracking": null
+  },
+  {
+    "mission_id": "MIS-E5B96B3B-A",
+    "status": "ASSIGNED",
+    "assignments": [
+      {
+        "assignment_id": "ASSIGN-831E97A3",
+        "responder_id": "R001",
+        "assigned_at": "2026-12-08T07:10:49.076350Z"
+      }
+    ],
+    "closed_at": null,
+    "live_tracking": null
+  },
+  {
+    "mission_id": "MIS-E5B96B3B-B",
+    "status": "ASSIGNED",
+    "assignments": [
+      {
+        "assignment_id": "ASSIGN-55C0F8AB",
+        "responder_id": "R004",
+        "assigned_at": "2026-12-08T07:10:52.093340Z"
+      }
+    ],
+    "closed_at": null,
+    "live_tracking": null
+  },
+  {
+    "mission_id": "MIS-A9666C88",
+    "status": "ASSIGNED",
+    "assignments": [
+      {
+        "assignment_id": "ASSIGN-69B46ED6",
+        "responder_id": "R001",
+        "assigned_at": "2026-12-08T07:18:38.380650Z"
+      }
+    ],
+    "closed_at": null,
+    "live_tracking": null
+  },
+  {
+    "mission_id": "MIS-67C01D08",
+    "status": "ASSIGNED",
+    "assignments": [
+      {
+        "assignment_id": "ASSIGN-F67F9700",
+        "responder_id": "R001",
+        "assigned_at": "2026-12-11T12:52:56.287640Z"
+      }
+    ],
+    "closed_at": null,
+    "live_tracking": null
+  },
+  {
+    "mission_id": "MIS-F15FCB72",
+    "status": "ASSIGNED",
+    "assignments": [
+      {
+        "assignment_id": "ASSIGN-4016938A",
+        "responder_id": "R001",
+        "assigned_at": "2026-12-11T12:59:00.478767Z"
+      }
+    ],
+    "closed_at": null,
+    "live_tracking": null
+  },
+  {
+    "mission_id": "MIS-CE46D96A",
+    "status": "ASSIGNED",
+    "assignments": [
+      {
+        "assignment_id": "ASSIGN-327CB962",
+        "responder_id": "R001",
+        "assigned_at": "2026-12-11T13:05:55.945727Z"
+      }
+    ],
+    "closed_at": null,
+    "live_tracking": null
+  },
+  {
+    "mission_id": "MIS-99817116",
+    "status": "ASSIGNED",
+    "assignments": [
+      {
+        "assignment_id": "ASSIGN-8BB8DD6B",
+        "responder_id": "R004",
+        "assigned_at": "2026-12-11T13:19:51.442206Z"
+      }
+    ],
+    "closed_at": null,
+    "live_tracking": null
+  },
+  {
+    "mission_id": "MIS-79C7AA97-A",
+    "status": "ASSIGNED",
+    "assignments": [
+      {
+        "assignment_id": "ASSIGN-7EFF763E",
+        "responder_id": "R002",
+        "assigned_at": "2026-12-11T13:20:27.680225Z"
+      }
+    ],
+    "closed_at": null,
+    "live_tracking": null
+  },
+  {
+    "mission_id": "MIS-79C7AA97-B",
+    "status": "ASSIGNED",
+    "assignments": [
+      {
+        "assignment_id": "ASSIGN-4F57148C",
+        "responder_id": "R005",
+        "assigned_at": "2026-12-11T13:20:30.458090Z"
+      }
+    ],
+    "closed_at": null,
+    "live_tracking": null
+  },
+  {
+    "mission_id": "MIS-0CB753B0",
+    "status": "ASSIGNED",
+    "assignments": [
+      {
+        "assignment_id": "ASSIGN-6680969C",
+        "responder_id": "R001",
+        "assigned_at": "2026-12-11T13:48:30.152334Z"
+      }
+    ],
+    "closed_at": null,
+    "live_tracking": null
+  },
+  {
+    "mission_id": "MIS-B4C6FFED-A",
+    "status": "ASSIGNED",
+    "assignments": [
+      {
+        "assignment_id": "ASSIGN-490A0357",
+        "responder_id": "R002",
+        "assigned_at": "2026-12-11T13:57:53.524694Z"
+      }
+    ],
+    "closed_at": null,
+    "live_tracking": null
+  },
+  {
+    "mission_id": "MIS-B4C6FFED-B",
+    "status": "ASSIGNED",
+    "assignments": [
+      {
+        "assignment_id": "ASSIGN-63C713D9",
+        "responder_id": "R005",
+        "assigned_at": "2026-12-11T13:57:55.911849Z"
+      }
+    ],
+    "closed_at": null,
+    "live_tracking": null
+  },
+  {
+    "mission_id": "MIS-DF04239B",
+    "status": "ASSIGNED",
+    "assignments": [
+      {
+        "assignment_id": "ASSIGN-37FAE58A",
+        "responder_id": "R001",
+        "assigned_at": "2026-12-11T14:21:35.265876Z"
+      }
+    ],
+    "closed_at": null,
+    "live_tracking": {
+      "mission_id": "MIS-DF04239B",
+      "responder_id": "R001",
+      "responder_type": "RESCUE_TRUCK",
+      "current_lat": 19.08,
+      "current_lng": 72.88,
+      "status": "DISPATCHED",
+      "next_stop": "WH001",
+      "stops": [
+        {
+          "stop_id": "R001",
+          "stop_type": "BASE",
+          "label": "R001 Base",
+          "latitude": 19.08,
+          "longitude": 72.88,
+          "status": "completed"
+        },
+        {
+          "stop_id": "WH001",
+          "stop_type": "WAREHOUSE",
+          "label": "WH001",
+          "latitude": 19.076,
+          "longitude": 72.8777,
+          "supplies": {
+            "search_and_rescue": 1.0,
+            "first_aid_trauma": 5.0,
+            "drinking_water": 405.0,
+            "emergency_medical_care": 1.0,
+            "water_purification": 3.0
+          },
+          "status": "active"
+        },
+        {
+          "stop_id": "WH002",
+          "stop_type": "WAREHOUSE",
+          "label": "WH002",
+          "latitude": 19.11,
+          "longitude": 72.85,
+          "supplies": {
+            "evacuation_transport": 2.0
+          },
+          "status": "upcoming"
+        },
+        {
+          "stop_id": "WH005",
+          "stop_type": "WAREHOUSE",
+          "label": "WH005",
+          "latitude": 19.05,
+          "longitude": 72.82,
+          "supplies": {
+            "boat_water_rescue": 1.0
+          },
+          "status": "upcoming"
+        },
+        {
+          "stop_id": "INCIDENT",
+          "stop_type": "INCIDENT",
+          "label": "GPS Coordinates",
+          "latitude": 19.459475810490968,
+          "longitude": 72.7997606654406,
+          "status": "upcoming"
+        }
+      ],
+      "active_route_id": "candidate-route-primary",
+      "active_route_geometry": [
+        {
+          "latitude": 19.08,
+          "longitude": 72.88
+        },
+        {
+          "latitude": 19.07868,
+          "longitude": 72.87924
+        },
+        {
+          "latitude": 19.07736,
+          "longitude": 72.87848
+        },
+        {
+          "latitude": 19.076,
+          "longitude": 72.8777
+        },
+        {
+          "latitude": 19.08722,
+          "longitude": 72.86856
+        },
+        {
+          "latitude": 19.09844,
+          "longitude": 72.85942
+        },
+        {
+          "latitude": 19.11,
+          "longitude": 72.85
+        },
+        {
+          "latitude": 19.0902,
+          "longitude": 72.8401
+        },
+        {
+          "latitude": 19.0704,
+          "longitude": 72.8302
+        },
+        {
+          "latitude": 19.05,
+          "longitude": 72.82
+        },
+        {
+          "latitude": 19.18513,
+          "longitude": 72.81332
+        },
+        {
+          "latitude": 19.32025,
+          "longitude": 72.80664
+        },
+        {
+          "latitude": 19.45948,
+          "longitude": 72.79976
+        }
+      ],
+      "eta_minutes": 146.56,
+      "initial_eta_minutes": 146.56,
+      "distance_km": 73.27,
+      "updated_at": "2026-12-11T14:40:48.185772Z"
+    }
+  },
+  {
+    "mission_id": "MIS-910A19EF",
+    "status": "ASSIGNED",
+    "assignments": [
+      {
+        "assignment_id": "ASSIGN-5FA42A65",
+        "responder_id": "R006",
+        "assigned_at": "2026-12-11T14:39:53.714302Z"
+      }
+    ],
+    "closed_at": null,
+    "live_tracking": {
+      "mission_id": "MIS-910A19EF",
+      "responder_id": "R006",
+      "responder_type": "RESCUE_TRUCK",
+      "current_lat": 19.2307,
+      "current_lng": 72.8567,
+      "status": "LOADING_AT_WAREHOUSE",
+      "next_stop": "WH007",
+      "stops": [
+        {
+          "stop_id": "R006",
+          "stop_type": "BASE",
+          "label": "R006 Base",
+          "latitude": 19.2315,
+          "longitude": 72.8542,
+          "status": "completed"
+        },
+        {
+          "stop_id": "WH007",
+          "stop_type": "WAREHOUSE",
+          "label": "WH007",
+          "latitude": 19.2307,
+          "longitude": 72.8567,
+          "supplies": {
+            "boat_water_rescue": 1.0,
+            "drinking_water": 405.0,
+            "evacuation_transport": 2.0,
+            "water_purification": 3.0
+          },
+          "status": "active"
+        },
+        {
+          "stop_id": "INCIDENT",
+          "stop_type": "INCIDENT",
+          "label": "Mira-Borivali Test",
+          "latitude": 19.2812,
+          "longitude": 72.8544,
+          "status": "upcoming"
+        }
+      ],
+      "active_route_id": "candidate-route-bypass",
+      "active_route_geometry": [
+        {
+          "latitude": 19.2315,
+          "longitude": 72.8542
+        },
+        {
+          "latitude": 19.271349999999998,
+          "longitude": 72.8393
+        },
+        {
+          "latitude": 19.2812,
+          "longitude": 72.8544
+        }
+      ],
+      "eta_minutes": 29.5,
+      "initial_eta_minutes": 29.5,
+      "distance_km": 16.4,
+      "updated_at": "2026-12-11T14:39:57.983833Z"
+    }
+  },
+  {
+    "mission_id": "MIS-39EB1902-A",
+    "status": "ASSIGNED",
+    "assignments": [
+      {
+        "assignment_id": "ASSIGN-EAD3B4F9",
+        "responder_id": "R006",
+        "assigned_at": "2026-12-11T14:41:25.649879Z"
+      }
+    ],
+    "closed_at": null,
+    "live_tracking": {
+      "mission_id": "MIS-39EB1902-A",
+      "responder_id": "R006",
+      "responder_type": "RESCUE_TRUCK",
+      "current_lat": 19.2315,
+      "current_lng": 72.8542,
+      "status": "DISPATCHED",
+      "next_stop": "WH007",
+      "stops": [
+        {
+          "stop_id": "R006",
+          "stop_type": "BASE",
+          "label": "R006 Base",
+          "latitude": 19.2315,
+          "longitude": 72.8542,
+          "status": "completed"
+        },
+        {
+          "stop_id": "WH007",
+          "stop_type": "WAREHOUSE",
+          "label": "WH007",
+          "latitude": 19.2307,
+          "longitude": 72.8567,
+          "supplies": {
+            "first_aid_trauma": 2.0,
+            "heavy_machinery_debris_clearance": 1.0,
+            "emergency_medical_care": 1.0,
+            "search_and_rescue": 1.0,
+            "medicines_medical_supplies": 2.0
+          },
+          "status": "active"
+        },
+        {
+          "stop_id": "INCIDENT",
+          "stop_type": "INCIDENT",
+          "label": "GPS Coordinates",
+          "latitude": 19.459461,
+          "longitude": 72.799835,
+          "status": "upcoming"
+        }
+      ],
+      "active_route_id": "candidate-route-primary",
+      "active_route_geometry": [
+        {
+          "latitude": 19.2315,
+          "longitude": 72.8542
+        },
+        {
+          "latitude": 19.23124,
+          "longitude": 72.85503
+        },
+        {
+          "latitude": 19.23097,
+          "longitude": 72.85585
+        },
+        {
+          "latitude": 19.2307,
+          "longitude": 72.8567
+        },
+        {
+          "latitude": 19.30619,
+          "longitude": 72.83793
+        },
+        {
+          "latitude": 19.38168,
+          "longitude": 72.81917
+        },
+        {
+          "latitude": 19.45946,
+          "longitude": 72.79984
+        }
+      ],
+      "eta_minutes": 67.42,
+      "initial_eta_minutes": 67.42,
+      "distance_km": 33.71,
+      "updated_at": "2026-12-11T14:41:29.587267Z"
+    }
+  },
+  {
+    "mission_id": "MIS-39EB1902-B",
+    "status": "ASSIGNED",
+    "assignments": [
+      {
+        "assignment_id": "ASSIGN-E5A39CDB",
+        "responder_id": "R007",
+        "assigned_at": "2026-12-11T14:41:29.035346Z"
+      }
+    ],
+    "closed_at": null,
+    "live_tracking": null
   }
 ]

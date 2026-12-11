@@ -4,6 +4,7 @@ import axiosClient from '../api/axiosClient';
 import useAuthStore from '../store/useAuthStore';
 import MapComponent from '../components/MapComponent';
 import CameraCapture from '../components/CameraCapture';
+import LiveMissionTrackerMap from '../components/LiveMissionTrackerMap';
 
 const WHISPER_URL = import.meta.env.VITE_WHISPER_API_URL;
 
@@ -1227,8 +1228,7 @@ export default function Dashboard() {
                       <div className="bg-zinc-50 border border-zinc-200/85 rounded-2xl rounded-tl-none px-4 py-2.5 text-sm space-y-2">
                         {entry.text1 || entry.text ? (
                           <div>
-                            <span className="text-[10px] text-zinc-400 font-mono block">Echo:</span>
-                            <p className="text-zinc-800 mt-0.5">{entry.text1 || entry.text}</p>
+                            <p className="text-zinc-800">{String(entry.text1 || entry.text).replace(/^echo\u003a\s*/i, '')}</p>
                           </div>
                         ) : null}
 
@@ -1435,6 +1435,25 @@ export default function Dashboard() {
                                     </div>
                                   </div>
                                 )}
+
+                                {/* Citizen View-Only Live Blinkit-Style Responder Tracker */}
+                                {!isPendingClarification && dispatchMeta && (() => {
+                                  const liveMid = dispatchMeta?.missionId || dispatchMeta?.mission_id;
+                                  if (!liveMid || liveMid === 'Pending Mission Assignment' || dmIsUnavailable) return null;
+                                  return (
+                                    <div className="mt-3">
+                                      <LiveMissionTrackerMap
+                                        missionId={liveMid}
+                                        mode="citizen"
+                                        fetchTracking={() =>
+                                          axiosClient
+                                            .get(`/entries/${entry._id}/live-tracking?missionId=${encodeURIComponent(liveMid)}`)
+                                            .then((r) => r.data)
+                                        }
+                                      />
+                                    </div>
+                                  );
+                                })()}
                               </div>
                             </div>
                           );

@@ -928,6 +928,72 @@ router.post('/:id/clarify', protect, async (req, res) => {
     }
 });
 
+// GET redacted live mission tracking for an entry (Citizen & Admin safe)
+router.get('/:id/live-tracking', protect, async (req, res) => {
+    try {
+        if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
+            return res.status(400).json({ message: 'Invalid entry id' });
+        }
+        const activeUser = req.user;
+        const filter = activeUser?.role === 'admin'
+            ? { _id: req.params.id }
+            : { _id: req.params.id, user: activeUser._id };
+        const entry = await Entry.findOne(filter);
+        if (!entry) return res.status(404).json({ message: 'Entry not found' });
+
+        const rer = entry.resourceEngineReport || {};
+        const candidateMissions = [
+            rer.mission?.mission_id,
+            rer.phase_a?.mission?.mission_id,
+            rer.phase_b?.mission?.mission_id,
+            rer.parent_mission_id,
+            rer.mission_id,
+        ].filter(Boolean);
+
+        const requestedMid = req.query.missionId;
+        const missionId = (requestedMid && candidateMissions.includes(requestedMid))
+            ? requestedMid
+            : candidateMissions[0];
+
+        if (!missionId) {
+            return res.status(404).json({ message: 'No active mission assigned for this report' });
+        }
+
+        const trackRes = await fetch(`${RESOURCE_ENGINE_URL}/missions/${encodeURIComponent(missionId)}/tracking`, {
+            signal: AbortSignal.timeout(4000)
+        });
+        if (!trackRes.ok) {
+            return res.status(trackRes.status).json({ message: 'Tracking unavailable' });
+        }
+        const t = await trackRes.json();
+
+        return res.json({
+            missionId: t.mission_id,
+            responderId: t.responder_id,
+            responderUnitId: t.responder_id,
+            responderType: t.responder_type,
+            currentLocation: { lat: t.current_lat, lng: t.current_lng },
+            responderLocation: { lat: t.current_lat, lng: t.current_lng },
+            status: t.status,
+            nextStop: t.next_stop,
+            stops: (t.stops || []).map((s) => ({
+                stopId: s.stop_id,
+                stopType: s.stop_type,
+                label: s.stop_type === 'WAREHOUSE' ? `Depot ${s.stop_id}` : (s.label || s.stop_type),
+                latitude: s.latitude,
+                longitude: s.longitude,
+                status: s.status
+            })),
+            activeRouteId: t.active_route_id,
+            activeRouteGeometry: t.active_route_geometry || [],
+            etaMinutes: t.eta_minutes,
+            updatedAt: t.updated_at
+        });
+    } catch (error) {
+        res.status(500).json({ message: error.message });
+    }
+});
+
 // DELETE all entries/chats for user (user-scoped soft-delete preserving operational dispatches)
 router.delete('/', protect, async (req, res) => {
     try {

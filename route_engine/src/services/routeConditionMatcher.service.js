@@ -132,9 +132,13 @@ export function matchIncidentToRoute(incident, routeLine, toleranceMeters = DEFA
   const distanceMeters = calculateDistanceToRoute(geo, routeLine);
 
   if (distanceMeters <= toleranceMeters) {
-    const isClosed = incident.conditionType === 'ROAD_CLOSED' || 
+    const isClosed = incident.conditionType === 'ROAD_CLOSED' ||
+                     incident.conditionType === 'ROAD_BLOCKED' ||
                      incident.blockAlertType === 'ROAD_CLOSED' ||
                      incident.type === 'ROAD_CLOSED' ||
+                     incident.type === 'ROAD_BLOCKED' ||
+                     incident.status === 'BLOCKED' ||
+                     incident.isBlocking === true ||
                      incident.rawMetadata?.blockAlertType === 'ROAD_CLOSED';
 
     return {

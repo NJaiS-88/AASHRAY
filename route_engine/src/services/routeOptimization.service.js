@@ -9,6 +9,7 @@ import { selectRoutes } from './routeSelection.service.js';
 import { persistMissionRouteState } from './missionTracking.service.js';
 import { calculateBoundingBox } from '../utils/geoUtils.js';
 import polyline from '@mapbox/polyline';
+import prisma, { isPrismaCircuitOpen } from '../config/prisma.js';
 
 /**
  * End-to-end Disaster-Aware Route Optimization Pipeline
@@ -44,6 +45,7 @@ export async function optimizeRoutePipeline({
   resourceType = 'DEFAULT',
   priority = 'MEDIUM',
   missionId = null,
+  hazards = [],
   options = {}
 }) {
   // 1 & 2 & 3. Compute corridor bbox and run candidate routes + road incidents in parallel
@@ -54,13 +56,57 @@ export async function optimizeRoutePipeline({
     paddingDegrees: 0.03
   });
 
-  const [candidateRoutes, incidents] = await Promise.all([
+  const [candidateRoutes, fetchedIncidents, dbEvidences] = await Promise.all([
     getCandidateRoutes({ origin: source, destination: destination }),
     getRoadIncidents({ bottomLeft: bbox.bottomLeft, topRight: bbox.topRight }).catch((err) => {
       console.warn('OpenWeb Ninja incidents fetch failed or unavailable:', err.message);
       return [];
-    })
+    }),
+    (!isPrismaCircuitOpen() && prisma?.roadConditionEvidence
+      ? prisma.roadConditionEvidence.findMany({
+          where: {
+            status: { in: ['BLOCKED', 'RISKY'] },
+            expiresAt: { gt: new Date() },
+            latitude: { gte: bbox.bottomLeft.latitude, lte: bbox.topRight.latitude },
+            longitude: { gte: bbox.bottomLeft.longitude, lte: bbox.topRight.longitude }
+          },
+          take: 50
+        }).catch(() => [])
+      : Promise.resolve([]))
   ]);
+
+  const inlineHazards = [
+    ...(Array.isArray(hazards) ? hazards : []),
+    ...(Array.isArray(options?.hazards) ? options.hazards : [])
+  ].map((h, idx) => ({
+    id: h.id || `INJECTED_HAZARD_${idx + 1}`,
+    latitude: Number(h.latitude),
+    longitude: Number(h.longitude),
+    conditionType: h.conditionType || h.type || 'ROAD_BLOCKED',
+    type: h.type || h.conditionType || 'ROAD_BLOCKED',
+    status: h.status || 'BLOCKED',
+    source: h.source || 'RESPONDER',
+    confidence: h.confidence || 'HIGH',
+    street: h.street || h.description || 'Injected hazard corridor',
+    reportedAt: new Date().toISOString(),
+    isBlocking: (h.status || 'BLOCKED') === 'BLOCKED'
+  }));
+
+  const normalizedDbEvidences = (dbEvidences || []).map(ev => ({
+    id: ev.id,
+    latitude: ev.latitude,
+    longitude: ev.longitude,
+    conditionType: ev.conditionType,
+    type: ev.conditionType,
+    status: ev.status,
+    source: ev.source,
+    confidence: ev.confidence || 'HIGH',
+    street: ev.streetName || 'Reported hazard',
+    reportedAt: ev.reportedAt || ev.createdAt,
+    isBlocking: ev.status === 'BLOCKED'
+  }));
+
+  const incidents = [...fetchedIncidents, ...normalizedDbEvidences, ...inlineHazards];
 
   // 4. Store/update road-condition evidence
   let storedEvidences = [];

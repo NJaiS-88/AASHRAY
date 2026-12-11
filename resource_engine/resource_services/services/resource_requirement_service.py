@@ -154,13 +154,29 @@ class ResourceRequirementService:
                 default_household_size,
             )
 
-            w_s = config.get("severity_weight", 0.0)
-            w_u = config.get("urgency_weight", 0.0)
-            f_min = config.get("adjustment_min", 0.5)
-            f_max = config.get("adjustment_max", 2.0)
+            physiological_consumables = {
+                "drinking_water",
+                "water_purification",
+                "food_dry_rations",
+                "sanitation_hygiene_kits",
+                "clothing_blankets_warmth",
+                "emergency_shelter_relief_camp",
+                "shelter_kits_tarpaulin",
+                "community_kitchen_cooked_food",
+                "infant_child_nutrition",
+                "fuel_cooking",
+                "first_aid_trauma",
+            }
+            if resource_id in physiological_consumables:
+                F_r = 1.0
+            else:
+                w_s = config.get("severity_weight", 0.0)
+                w_u = config.get("urgency_weight", 0.0)
+                f_min = config.get("adjustment_min", 0.5)
+                f_max = config.get("adjustment_max", 2.0)
 
-            F_r = 1.0 + w_s * severity + w_u * urgency
-            F_r = max(f_min, min(F_r, f_max))
+                F_r = 1.0 + w_s * severity + w_u * urgency
+                F_r = max(f_min, min(F_r, f_max))
 
             raw = B_r * N_r * F_r
 

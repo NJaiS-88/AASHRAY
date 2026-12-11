@@ -1,0 +1,262 @@
+{
+  "MIS-910A19EF": {
+    "mission_id": "MIS-910A19EF",
+    "responder_id": "R006",
+    "responder_type": "RESCUE_TRUCK",
+    "current_lat": 19.2307,
+    "current_lng": 72.8567,
+    "status": "LOADING_AT_WAREHOUSE",
+    "next_stop": "WH007",
+    "stops": [
+      {
+        "stop_id": "R006",
+        "stop_type": "BASE",
+        "label": "R006 Base",
+        "latitude": 19.2315,
+        "longitude": 72.8542,
+        "status": "completed"
+      },
+      {
+        "stop_id": "WH007",
+        "stop_type": "WAREHOUSE",
+        "label": "WH007",
+        "latitude": 19.2307,
+        "longitude": 72.8567,
+        "supplies": {
+          "boat_water_rescue": 1.0,
+          "drinking_water": 405.0,
+          "evacuation_transport": 2.0,
+          "water_purification": 3.0
+        },
+        "status": "active"
+      },
+      {
+        "stop_id": "INCIDENT",
+        "stop_type": "INCIDENT",
+        "label": "Mira-Borivali Test",
+        "latitude": 19.2812,
+        "longitude": 72.8544,
+        "status": "upcoming"
+      }
+    ],
+    "active_route_id": "candidate-route-bypass",
+    "active_route_geometry": [
+      {
+        "latitude": 19.2315,
+        "longitude": 72.8542
+      },
+      {
+        "latitude": 19.271349999999998,
+        "longitude": 72.8393
+      },
+      {
+        "latitude": 19.2812,
+        "longitude": 72.8544
+      }
+    ],
+    "eta_minutes": 29.5,
+    "initial_eta_minutes": 29.5,
+    "distance_km": 16.4,
+    "updated_at": "2026-12-11T14:39:57.983833Z"
+  },
+  "MIS-DF04239B": {
+    "mission_id": "MIS-DF04239B",
+    "responder_id": "R001",
+    "responder_type": "RESCUE_TRUCK",
+    "current_lat": 19.08,
+    "current_lng": 72.88,
+    "status": "DISPATCHED",
+    "next_stop": "WH001",
+    "stops": [
+      {
+        "stop_id": "R001",
+        "stop_type": "BASE",
+        "label": "R001 Base",
+        "latitude": 19.08,
+        "longitude": 72.88,
+        "status": "completed"
+      },
+      {
+        "stop_id": "WH001",
+        "stop_type": "WAREHOUSE",
+        "label": "WH001",
+        "latitude": 19.076,
+        "longitude": 72.8777,
+        "supplies": {
+          "search_and_rescue": 1.0,
+          "first_aid_trauma": 5.0,
+          "drinking_water": 405.0,
+          "emergency_medical_care": 1.0,
+          "water_purification": 3.0
+        },
+        "status": "active"
+      },
+      {
+        "stop_id": "WH002",
+        "stop_type": "WAREHOUSE",
+        "label": "WH002",
+        "latitude": 19.11,
+        "longitude": 72.85,
+        "supplies": {
+          "evacuation_transport": 2.0
+        },
+        "status": "upcoming"
+      },
+      {
+        "stop_id": "WH005",
+        "stop_type": "WAREHOUSE",
+        "label": "WH005",
+        "latitude": 19.05,
+        "longitude": 72.82,
+        "supplies": {
+          "boat_water_rescue": 1.0
+        },
+        "status": "upcoming"
+      },
+      {
+        "stop_id": "INCIDENT",
+        "stop_type": "INCIDENT",
+        "label": "GPS Coordinates",
+        "latitude": 19.459475810490968,
+        "longitude": 72.7997606654406,
+        "status": "upcoming"
+      }
+    ],
+    "active_route_id": "candidate-route-primary",
+    "active_route_geometry": [
+      {
+        "latitude": 19.08,
+        "longitude": 72.88
+      },
+      {
+        "latitude": 19.07868,
+        "longitude": 72.87924
+      },
+      {
+        "latitude": 19.07736,
+        "longitude": 72.87848
+      },
+      {
+        "latitude": 19.076,
+        "longitude": 72.8777
+      },
+      {
+        "latitude": 19.08722,
+        "longitude": 72.86856
+      },
+      {
+        "latitude": 19.09844,
+        "longitude": 72.85942
+      },
+      {
+        "latitude": 19.11,
+        "longitude": 72.85
+      },
+      {
+        "latitude": 19.0902,
+        "longitude": 72.8401
+      },
+      {
+        "latitude": 19.0704,
+        "longitude": 72.8302
+      },
+      {
+        "latitude": 19.05,
+        "longitude": 72.82
+      },
+      {
+        "latitude": 19.18513,
+        "longitude": 72.81332
+      },
+      {
+        "latitude": 19.32025,
+        "longitude": 72.80664
+      },
+      {
+        "latitude": 19.45948,
+        "longitude": 72.79976
+      }
+    ],
+    "eta_minutes": 146.56,
+    "initial_eta_minutes": 146.56,
+    "distance_km": 73.27,
+    "updated_at": "2026-12-11T14:40:48.185772Z"
+  },
+  "MIS-39EB1902-A": {
+    "mission_id": "MIS-39EB1902-A",
+    "responder_id": "R006",
+    "responder_type": "RESCUE_TRUCK",
+    "current_lat": 19.2315,
+    "current_lng": 72.8542,
+    "status": "DISPATCHED",
+    "next_stop": "WH007",
+    "stops": [
+      {
+        "stop_id": "R006",
+        "stop_type": "BASE",
+        "label": "R006 Base",
+        "latitude": 19.2315,
+        "longitude": 72.8542,
+        "status": "completed"
+      },
+      {
+        "stop_id": "WH007",
+        "stop_type": "WAREHOUSE",
+        "label": "WH007",
+        "latitude": 19.2307,
+        "longitude": 72.8567,
+        "supplies": {
+          "first_aid_trauma": 2.0,
+          "heavy_machinery_debris_clearance": 1.0,
+          "emergency_medical_care": 1.0,
+          "search_and_rescue": 1.0,
+          "medicines_medical_supplies": 2.0
+        },
+        "status": "active"
+      },
+      {
+        "stop_id": "INCIDENT",
+        "stop_type": "INCIDENT",
+        "label": "GPS Coordinates",
+        "latitude": 19.459461,
+        "longitude": 72.799835,
+        "status": "upcoming"
+      }
+    ],
+    "active_route_id": "candidate-route-primary",
+    "active_route_geometry": [
+      {
+        "latitude": 19.2315,
+        "longitude": 72.8542
+      },
+      {
+        "latitude": 19.23124,
+        "longitude": 72.85503
+      },
+      {
+        "latitude": 19.23097,
+        "longitude": 72.85585
+      },
+      {
+        "latitude": 19.2307,
+        "longitude": 72.8567
+      },
+      {
+        "latitude": 19.30619,
+        "longitude": 72.83793
+      },
+      {
+        "latitude": 19.38168,
+        "longitude": 72.81917
+      },
+      {
+        "latitude": 19.45946,
+        "longitude": 72.79984
+      }
+    ],
+    "eta_minutes": 67.42,
+    "initial_eta_minutes": 67.42,
+    "distance_km": 33.71,
+    "updated_at": "2026-12-11T14:41:29.587267Z"
+  }
+}

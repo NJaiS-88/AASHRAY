@@ -390,5 +390,377 @@
         "available": 1
       }
     }
+  },
+  {
+    "warehouse_id": "WH006",
+    "name": "Andheri West / MIDC Central Relief Hub",
+    "location": {
+      "latitude": 19.1197,
+      "longitude": 72.8464
+    },
+    "inventory": {
+      "drinking_water": {
+        "available": 1800,
+        "capacity": 2500
+      },
+      "water_purification": {
+        "available": 80,
+        "capacity": 120
+      },
+      "sanitation_hygiene_kits": {
+        "available": 120,
+        "capacity": 200
+      },
+      "food_dry_rations": {
+        "available": 900,
+        "capacity": 1500
+      },
+      "community_kitchen_cooked_food": {
+        "available": 4,
+        "capacity": 8
+      },
+      "infant_child_nutrition": {
+        "available": 50,
+        "capacity": 90
+      },
+      "fuel_cooking": {
+        "available": 70,
+        "capacity": 120
+      },
+      "emergency_shelter_relief_camp": {
+        "available": 350,
+        "capacity": 500
+      },
+      "shelter_kits_tarpaulin": {
+        "available": 150,
+        "capacity": 250
+      },
+      "clothing_blankets_warmth": {
+        "available": 250,
+        "capacity": 400
+      },
+      "first_aid_trauma": {
+        "available": 90,
+        "capacity": 150
+      },
+      "medicines_medical_supplies": {
+        "available": 180,
+        "capacity": 300
+      },
+      "maternal_newborn_care": {
+        "available": 20,
+        "capacity": 40
+      },
+      "chronic_care_medication": {
+        "available": 15,
+        "capacity": 30
+      },
+      "heavy_machinery_debris_clearance": {
+        "available": 3,
+        "capacity": 5
+      },
+      "tools_equipment": {
+        "available": 12,
+        "capacity": 20
+      },
+      "power_lighting": {
+        "available": 12,
+        "capacity": 20
+      },
+      "communication_early_warning": {
+        "available": 5,
+        "capacity": 8
+      },
+      "boat_water_rescue": {
+        "available": 6,
+        "capacity": 10
+      },
+      "evacuation_transport": {
+        "available": 8,
+        "capacity": 12
+      },
+      "search_and_rescue": {
+        "available": 5,
+        "capacity": 8
+      },
+      "emergency_medical_care": {
+        "available": 6,
+        "capacity": 10
+      }
+    },
+    "vehicles": {
+      "ambulance": {
+        "total": 3,
+        "available": 3
+      },
+      "rescue_truck": {
+        "total": 4,
+        "available": 4
+      },
+      "fire_truck": {
+        "total": 2,
+        "available": 2
+      }
+    }
+  },
+  {
+    "warehouse_id": "WH007",
+    "name": "Borivali West / National Park North Hub",
+    "location": {
+      "latitude": 19.2307,
+      "longitude": 72.8567
+    },
+    "inventory": {
+      "drinking_water": {
+        "available": 2000,
+        "capacity": 3000
+      },
+      "water_purification": {
+        "available": 90,
+        "capacity": 140
+      },
+      "sanitation_hygiene_kits": {
+        "available": 120,
+        "capacity": 200
+      },
+      "food_dry_rations": {
+        "available": 1000,
+        "capacity": 1500
+      },
+      "community_kitchen_cooked_food": {
+        "available": 4,
+        "capacity": 6
+      },
+      "infant_child_nutrition": {
+        "available": 45,
+        "capacity": 80
+      },
+      "fuel_cooking": {
+        "available": 60,
+        "capacity": 100
+      },
+      "emergency_shelter_relief_camp": {
+        "available": 400,
+        "capacity": 600
+      },
+      "shelter_kits_tarpaulin": {
+        "available": 160,
+        "capacity": 250
+      },
+      "clothing_blankets_warmth": {
+        "available": 240,
+        "capacity": 400
+      },
+      "first_aid_trauma": {
+        "available": 80,
+        "capacity": 140
+      },
+      "medicines_medical_supplies": {
+        "available": 160,
+        "capacity": 260
+      },
+      "maternal_newborn_care": {
+        "available": 18,
+        "capacity": 30
+      },
+      "chronic_care_medication": {
+        "available": 12,
+        "capacity": 24
+      },
+      "heavy_machinery_debris_clearance": {
+        "available": 2,
+        "capacity": 4
+      },
+      "tools_equipment": {
+        "available": 10,
+        "capacity": 16
+      },
+      "power_lighting": {
+        "available": 10,
+        "capacity": 16
+      },
+      "communication_early_warning": {
+        "available": 4,
+        "capacity": 8
+      },
+      "boat_water_rescue": {
+        "available": 5,
+        "capacity": 8
+      },
+      "evacuation_transport": {
+        "available": 8,
+        "capacity": 12
+      },
+      "search_and_rescue": {
+        "available": 5,
+        "capacity": 8
+      },
+      "emergency_medical_care": {
+        "available": 5,
+        "capacity": 8
+      }
+    },
+    "vehicles": {
+      "ambulance": {
+        "total": 3,
+        "available": 3
+      },
+      "rescue_truck": {
+        "total": 4,
+        "available": 4
+      },
+      "fire_truck": {
+        "total": 1,
+        "available": 1
+      }
+    }
+  },
+  {
+    "warehouse_id": "WH008",
+    "name": "Andheri East / Saki Naka Staging Depot",
+    "location": {
+      "latitude": 19.1045,
+      "longitude": 72.8878
+    },
+    "inventory": {
+      "drinking_water": {
+        "available": 600,
+        "capacity": 1000
+      },
+      "water_purification": {
+        "available": 35,
+        "capacity": 60
+      },
+      "sanitation_hygiene_kits": {
+        "available": 45,
+        "capacity": 80
+      },
+      "food_dry_rations": {
+        "available": 350,
+        "capacity": 600
+      },
+      "shelter_kits_tarpaulin": {
+        "available": 60,
+        "capacity": 100
+      },
+      "clothing_blankets_warmth": {
+        "available": 90,
+        "capacity": 150
+      },
+      "first_aid_trauma": {
+        "available": 35,
+        "capacity": 60
+      },
+      "medicines_medical_supplies": {
+        "available": 75,
+        "capacity": 120
+      },
+      "tools_equipment": {
+        "available": 6,
+        "capacity": 12
+      },
+      "power_lighting": {
+        "available": 6,
+        "capacity": 10
+      },
+      "evacuation_transport": {
+        "available": 4,
+        "capacity": 6
+      },
+      "search_and_rescue": {
+        "available": 3,
+        "capacity": 5
+      },
+      "emergency_medical_care": {
+        "available": 3,
+        "capacity": 6
+      }
+    },
+    "vehicles": {
+      "ambulance": {
+        "total": 2,
+        "available": 2
+      },
+      "rescue_truck": {
+        "total": 2,
+        "available": 2
+      },
+      "fire_truck": {
+        "total": 1,
+        "available": 1
+      }
+    }
+  },
+  {
+    "warehouse_id": "WH009",
+    "name": "South Mumbai / Colaba-Byculla Coastal Relief Depot",
+    "location": {
+      "latitude": 18.969,
+      "longitude": 72.8331
+    },
+    "inventory": {
+      "drinking_water": {
+        "available": 900,
+        "capacity": 1400
+      },
+      "water_purification": {
+        "available": 45,
+        "capacity": 80
+      },
+      "sanitation_hygiene_kits": {
+        "available": 70,
+        "capacity": 120
+      },
+      "food_dry_rations": {
+        "available": 400,
+        "capacity": 700
+      },
+      "shelter_kits_tarpaulin": {
+        "available": 70,
+        "capacity": 120
+      },
+      "clothing_blankets_warmth": {
+        "available": 100,
+        "capacity": 180
+      },
+      "first_aid_trauma": {
+        "available": 50,
+        "capacity": 90
+      },
+      "medicines_medical_supplies": {
+        "available": 110,
+        "capacity": 180
+      },
+      "boat_water_rescue": {
+        "available": 8,
+        "capacity": 12
+      },
+      "evacuation_transport": {
+        "available": 6,
+        "capacity": 10
+      },
+      "search_and_rescue": {
+        "available": 3,
+        "capacity": 6
+      },
+      "emergency_medical_care": {
+        "available": 4,
+        "capacity": 8
+      }
+    },
+    "vehicles": {
+      "ambulance": {
+        "total": 2,
+        "available": 2
+      },
+      "rescue_truck": {
+        "total": 2,
+        "available": 2
+      },
+      "fire_truck": {
+        "total": 1,
+        "available": 1
+      }
+    }
   }
 ]

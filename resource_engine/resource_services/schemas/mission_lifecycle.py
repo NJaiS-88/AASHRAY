@@ -50,6 +50,8 @@ class MissionRecord(BaseModel):
     # When the mission became COMPLETED or CANCELLED.
     closed_at: datetime | None = None
 
+    live_tracking: dict | None = None
+
 
 class MissionLifecycleResult(BaseModel):
     mission_id: str

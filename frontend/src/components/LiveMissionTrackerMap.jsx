@@ -1,0 +1,549 @@
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { Truck, Navigation, Clock, Radio, CheckCircle2, MapPin } from 'lucide-react';
+
+const RESOURCE_ENGINE_URL = 'http://127.0.0.1:8000';
+
+const toLatLng = (pt) => {
+  if (!pt) return null;
+  if (Array.isArray(pt) && pt.length >= 2) {
+    const a = Number(pt[0]);
+    const b = Number(pt[1]);
+    if (isNaN(a) || isNaN(b) || (a === 0 && b === 0)) return null;
+    if (Math.abs(a) > 60 && Math.abs(b) <= 60) return [b, a];
+    return [a, b];
+  }
+  const lat = Number(pt.latitude ?? pt.lat);
+  const lng = Number(pt.longitude ?? pt.lng);
+  if (isNaN(lat) || isNaN(lng) || (lat === 0 && lng === 0)) return null;
+  return [lat, lng];
+};
+
+const haversineMeters = (p1, p2) => {
+  const R = 6371000;
+  const toRad = (d) => (d * Math.PI) / 180;
+  const dLat = toRad(p2[0] - p1[0]);
+  const dLng = toRad(p2[1] - p1[1]);
+  const a =
+    Math.sin(dLat / 2) ** 2 +
+    Math.cos(toRad(p1[0])) * Math.cos(toRad(p2[0])) * Math.sin(dLng / 2) ** 2;
+  return 2 * R * Math.asin(Math.sqrt(Math.min(1, a)));
+};
+
+const normalizeTrackingPayload = (raw, orchestration, incident, fallbackMissionId) => {
+  if (raw) {
+    const curLat = Number(raw.current_lat ?? raw.currentLocation?.lat ?? raw.responderLocation?.lat);
+    const curLng = Number(raw.current_lng ?? raw.currentLocation?.lng ?? raw.responderLocation?.lng);
+    const curPos = !isNaN(curLat) && !isNaN(curLng) ? [curLat, curLng] : null;
+    const geom = (raw.active_route_geometry || raw.activeRouteGeometry || []).map(toLatLng).filter(Boolean);
+    const stops = (raw.stops || []).map((s) => ({
+      stopId: s.stop_id || s.stopId,
+      stopType: (s.stop_type || s.stopType || '').toUpperCase(),
+      label: s.label || s.stop_id || s.stopId,
+      latitude: Number(s.latitude),
+      longitude: Number(s.longitude),
+      status: (s.status || 'upcoming').toLowerCase(),
+    }));
+    return {
+      missionId: raw.mission_id || raw.missionId || fallbackMissionId || 'MIS-ACTIVE',
+      responderId: raw.responder_id || raw.responderId || raw.responderUnitId || 'UNASSIGNED',
+      responderType: raw.responder_type || raw.responderType || 'RESCUE_TRUCK',
+      currentPos: curPos,
+      status: raw.status || 'DISPATCHED',
+      nextStop: raw.next_stop || raw.nextStop || 'Incident Site',
+      stops,
+      activeRouteId: raw.active_route_id || raw.activeRouteId || 'primary-route',
+      activeRouteGeometry: geom,
+      etaMinutes: raw.eta_minutes ?? raw.etaMinutes ?? null,
+      updatedAt: raw.updated_at || raw.updatedAt || null,
+    };
+  }
+
+  // Fallback initial build from orchestration object while initial poll resolves
+  if (!orchestration) return null;
+  const routePlan = orchestration.route?.route || orchestration.route_plan || null;
+  const agent = orchestration.agent_assignment || {};
+  const legs = Array.isArray(routePlan?.legs) ? routePlan.legs : [];
+  const respPos =
+    toLatLng(agent.responder_location) ||
+    (legs[0] ? toLatLng(legs[0].source_location) : null);
+
+  const stops = [];
+  if (respPos) {
+    stops.push({
+      stopId: agent.responder_id || 'BASE',
+      stopType: 'BASE',
+      label: `${agent.responder_id || 'Fleet'} Base`,
+      latitude: respPos[0],
+      longitude: respPos[1],
+      status: 'completed',
+    });
+  }
+  const seenWh = new Set();
+  legs.forEach((leg, idx) => {
+    if ((leg.destination_type || '').toUpperCase() === 'WAREHOUSE' && !seenWh.has(leg.destination_id)) {
+      const dl = toLatLng(leg.destination_location);
+      if (dl) {
+        seenWh.add(leg.destination_id);
+        stops.push({
+          stopId: leg.destination_id,
+          stopType: 'WAREHOUSE',
+          label: leg.destination_id,
+          latitude: dl[0],
+          longitude: dl[1],
+          status: idx === 0 ? 'active' : 'upcoming',
+        });
+      }
+    }
+  });
+  const incPos =
+    toLatLng(orchestration.mission?.destination) ||
+    toLatLng(incident ? { latitude: incident.latitude, longitude: incident.longitude } : null) ||
+    (legs.length ? toLatLng(legs[legs.length - 1].destination_location) : null);
+  if (incPos) {
+    stops.push({
+      stopId: 'INCIDENT',
+      stopType: 'INCIDENT',
+      label: incident?.locality_name || 'Incident Site',
+      latitude: incPos[0],
+      longitude: incPos[1],
+      status: seenWh.size === 0 ? 'active' : 'upcoming',
+    });
+  }
+
+  const geom = (routePlan?.coordinates || []).map(toLatLng).filter(Boolean);
+  const firstActive = stops.find((s) => s.status === 'active');
+
+  return {
+    missionId:
+      fallbackMissionId ||
+      orchestration.mission?.mission_id ||
+      orchestration.parent_mission_id ||
+      orchestration.phase_a?.mission?.mission_id ||
+      'MIS-ACTIVE',
+    responderId: agent.responder_id || 'UNASSIGNED',
+    responderType: agent.responder_type || 'RESCUE_TRUCK',
+    currentPos: respPos,
+    status: 'DISPATCHED',
+    nextStop: firstActive?.stopType === 'WAREHOUSE' ? firstActive.stopId : firstActive?.label || 'Incident Site',
+    stops,
+    activeRouteId: routePlan?.route_id || (legs[0]?.route_id) || 'primary-route',
+    activeRouteGeometry: geom.length >= 2 ? geom : stops.map((s) => [s.latitude, s.longitude]),
+    etaMinutes: routePlan?.estimated_time_minutes ?? null,
+    updatedAt: null,
+  };
+};
+
+const STATUS_BADGE = {
+  DISPATCHED: 'bg-indigo-50 text-indigo-700 border-indigo-200',
+  EN_ROUTE_TO_WAREHOUSE: 'bg-blue-50 text-blue-700 border-blue-200',
+  LOADING_AT_WAREHOUSE: 'bg-amber-50 text-amber-800 border-amber-200',
+  EN_ROUTE_TO_INCIDENT: 'bg-blue-50 text-blue-700 border-blue-200',
+  ARRIVED: 'bg-emerald-50 text-emerald-700 border-emerald-200',
+};
+
+export default function LiveMissionTrackerMap({
+  missionId = null,
+  orchestration = null,
+  incident = null,
+  mode = 'admin',
+  fetchTracking = null,
+  refreshTrigger = 0,
+}) {
+  const mapContainerRef = useRef(null);
+  const mapRef = useRef(null);
+  const layersRef = useRef({ staticLayers: [], pathLayers: [], vehicleMarker: null });
+  const fittedKeyRef = useRef(null);
+  const animFrameRef = useRef(null);
+  const displayedPosRef = useRef(null);
+
+  const [leafletReady, setLeafletReady] = useState(Boolean(typeof window !== 'undefined' && window.L));
+  const [serverTracking, setServerTracking] = useState(null);
+  const [renderedPos, setRenderedPos] = useState(null);
+  const [nowMs, setNowMs] = useState(Date.now());
+
+  const resolvedMissionId =
+    missionId ||
+    orchestration?.mission?.mission_id ||
+    orchestration?.parent_mission_id ||
+    orchestration?.phase_a?.mission?.mission_id ||
+    null;
+
+  // Dynamically load Leaflet if needed
+  useEffect(() => {
+    if (window.L) {
+      setLeafletReady(true);
+      return;
+    }
+    if (!document.querySelector('link[href*="leaflet.css"]')) {
+      const link = document.createElement('link');
+      link.rel = 'stylesheet';
+      link.href = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css';
+      document.head.appendChild(link);
+    }
+    const script = document.createElement('script');
+    script.src = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';
+    script.async = true;
+    script.onload = () => setLeafletReady(true);
+    document.body.appendChild(script);
+  }, []);
+
+  // Poll real live tracking every 4 seconds (and immediately on mission change or route promotion)
+  useEffect(() => {
+    if (!resolvedMissionId && !fetchTracking) return;
+    let cancelled = false;
+
+    const load = async () => {
+      try {
+        let data = null;
+        if (typeof fetchTracking === 'function') {
+          data = await fetchTracking();
+        } else if (resolvedMissionId) {
+          const res = await fetch(`${RESOURCE_ENGINE_URL}/missions/${encodeURIComponent(resolvedMissionId)}/tracking`);
+          if (res.ok) {
+            data = await res.json();
+          }
+        }
+        if (!cancelled && data) {
+          setServerTracking(data);
+        }
+      } catch (_) {
+        // Non-blocking polling fallback
+      }
+    };
+
+    load();
+    const timer = setInterval(load, 4000);
+    return () => {
+      cancelled = true;
+      clearInterval(timer);
+    };
+  }, [resolvedMissionId, refreshTrigger]);
+
+  // Visual "Updated Xs ago" ticker (no fake vehicle motion)
+  useEffect(() => {
+    const id = setInterval(() => setNowMs(Date.now()), 1000);
+    return () => clearInterval(id);
+  }, []);
+
+  const model = useMemo(
+    () => normalizeTrackingPayload(serverTracking, orchestration, incident, resolvedMissionId),
+    [serverTracking, orchestration, incident, resolvedMissionId]
+  );
+
+  // Smoothly glide marker ONLY when actual server GPS coordinate changes
+  useEffect(() => {
+    if (!model?.currentPos) return;
+    const target = model.currentPos;
+    const start = displayedPosRef.current;
+
+    if (!start || (Math.abs(start[0] - target[0]) < 1e-7 && Math.abs(start[1] - target[1]) < 1e-7)) {
+      displayedPosRef.current = target;
+      setRenderedPos(target);
+      return;
+    }
+
+    if (animFrameRef.current) cancelAnimationFrame(animFrameRef.current);
+    const startTime = performance.now();
+    const duration = 650;
+
+    const step = (ts) => {
+      const t = Math.min(1, (ts - startTime) / duration);
+      const ease = 1 - (1 - t) ** 2;
+      const cur = [
+        start[0] + (target[0] - start[0]) * ease,
+        start[1] + (target[1] - start[1]) * ease,
+      ];
+      displayedPosRef.current = cur;
+      setRenderedPos(cur);
+      if (t < 1) {
+        animFrameRef.current = requestAnimationFrame(step);
+      }
+    };
+    animFrameRef.current = requestAnimationFrame(step);
+
+    return () => {
+      if (animFrameRef.current) cancelAnimationFrame(animFrameRef.current);
+    };
+  }, [model?.currentPos?.[0], model?.currentPos?.[1]]);
+
+  // Initialize Leaflet map once
+  useEffect(() => {
+    if (!leafletReady || !mapContainerRef.current || mapRef.current) return;
+    const L = window.L;
+    const map = L.map(mapContainerRef.current, {
+      center: [19.12, 72.86],
+      zoom: 11,
+      zoomControl: true,
+    });
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      attribution: '&copy; OpenStreetMap contributors',
+      maxZoom: 18,
+    }).addTo(map);
+    mapRef.current = map;
+  }, [leafletReady]);
+
+  // Draw stop markers (Base, Warehouses, Incident) & fit bounds on mission/route change
+  useEffect(() => {
+    const map = mapRef.current;
+    const L = window.L;
+    if (!map || !L || !model) return;
+
+    layersRef.current.staticLayers.forEach((lyr) => map.removeLayer(lyr));
+    layersRef.current.staticLayers = [];
+
+    const boundsPts = [];
+    model.stops.forEach((st) => {
+      if (isNaN(st.latitude) || isNaN(st.longitude)) return;
+      const pt = [st.latitude, st.longitude];
+      boundsPts.push(pt);
+
+      if (st.stopType === 'BASE') {
+        const icon = L.divIcon({
+          className: 'aashray-live-base',
+          html: `<div style="background:#0F172A;color:#fff;padding:3px 7px;border-radius:6px;font-size:10px;font-weight:700;border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,0.3);white-space:nowrap;">BASE</div>`,
+          iconSize: [44, 20],
+          iconAnchor: [22, 10],
+        });
+        layersRef.current.staticLayers.push(
+          L.marker(pt, { icon }).bindTooltip(st.label, { direction: 'top' }).addTo(map)
+        );
+      } else if (st.stopType === 'WAREHOUSE') {
+        const bg =
+          st.status === 'completed'
+            ? '#059669'
+            : st.status === 'active'
+            ? '#4F46E5'
+            : '#475569';
+        const icon = L.divIcon({
+          className: 'aashray-live-wh',
+          html: `<div style="display:flex;align-items:center;gap:4px;background:${bg};color:#fff;padding:3px 8px;border-radius:9999px;font-size:10px;font-weight:700;font-family:ui-monospace,monospace;border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,0.3);white-space:nowrap;">
+            ${st.status === 'completed' ? '✓ ' : ''}${st.label}
+          </div>`,
+          iconSize: [72, 22],
+          iconAnchor: [36, 11],
+        });
+        layersRef.current.staticLayers.push(
+          L.marker(pt, { icon }).bindTooltip(`${st.label} (${st.status})`, { direction: 'top' }).addTo(map)
+        );
+      } else if (st.stopType === 'INCIDENT') {
+        const icon = L.divIcon({
+          className: 'aashray-live-inc',
+          html: `<div style="position:relative;display:flex;align-items:center;justify-content:center;width:28px;height:28px;">
+            <span style="position:absolute;inset:0;border-radius:9999px;background:rgba(225,29,72,0.3);animation:ping 1.5s cubic-bezier(0,0,0.2,1) infinite;"></span>
+            <span style="width:16px;height:16px;border-radius:9999px;background:#E11D48;border:2.5px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,0.35);"></span>
+          </div>`,
+          iconSize: [28, 28],
+          iconAnchor: [14, 14],
+        });
+        layersRef.current.staticLayers.push(
+          L.marker(pt, { icon }).bindTooltip(st.label || 'Incident Site', { direction: 'top' }).addTo(map)
+        );
+      }
+    });
+
+    model.activeRouteGeometry.forEach((p) => boundsPts.push(p));
+
+    const fitKey = `${model.missionId}::${model.activeRouteId}`;
+    if (boundsPts.length > 0 && fittedKeyRef.current !== fitKey) {
+      fittedKeyRef.current = fitKey;
+      try {
+        map.fitBounds(L.latLngBounds(boundsPts), { padding: [36, 36], maxZoom: 13 });
+      } catch (_) {}
+    }
+  }, [leafletReady, model?.missionId, model?.activeRouteId, JSON.stringify(model?.stops)]);
+
+  // Draw active route (traveled solid vs remaining dashed) & live vehicle marker at server coordinates
+  useEffect(() => {
+    const map = mapRef.current;
+    const L = window.L;
+    if (!map || !L || !model) return;
+
+    layersRef.current.pathLayers.forEach((lyr) => map.removeLayer(lyr));
+    layersRef.current.pathLayers = [];
+    if (layersRef.current.vehicleMarker) {
+      map.removeLayer(layersRef.current.vehicleMarker);
+      layersRef.current.vehicleMarker = null;
+    }
+
+    const geom = model.activeRouteGeometry || [];
+    const livePt = renderedPos || model.currentPos;
+
+    if (geom.length >= 2) {
+      let splitIdx = 0;
+      if (livePt) {
+        let bestDist = Infinity;
+        for (let i = 0; i < geom.length; i++) {
+          const d = haversineMeters(livePt, geom[i]);
+          if (d < bestDist) {
+            bestDist = d;
+            splitIdx = i;
+          }
+        }
+      }
+
+      const traveled = splitIdx > 0 && livePt ? [...geom.slice(0, splitIdx + 1), livePt] : [];
+      const remaining = livePt ? [livePt, ...geom.slice(splitIdx)] : geom;
+
+      if (remaining.length >= 2) {
+        layersRef.current.pathLayers.push(
+          L.polyline(remaining, {
+            color: '#2563EB',
+            weight: 4.5,
+            dashArray: '7, 8',
+            opacity: 0.9,
+          }).addTo(map)
+        );
+      }
+
+      if (traveled.length >= 2) {
+        layersRef.current.pathLayers.push(
+          L.polyline(traveled, {
+            color: '#059669',
+            weight: 5,
+            opacity: 0.95,
+          }).addTo(map)
+        );
+      }
+    }
+
+    if (livePt) {
+      const vIcon = L.divIcon({
+        className: 'aashray-live-vehicle',
+        html: `<div style="display:flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:9999px;background:#1E3A8A;color:#fff;border:2.5px solid #fff;box-shadow:0 3px 10px rgba(30,58,138,0.45);font-size:15px;">🚑</div>`,
+        iconSize: [32, 32],
+        iconAnchor: [16, 16],
+      });
+      layersRef.current.vehicleMarker = L.marker(livePt, { icon: vIcon, zIndexOffset: 600 })
+        .bindTooltip(`${model.responderId} • ${model.responderType}`, { direction: 'top' })
+        .addTo(map);
+    }
+  }, [leafletReady, model, renderedPos]);
+
+  if (!model) return null;
+
+  const updatedAgoSec = model.updatedAt
+    ? Math.max(0, Math.round((nowMs - new Date(model.updatedAt).getTime()) / 1000))
+    : null;
+  const statusCls = STATUS_BADGE[model.status] || 'bg-slate-100 text-slate-700 border-slate-200';
+  const mapHeightCls = mode === 'citizen' ? 'h-[380px]' : 'h-[480px]';
+
+  return (
+    <div className="rounded-xl border border-slate-200 bg-white overflow-hidden shadow-xs">
+      {/* Slim Header Bar (Outside Map Box) */}
+      <div className="px-4 py-2.5 border-b border-slate-200 bg-slate-50/90 flex flex-wrap items-center justify-between gap-2">
+        <div className="flex items-center gap-2">
+          <span className="inline-flex h-2.5 w-2.5 rounded-full bg-emerald-500 animate-pulse" />
+          <span className="text-xs font-sans font-semibold tracking-tight text-slate-900">
+            Live Responder Tracking
+          </span>
+          <span className="text-[11px] font-mono px-2 py-0.5 rounded bg-slate-200/70 text-slate-700">
+            {model.missionId}
+          </span>
+        </div>
+        <div className="flex items-center gap-2 text-[11px] text-slate-500">
+          <span className="inline-flex items-center gap-1 font-medium text-emerald-700">
+            <Radio className="w-3 h-3" />
+            Live{updatedAgoSec != null ? ` • Updated ${updatedAgoSec}s ago` : ''}
+          </span>
+          <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-white border border-slate-200 text-slate-600">
+            Route: {model.activeRouteId}
+          </span>
+        </div>
+      </div>
+
+      {/* Isolated z-0 Map Canvas (Zero overlays covering tiles) */}
+      <div className={`relative isolate z-0 overflow-hidden w-full ${mapHeightCls} bg-slate-100`}>
+        <div ref={mapContainerRef} className="w-full h-full" />
+      </div>
+
+      {/* Structured Live Status Footer COMPLETELY BELOW the Map */}
+      <div className="px-4 py-3.5 bg-white border-t border-slate-200 flex flex-col gap-3">
+        <div className="flex flex-wrap items-center justify-between gap-2.5">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <span className="p-2 rounded-lg bg-indigo-50 text-indigo-700 shrink-0">
+              <Truck className="w-4 h-4" />
+            </span>
+            <div className="min-w-0">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="text-xs font-mono font-bold text-slate-900">
+                  {model.responderId} • {model.responderType}
+                </span>
+                <span className={`px-2 py-0.5 rounded-full text-[10px] font-semibold border ${statusCls}`}>
+                  {model.status.replace(/_/g, ' ')}
+                </span>
+              </div>
+              {model.currentPos && (
+                <div className="text-[11px] text-slate-500 font-mono mt-0.5 flex items-center gap-1">
+                  <MapPin className="w-3 h-3 text-slate-400" />
+                  Live GPS: {model.currentPos[0].toFixed(5)}, {model.currentPos[1].toFixed(5)}
+                </div>
+              )}
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2 shrink-0">
+            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-medium bg-blue-50 text-blue-700 border border-blue-200">
+              <Navigation className="w-3 h-3" />
+              Next Stop: {model.nextStop}
+            </span>
+            {model.etaMinutes != null && (
+              <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-mono font-semibold bg-slate-900 text-white">
+                <Clock className="w-3 h-3" />
+                {model.status === 'ARRIVED' || Number(model.etaMinutes) <= 0
+                  ? 'Arrived'
+                  : `~${Math.round(Number(model.etaMinutes))} min`}
+              </span>
+            )}
+          </div>
+        </div>
+
+        {/* Horizontal Stop-by-Stop Progress Tracker */}
+        {model.stops.length > 0 && (
+          <div className="flex items-center gap-1.5 pt-2 border-t border-slate-100 overflow-x-auto">
+            {model.stops.map((st, idx) => {
+              const isDone = st.status === 'completed';
+              const isActive = st.status === 'active';
+              return (
+                <React.Fragment key={`${st.stopId}-${idx}`}>
+                  <div className="flex items-center gap-1 shrink-0">
+                    {isDone ? (
+                      <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
+                    ) : (
+                      <span
+                        className={`w-2.5 h-2.5 rounded-full border ${
+                          isActive
+                            ? 'bg-indigo-600 border-indigo-700 ring-2 ring-indigo-200'
+                            : 'bg-white border-slate-300'
+                        }`}
+                      />
+                    )}
+                    <span
+                      className={`text-[11px] font-mono ${
+                        isDone
+                          ? 'text-emerald-800 font-semibold'
+                          : isActive
+                          ? 'text-indigo-700 font-bold'
+                          : 'text-slate-500'
+                      }`}
+                    >
+                      {st.stopType === 'BASE' ? 'Base' : st.label}
+                    </span>
+                  </div>
+                  {idx < model.stops.length - 1 && (
+                    <div className="flex-1 min-w-[24px] h-1 rounded-full bg-slate-200 overflow-hidden">
+                      <div
+                        className={`h-full transition-all duration-300 ${
+                          isDone ? 'bg-emerald-500 w-full' : 'w-0'
+                        }`}
+                      />
+                    </div>
+                  )}
+                </React.Fragment>
+              );
+            })}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}

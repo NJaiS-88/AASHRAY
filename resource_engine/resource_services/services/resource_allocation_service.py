@@ -1,4 +1,5 @@
 import json
+import math
 from pathlib import Path
 from uuid import uuid4
 
@@ -116,6 +117,7 @@ class ResourceAllocationService:
         severity: float,
         urgency: float,
         priority: str,
+        incident_location=None,
     ) -> AllocationResult:
 
         return self._allocate_from_inventory(
@@ -125,6 +127,7 @@ class ResourceAllocationService:
             urgency=urgency,
             priority=priority,
             working_inventory=self._build_working_inventory(),
+            incident_location=incident_location,
         )
 
     def allocate_batch(
@@ -169,6 +172,7 @@ class ResourceAllocationService:
         urgency: float,
         priority: str,
         working_inventory: dict[str, dict[str, float]],
+        incident_location=None,
     ) -> AllocationResult:
 
         normalized_priority = self.normalize_priority(priority)
@@ -188,7 +192,15 @@ class ResourceAllocationService:
 
         warehouse_allocations = []
 
-        for warehouse in self.warehouses:
+        ordered_warehouses = self.warehouses
+        if incident_location is not None and getattr(incident_location, "latitude", None) is not None:
+            inc_lat = float(incident_location.latitude)
+            inc_lng = float(incident_location.longitude)
+            def _dist(w):
+                return math.hypot(w.location.latitude - inc_lat, w.location.longitude - inc_lng)
+            ordered_warehouses = sorted(self.warehouses, key=_dist)
+
+        for warehouse in ordered_warehouses:
 
             warehouse_stock = working_inventory[warehouse.warehouse_id]
 

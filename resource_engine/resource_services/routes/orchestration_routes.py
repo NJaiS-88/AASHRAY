@@ -5,6 +5,9 @@ from pathlib import Path
 
 from fastapi import APIRouter, HTTPException
 from fastapi.responses import JSONResponse
+from pydantic import BaseModel
+
+from resource_services.services.live_tracking_service import LiveTrackingService
 
 from resource_services.schemas.jev_input import JevOrchestrationRequest
 from resource_services.schemas.orchestration import (
@@ -158,6 +161,13 @@ def _run_orchestration(request: OrchestrationRequest, initial_prov: dict | None 
 
         # Persist all live missions (from JEV or dashboard execution)
         _save_live_orchestration(request, result)
+        try:
+            LiveTrackingService(Path("resource_services/database")).initialize_from_orchestration(
+                result.model_dump(mode="json"),
+                locality_name=getattr(request.locality, "name", None),
+            )
+        except Exception as track_err:
+            logger.warning(f"Could not initialize live tracking: {track_err}")
 
     except Exception as error:
         raise HTTPException(
@@ -263,3 +273,61 @@ def reset_test_data():
         "status": "success",
         "message": "Development test data reset successfully. Dashboard restored to 5 default scenarios."
     }
+
+
+class LocationPingPayload(BaseModel):
+    lat: float
+    lng: float
+    status: str | None = None
+    next_stop: str | None = None
+    eta_minutes: float | None = None
+    completed_stops: list[str] | None = None
+
+
+class ActiveRouteUpdatePayload(BaseModel):
+    route_id: str
+    route_geometry: list
+    eta_minutes: float | None = None
+    distance_km: float | None = None
+    leg_index: int | None = None
+
+
+@router.get("/missions/{mission_id}/tracking")
+def get_mission_tracking(mission_id: str):
+    svc = LiveTrackingService(Path("resource_services/database"))
+    rec = svc.get_tracking(mission_id)
+    if not rec:
+        raise HTTPException(status_code=404, detail=f"Live tracking not found for mission {mission_id}")
+    return rec
+
+
+@router.post("/missions/{mission_id}/location")
+def post_mission_location(mission_id: str, payload: LocationPingPayload):
+    svc = LiveTrackingService(Path("resource_services/database"))
+    rec = svc.update_location(
+        mission_id=mission_id,
+        lat=payload.lat,
+        lng=payload.lng,
+        status=payload.status,
+        next_stop=payload.next_stop,
+        eta_minutes=payload.eta_minutes,
+        completed_stops=payload.completed_stops,
+    )
+    if not rec:
+        raise HTTPException(status_code=404, detail=f"Live tracking not found for mission {mission_id}")
+    return rec
+
+
+@router.patch("/missions/{mission_id}/active-route")
+def patch_mission_active_route(mission_id: str, payload: ActiveRouteUpdatePayload):
+    svc = LiveTrackingService(Path("resource_services/database"))
+    rec = svc.update_active_route(
+        mission_id=mission_id,
+        route_id=payload.route_id,
+        route_geometry=payload.route_geometry,
+        eta_minutes=payload.eta_minutes,
+        distance_km=payload.distance_km,
+    )
+    if not rec:
+        raise HTTPException(status_code=404, detail=f"Live tracking not found for mission {mission_id}")
+    return rec

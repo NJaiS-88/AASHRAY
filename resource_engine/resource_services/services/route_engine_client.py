@@ -75,7 +75,7 @@ def map_responder_vehicle_type(vehicle_type: str | None) -> str | None:
     normalized = vehicle_type.upper()
     if normalized == "AMBULANCE":
         return "AMBULANCE"
-    if normalized == "RESCUE_TRUCK":
+    if normalized in ("RESCUE_TRUCK", "BOAT_RESCUE_UNIT", "HEAVY_RESCUE"):
         return "RESCUE_VEHICLE"
     if normalized == "FIRE_TRUCK":
         return "DEFAULT"

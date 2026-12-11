@@ -1,27 +1,28 @@
 [
   {
-    "incident_id": "INC-CYCLONE-BANDRA-05",
-    "incident_type": "CYCLONE",
-    "locality_name": "Bandra West Coastal",
-    "latitude": "19.055",
-    "longitude": "72.825",
-    "population": "30000",
-    "population_density": "12000.0",
-    "affected_population": "210",
-    "severity": "0.5",
-    "urgency": "0.6",
-    "priority": "MODERATE",
-    "estimated_duration_hours": "5.0",
-    "patient_present": "false",
+    "incident_id": "ENTRY-6b1c0b957a9a6a9875aad37a",
+    "mission_id": "MIS-39EB1902-A",
+    "incident_type": "landslide",
+    "locality_name": "GPS Coordinates",
+    "latitude": "19.459461",
+    "longitude": "72.799835",
+    "population": "18",
+    "population_density": "1000.0",
+    "affected_population": "18",
+    "severity": "0.67",
+    "urgency": "0.67",
+    "priority": "HIGH",
+    "estimated_duration_hours": "24.0",
+    "patient_present": "true",
     "hazard_details": [],
     "status": "COMPLETED",
-    "created_at": "2026-11-04T11:17:39.236038Z",
+    "created_at": "2026-12-11T14:41:29.581793Z",
     "is_live": true,
     "full_orchestration": {
-      "orchestration_id": "ORCH-2DE9197A",
-      "incident_id": "INC-CYCLONE-BANDRA-05",
+      "orchestration_id": "ORCH-94903A0C",
+      "incident_id": "ENTRY-6b1c0b957a9a6a9875aad37a",
       "status": "COMPLETED",
-      "fulfilment_status": "PARTIALLY_FULFILLED",
+      "fulfilment_status": "FULLY_FULFILLED",
       "completed_stages": [
         "REQUIREMENT",
         "ALLOCATION",
@@ -31,144 +32,34 @@
         "ROUTE_ENGINE"
       ],
       "requirement": {
-        "incident_id": "INC-CYCLONE-BANDRA-05",
+        "incident_id": "ENTRY-6b1c0b957a9a6a9875aad37a",
         "requirements": {
-          "drinking_water": 4001.0,
-          "sanitation_hygiene_kits": 55.0,
-          "food_dry_rations": 244.0,
-          "community_kitchen_cooked_food": 2.0,
-          "infant_child_nutrition": 33.0,
-          "emergency_shelter_relief_camp": 853.0,
-          "shelter_kits_tarpaulin": 55.0,
-          "clothing_blankets_warmth": 244.0,
-          "cash_assistance": 0.0,
-          "search_and_rescue": 1.0,
-          "evacuation_transport": 7.0,
-          "missing_persons_reunification": 1.0,
+          "first_aid_trauma": 2.0,
+          "heavy_machinery_debris_clearance": 1.0,
           "emergency_medical_care": 1.0,
-          "first_aid_trauma": 27.0,
-          "maternal_newborn_care": 9.0,
-          "elderly_disability_assistance": 20.0,
-          "psychosocial_support": 2.0,
-          "medicines_medical_supplies": 14.0,
-          "power_lighting": 2.0,
-          "communication_early_warning": 1.0,
-          "women_child_protection": 2.0,
-          "dead_body_management": 1.0
+          "search_and_rescue": 1.0,
+          "medicines_medical_supplies": 2.0
         },
         "selected_resource_ids": [
-          "drinking_water",
-          "sanitation_hygiene_kits",
-          "food_dry_rations",
-          "community_kitchen_cooked_food",
-          "infant_child_nutrition",
-          "emergency_shelter_relief_camp",
-          "shelter_kits_tarpaulin",
-          "clothing_blankets_warmth",
-          "cash_assistance",
-          "search_and_rescue",
-          "evacuation_transport",
-          "missing_persons_reunification",
-          "emergency_medical_care",
           "first_aid_trauma",
-          "maternal_newborn_care",
-          "elderly_disability_assistance",
-          "psychosocial_support",
-          "medicines_medical_supplies",
-          "power_lighting",
-          "communication_early_warning",
-          "women_child_protection",
-          "dead_body_management"
+          "heavy_machinery_debris_clearance",
+          "emergency_medical_care",
+          "search_and_rescue",
+          "medicines_medical_supplies"
         ],
         "calculation_details": {
-          "drinking_water": {
-            "baseline_quantity": 15.0,
-            "demand_base": 210.0,
+          "first_aid_trauma": {
+            "baseline_quantity": 0.1,
+            "demand_base": 18.0,
             "quantity_basis": "per_person",
-            "adjustment_factor": 1.27,
-            "raw_quantity": 4000.5,
-            "final_quantity": 4001.0
-          },
-          "sanitation_hygiene_kits": {
-            "baseline_quantity": 1.0,
-            "demand_base": 47,
-            "quantity_basis": "per_household",
-            "adjustment_factor": 1.16,
-            "raw_quantity": 54.52,
-            "final_quantity": 55.0
-          },
-          "food_dry_rations": {
-            "baseline_quantity": 1.0,
-            "demand_base": 210.0,
-            "quantity_basis": "per_person",
-            "adjustment_factor": 1.16,
-            "raw_quantity": 243.6,
-            "final_quantity": 244.0
-          },
-          "community_kitchen_cooked_food": {
-            "baseline_quantity": 1.0,
-            "demand_base": 1.0,
-            "quantity_basis": "per_site",
-            "adjustment_factor": 1.15,
-            "raw_quantity": 1.15,
+            "adjustment_factor": 1.0,
+            "raw_quantity": 1.8,
             "final_quantity": 2.0
           },
-          "infant_child_nutrition": {
-            "baseline_quantity": 0.12,
-            "demand_base": 210.0,
-            "quantity_basis": "per_person",
-            "adjustment_factor": 1.27,
-            "raw_quantity": 32.004,
-            "final_quantity": 33.0
-          },
-          "emergency_shelter_relief_camp": {
-            "baseline_quantity": 3.5,
-            "demand_base": 210.0,
-            "quantity_basis": "per_person",
-            "adjustment_factor": 1.16,
-            "raw_quantity": 852.6,
-            "final_quantity": 853.0
-          },
-          "shelter_kits_tarpaulin": {
-            "baseline_quantity": 1.0,
-            "demand_base": 47,
-            "quantity_basis": "per_household",
-            "adjustment_factor": 1.16,
-            "raw_quantity": 54.52,
-            "final_quantity": 55.0
-          },
-          "clothing_blankets_warmth": {
-            "baseline_quantity": 1.0,
-            "demand_base": 210.0,
-            "quantity_basis": "per_person",
-            "adjustment_factor": 1.16,
-            "raw_quantity": 243.6,
-            "final_quantity": 244.0
-          },
-          "cash_assistance": {
-            "blocked": true,
-            "reason": "BLOCKED: SDRF ex-gratia norms vary by state. Requires policy approval."
-          },
-          "search_and_rescue": {
+          "heavy_machinery_debris_clearance": {
             "baseline_quantity": 1.0,
             "demand_base": 1.0,
             "quantity_basis": "fixed_team",
-            "adjustment_factor": 1.0,
-            "raw_quantity": 1.0,
-            "final_quantity": 1.0
-          },
-          "evacuation_transport": {
-            "baseline_quantity": 0.025,
-            "demand_base": 210.0,
-            "quantity_basis": "per_person",
-            "adjustment_factor": 1.22,
-            "raw_quantity": 6.405,
-            "final_quantity": 7.0
-          },
-          "missing_persons_reunification": {
-            "baseline_quantity": 1.0,
-            "demand_base": 1.0,
-            "quantity_basis": "per_incident",
             "adjustment_factor": 1.0,
             "raw_quantity": 1.0,
             "final_quantity": 1.0
@@ -181,475 +72,143 @@
             "raw_quantity": 1.0,
             "final_quantity": 1.0
           },
-          "first_aid_trauma": {
-            "baseline_quantity": 0.1,
-            "demand_base": 210.0,
-            "quantity_basis": "per_person",
-            "adjustment_factor": 1.27,
-            "raw_quantity": 26.67,
-            "final_quantity": 27.0
-          },
-          "maternal_newborn_care": {
-            "baseline_quantity": 0.03,
-            "demand_base": 210.0,
-            "quantity_basis": "per_person",
-            "adjustment_factor": 1.27,
-            "raw_quantity": 8.001,
-            "final_quantity": 9.0
-          },
-          "elderly_disability_assistance": {
-            "baseline_quantity": 0.08,
-            "demand_base": 210.0,
-            "quantity_basis": "per_person",
-            "adjustment_factor": 1.16,
-            "raw_quantity": 19.488,
-            "final_quantity": 20.0
-          },
-          "psychosocial_support": {
+          "search_and_rescue": {
             "baseline_quantity": 1.0,
             "demand_base": 1.0,
-            "quantity_basis": "per_site",
-            "adjustment_factor": 1.1,
-            "raw_quantity": 1.1,
-            "final_quantity": 2.0
+            "quantity_basis": "fixed_team",
+            "adjustment_factor": 1.0,
+            "raw_quantity": 1.0,
+            "final_quantity": 1.0
           },
           "medicines_medical_supplies": {
             "baseline_quantity": 0.05,
-            "demand_base": 210.0,
+            "demand_base": 18.0,
             "quantity_basis": "per_person",
-            "adjustment_factor": 1.27,
-            "raw_quantity": 13.335,
-            "final_quantity": 14.0
-          },
-          "power_lighting": {
-            "baseline_quantity": 1.0,
-            "demand_base": 1.0,
-            "quantity_basis": "per_site",
-            "adjustment_factor": 1.1,
-            "raw_quantity": 1.1,
+            "adjustment_factor": 1.3333,
+            "raw_quantity": 1.2,
             "final_quantity": 2.0
-          },
-          "communication_early_warning": {
-            "baseline_quantity": 1.0,
-            "demand_base": 1.0,
-            "quantity_basis": "per_incident",
-            "adjustment_factor": 1.0,
-            "raw_quantity": 1.0,
-            "final_quantity": 1.0
-          },
-          "women_child_protection": {
-            "baseline_quantity": 1.0,
-            "demand_base": 1.0,
-            "quantity_basis": "per_site",
-            "adjustment_factor": 1.1,
-            "raw_quantity": 1.1,
-            "final_quantity": 2.0
-          },
-          "dead_body_management": {
-            "baseline_quantity": 1.0,
-            "demand_base": 1.0,
-            "quantity_basis": "per_incident",
-            "adjustment_factor": 1.0,
-            "raw_quantity": 1.0,
-            "final_quantity": 1.0
           }
         }
       },
       "allocation": {
-        "allocation_id": "ALLOC-65ABBA6B",
-        "incident_id": "INC-CYCLONE-BANDRA-05",
+        "allocation_id": "ALL-0B41C49E",
+        "incident_id": "ENTRY-6b1c0b957a9a6a9875aad37a",
         "required_resources": {
-          "drinking_water": 4001.0,
-          "sanitation_hygiene_kits": 55.0,
-          "food_dry_rations": 244.0,
-          "community_kitchen_cooked_food": 2.0,
-          "infant_child_nutrition": 33.0,
-          "emergency_shelter_relief_camp": 853.0,
-          "shelter_kits_tarpaulin": 55.0,
-          "clothing_blankets_warmth": 244.0,
-          "cash_assistance": 0.0,
-          "search_and_rescue": 1.0,
-          "evacuation_transport": 7.0,
-          "missing_persons_reunification": 1.0,
+          "first_aid_trauma": 2.0,
+          "heavy_machinery_debris_clearance": 1.0,
           "emergency_medical_care": 1.0,
-          "first_aid_trauma": 27.0,
-          "maternal_newborn_care": 9.0,
-          "elderly_disability_assistance": 20.0,
-          "psychosocial_support": 2.0,
-          "medicines_medical_supplies": 14.0,
-          "power_lighting": 2.0,
-          "communication_early_warning": 1.0,
-          "women_child_protection": 2.0,
-          "dead_body_management": 1.0
+          "search_and_rescue": 1.0,
+          "medicines_medical_supplies": 2.0
         },
         "warehouse_allocations": [
           {
-            "warehouse_id": "WH001",
+            "warehouse_id": "WH007",
             "supplies": {
-              "drinking_water": 1000.0,
-              "sanitation_hygiene_kits": 55.0,
-              "food_dry_rations": 244.0,
-              "community_kitchen_cooked_food": 2.0,
-              "infant_child_nutrition": 33.0,
-              "emergency_shelter_relief_camp": 200.0,
-              "shelter_kits_tarpaulin": 55.0,
-              "clothing_blankets_warmth": 150.0,
-              "first_aid_trauma": 27.0,
-              "maternal_newborn_care": 9.0,
-              "medicines_medical_supplies": 14.0,
-              "power_lighting": 2.0,
-              "communication_early_warning": 1.0
-            }
-          },
-          {
-            "warehouse_id": "WH002",
-            "supplies": {
-              "drinking_water": 600.0,
-              "emergency_shelter_relief_camp": 100.0,
-              "clothing_blankets_warmth": 80.0,
-              "evacuation_transport": 5.0
-            }
-          },
-          {
-            "warehouse_id": "WH003",
-            "supplies": {
-              "drinking_water": 700.0,
-              "emergency_shelter_relief_camp": 150.0,
-              "clothing_blankets_warmth": 14.0,
-              "psychosocial_support": 2.0
-            }
-          },
-          {
-            "warehouse_id": "WH004",
-            "supplies": {
-              "drinking_water": 300.0
-            }
-          },
-          {
-            "warehouse_id": "WH005",
-            "supplies": {
-              "drinking_water": 150.0,
-              "evacuation_transport": 2.0,
-              "women_child_protection": 2.0
+              "first_aid_trauma": 2.0,
+              "heavy_machinery_debris_clearance": 1.0,
+              "emergency_medical_care": 1.0,
+              "search_and_rescue": 1.0,
+              "medicines_medical_supplies": 2.0
             }
           }
         ],
         "allocated_resources": {
-          "drinking_water": 2750.0,
-          "sanitation_hygiene_kits": 55.0,
-          "food_dry_rations": 244.0,
-          "community_kitchen_cooked_food": 2.0,
-          "infant_child_nutrition": 33.0,
-          "emergency_shelter_relief_camp": 450.0,
-          "shelter_kits_tarpaulin": 55.0,
-          "clothing_blankets_warmth": 244.0,
-          "cash_assistance": 0.0,
-          "search_and_rescue": 0.0,
-          "evacuation_transport": 7.0,
-          "missing_persons_reunification": 0.0,
-          "emergency_medical_care": 0.0,
-          "first_aid_trauma": 27.0,
-          "maternal_newborn_care": 9.0,
-          "elderly_disability_assistance": 0.0,
-          "psychosocial_support": 2.0,
-          "medicines_medical_supplies": 14.0,
-          "power_lighting": 2.0,
-          "communication_early_warning": 1.0,
-          "women_child_protection": 2.0,
-          "dead_body_management": 0.0
+          "first_aid_trauma": 2.0,
+          "heavy_machinery_debris_clearance": 1.0,
+          "emergency_medical_care": 1.0,
+          "search_and_rescue": 1.0,
+          "medicines_medical_supplies": 2.0
         },
         "remaining_shortage": {
-          "drinking_water": 1251.0,
-          "sanitation_hygiene_kits": 0.0,
-          "food_dry_rations": 0.0,
-          "community_kitchen_cooked_food": 0.0,
-          "infant_child_nutrition": 0.0,
-          "emergency_shelter_relief_camp": 403.0,
-          "shelter_kits_tarpaulin": 0.0,
-          "clothing_blankets_warmth": 0.0,
-          "cash_assistance": 0.0,
-          "search_and_rescue": 1.0,
-          "evacuation_transport": 0.0,
-          "missing_persons_reunification": 1.0,
-          "emergency_medical_care": 1.0,
           "first_aid_trauma": 0.0,
-          "maternal_newborn_care": 0.0,
-          "elderly_disability_assistance": 20.0,
-          "psychosocial_support": 0.0,
-          "medicines_medical_supplies": 0.0,
-          "power_lighting": 0.0,
-          "communication_early_warning": 0.0,
-          "women_child_protection": 0.0,
-          "dead_body_management": 1.0
+          "heavy_machinery_debris_clearance": 0.0,
+          "emergency_medical_care": 0.0,
+          "search_and_rescue": 0.0,
+          "medicines_medical_supplies": 0.0
         },
-        "allocation_status": "PARTIALLY_FULFILLED",
-        "normalized_priority": 0.5,
-        "overall_priority_score": 0.54,
-        "final_priority_level": "MODERATE"
+        "allocation_status": "ALLOCATED",
+        "normalized_priority": 0.75,
+        "overall_priority_score": 0.6833,
+        "final_priority_level": "HIGH"
       },
       "demand_fulfilment": {
-        "verification_id": "VERIFY-11EBCDD8",
-        "incident_id": "INC-CYCLONE-BANDRA-05",
-        "allocation_id": "ALLOC-65ABBA6B",
-        "fulfilment_status": "PARTIALLY_FULFILLED",
+        "verification_id": "VERIFY-DBEF88E7",
+        "incident_id": "ENTRY-6b1c0b957a9a6a9875aad37a",
+        "allocation_id": "ALL-0B41C49E",
+        "fulfilment_status": "FULLY_FULFILLED",
         "resource_status": {
-          "drinking_water": {
-            "required": 4001.0,
-            "allocated": 2750.0,
-            "shortage": 1251.0,
-            "status": "SHORTAGE"
-          },
-          "sanitation_hygiene_kits": {
-            "required": 55.0,
-            "allocated": 55.0,
-            "shortage": 0.0,
-            "status": "FULFILLED"
-          },
-          "food_dry_rations": {
-            "required": 244.0,
-            "allocated": 244.0,
-            "shortage": 0.0,
-            "status": "FULFILLED"
-          },
-          "community_kitchen_cooked_food": {
-            "required": 2.0,
-            "allocated": 2.0,
-            "shortage": 0.0,
-            "status": "FULFILLED"
-          },
-          "infant_child_nutrition": {
-            "required": 33.0,
-            "allocated": 33.0,
-            "shortage": 0.0,
-            "status": "FULFILLED"
-          },
-          "emergency_shelter_relief_camp": {
-            "required": 853.0,
-            "allocated": 450.0,
-            "shortage": 403.0,
-            "status": "SHORTAGE"
-          },
-          "shelter_kits_tarpaulin": {
-            "required": 55.0,
-            "allocated": 55.0,
-            "shortage": 0.0,
-            "status": "FULFILLED"
-          },
-          "clothing_blankets_warmth": {
-            "required": 244.0,
-            "allocated": 244.0,
-            "shortage": 0.0,
-            "status": "FULFILLED"
-          },
-          "cash_assistance": {
-            "required": 0.0,
-            "allocated": 0.0,
-            "shortage": 0.0,
-            "status": "FULFILLED"
-          },
-          "search_and_rescue": {
-            "required": 1.0,
-            "allocated": 0.0,
-            "shortage": 1.0,
-            "status": "SHORTAGE"
-          },
-          "evacuation_transport": {
-            "required": 7.0,
-            "allocated": 7.0,
-            "shortage": 0.0,
-            "status": "FULFILLED"
-          },
-          "missing_persons_reunification": {
-            "required": 1.0,
-            "allocated": 0.0,
-            "shortage": 1.0,
-            "status": "SHORTAGE"
-          },
-          "emergency_medical_care": {
-            "required": 1.0,
-            "allocated": 0.0,
-            "shortage": 1.0,
-            "status": "SHORTAGE"
-          },
           "first_aid_trauma": {
-            "required": 27.0,
-            "allocated": 27.0,
-            "shortage": 0.0,
-            "status": "FULFILLED"
-          },
-          "maternal_newborn_care": {
-            "required": 9.0,
-            "allocated": 9.0,
-            "shortage": 0.0,
-            "status": "FULFILLED"
-          },
-          "elderly_disability_assistance": {
-            "required": 20.0,
-            "allocated": 0.0,
-            "shortage": 20.0,
-            "status": "SHORTAGE"
-          },
-          "psychosocial_support": {
             "required": 2.0,
             "allocated": 2.0,
             "shortage": 0.0,
             "status": "FULFILLED"
           },
-          "medicines_medical_supplies": {
-            "required": 14.0,
-            "allocated": 14.0,
-            "shortage": 0.0,
-            "status": "FULFILLED"
-          },
-          "power_lighting": {
-            "required": 2.0,
-            "allocated": 2.0,
-            "shortage": 0.0,
-            "status": "FULFILLED"
-          },
-          "communication_early_warning": {
+          "heavy_machinery_debris_clearance": {
             "required": 1.0,
             "allocated": 1.0,
             "shortage": 0.0,
             "status": "FULFILLED"
           },
-          "women_child_protection": {
+          "emergency_medical_care": {
+            "required": 1.0,
+            "allocated": 1.0,
+            "shortage": 0.0,
+            "status": "FULFILLED"
+          },
+          "search_and_rescue": {
+            "required": 1.0,
+            "allocated": 1.0,
+            "shortage": 0.0,
+            "status": "FULFILLED"
+          },
+          "medicines_medical_supplies": {
             "required": 2.0,
             "allocated": 2.0,
             "shortage": 0.0,
             "status": "FULFILLED"
-          },
-          "dead_body_management": {
-            "required": 1.0,
-            "allocated": 0.0,
-            "shortage": 1.0,
-            "status": "SHORTAGE"
           }
         },
         "total_shortage": {
-          "drinking_water": 1251.0,
-          "sanitation_hygiene_kits": 0.0,
-          "food_dry_rations": 0.0,
-          "community_kitchen_cooked_food": 0.0,
-          "infant_child_nutrition": 0.0,
-          "emergency_shelter_relief_camp": 403.0,
-          "shelter_kits_tarpaulin": 0.0,
-          "clothing_blankets_warmth": 0.0,
-          "cash_assistance": 0.0,
-          "search_and_rescue": 1.0,
-          "evacuation_transport": 0.0,
-          "missing_persons_reunification": 1.0,
-          "emergency_medical_care": 1.0,
           "first_aid_trauma": 0.0,
-          "maternal_newborn_care": 0.0,
-          "elderly_disability_assistance": 20.0,
-          "psychosocial_support": 0.0,
-          "medicines_medical_supplies": 0.0,
-          "power_lighting": 0.0,
-          "communication_early_warning": 0.0,
-          "women_child_protection": 0.0,
-          "dead_body_management": 1.0
+          "heavy_machinery_debris_clearance": 0.0,
+          "emergency_medical_care": 0.0,
+          "search_and_rescue": 0.0,
+          "medicines_medical_supplies": 0.0
         }
       },
       "mission": {
-        "mission_id": "MIS-97272D27",
-        "incident_id": "INC-CYCLONE-BANDRA-05",
+        "mission_id": "MIS-39EB1902-A",
+        "incident_id": "ENTRY-6b1c0b957a9a6a9875aad37a",
         "destination": {
-          "latitude": 19.055,
-          "longitude": 72.825
+          "latitude": 19.459461,
+          "longitude": 72.799835
         },
         "required_responder_types": [
+          "AMBULANCE",
           "RESCUE_TRUCK"
         ],
-        "risk_score": 0.5,
-        "priority": "MODERATE",
+        "risk_score": 0.6666666666666666,
+        "priority": "HIGH",
         "resources": {
-          "drinking_water": 2750.0,
-          "sanitation_hygiene_kits": 55.0,
-          "food_dry_rations": 244.0,
-          "community_kitchen_cooked_food": 2.0,
-          "infant_child_nutrition": 33.0,
-          "emergency_shelter_relief_camp": 450.0,
-          "shelter_kits_tarpaulin": 55.0,
-          "clothing_blankets_warmth": 244.0,
-          "cash_assistance": 0.0,
-          "search_and_rescue": 0.0,
-          "evacuation_transport": 7.0,
-          "missing_persons_reunification": 0.0,
-          "emergency_medical_care": 0.0,
-          "first_aid_trauma": 27.0,
-          "maternal_newborn_care": 9.0,
-          "elderly_disability_assistance": 0.0,
-          "psychosocial_support": 2.0,
-          "medicines_medical_supplies": 14.0,
-          "power_lighting": 2.0,
-          "communication_early_warning": 1.0,
-          "women_child_protection": 2.0,
-          "dead_body_management": 0.0
+          "first_aid_trauma": 2.0,
+          "heavy_machinery_debris_clearance": 1.0,
+          "emergency_medical_care": 1.0,
+          "search_and_rescue": 1.0
         },
         "pickup_sequence": [
           {
             "sequence": 1,
             "type": "WAREHOUSE",
-            "warehouse_id": "WH001",
+            "warehouse_id": "WH007",
             "supplies": {
-              "drinking_water": 1000.0,
-              "sanitation_hygiene_kits": 55.0,
-              "food_dry_rations": 244.0,
-              "community_kitchen_cooked_food": 2.0,
-              "infant_child_nutrition": 33.0,
-              "emergency_shelter_relief_camp": 200.0,
-              "shelter_kits_tarpaulin": 55.0,
-              "clothing_blankets_warmth": 150.0,
-              "first_aid_trauma": 27.0,
-              "maternal_newborn_care": 9.0,
-              "medicines_medical_supplies": 14.0,
-              "power_lighting": 2.0,
-              "communication_early_warning": 1.0
+              "first_aid_trauma": 2.0,
+              "heavy_machinery_debris_clearance": 1.0,
+              "emergency_medical_care": 1.0,
+              "search_and_rescue": 1.0
             }
           },
           {
             "sequence": 2,
-            "type": "WAREHOUSE",
-            "warehouse_id": "WH002",
-            "supplies": {
-              "drinking_water": 600.0,
-              "emergency_shelter_relief_camp": 100.0,
-              "clothing_blankets_warmth": 80.0,
-              "evacuation_transport": 5.0
-            }
-          },
-          {
-            "sequence": 3,
-            "type": "WAREHOUSE",
-            "warehouse_id": "WH003",
-            "supplies": {
-              "drinking_water": 700.0,
-              "emergency_shelter_relief_camp": 150.0,
-              "clothing_blankets_warmth": 14.0,
-              "psychosocial_support": 2.0
-            }
-          },
-          {
-            "sequence": 4,
-            "type": "WAREHOUSE",
-            "warehouse_id": "WH004",
-            "supplies": {
-              "drinking_water": 300.0
-            }
-          },
-          {
-            "sequence": 5,
-            "type": "WAREHOUSE",
-            "warehouse_id": "WH005",
-            "supplies": {
-              "drinking_water": 150.0,
-              "evacuation_transport": 2.0,
-              "women_child_protection": 2.0
-            }
-          },
-          {
-            "sequence": 6,
             "type": "DESTINATION",
             "warehouse_id": null,
             "supplies": null
@@ -670,15 +229,2386 @@
           "eta_review_escalation": false
         },
         "status": "CREATED",
-        "affected_population": 210,
+        "affected_population": 18,
         "risk_indicators": [],
-        "incident_type": "CYCLONE",
+        "incident_type": "landslide",
+        "phase": "IMMEDIATE_RESPONSE",
+        "parent_mission_id": "MIS-39EB1902"
+      },
+      "agent_assignment": {
+        "assignment_id": "ASSIGN-EAD3B4F9",
+        "mission_id": "MIS-39EB1902-A",
+        "responder_id": "R006",
+        "responder_type": "RESCUE_TRUCK",
+        "responder_location": {
+          "latitude": 19.2315,
+          "longitude": 72.8542
+        },
+        "target_warehouse_id": "WH007",
+        "target_warehouse_location": {
+          "latitude": 19.2307,
+          "longitude": 72.8567
+        },
+        "distance_to_warehouse_km": 0.277,
+        "assignment_status": "ASSIGNED"
+      },
+      "route": {
+        "status": "ROUTE_PLANNED",
+        "routing_inputs": {
+          "mission_id": "MIS-39EB1902-A",
+          "responder_id": "R006",
+          "responder_location": {
+            "latitude": 19.2315,
+            "longitude": 72.8542
+          },
+          "pickups": [
+            {
+              "warehouse_id": "WH007",
+              "location": {
+                "latitude": 19.2307,
+                "longitude": 72.8567
+              }
+            }
+          ],
+          "destination": {
+            "latitude": 19.459461,
+            "longitude": 72.799835
+          },
+          "vehicle_type": "RESCUE_TRUCK",
+          "priority": "HIGH"
+        },
+        "route": {
+          "status": "AVAILABLE",
+          "coordinates": [
+            {
+              "latitude": 19.2315,
+              "longitude": 72.8542
+            },
+            {
+              "latitude": 19.23124,
+              "longitude": 72.85503
+            },
+            {
+              "latitude": 19.23097,
+              "longitude": 72.85585
+            },
+            {
+              "latitude": 19.2307,
+              "longitude": 72.8567
+            },
+            {
+              "latitude": 19.30619,
+              "longitude": 72.83793
+            },
+            {
+              "latitude": 19.38168,
+              "longitude": 72.81917
+            },
+            {
+              "latitude": 19.45946,
+              "longitude": 72.79984
+            }
+          ],
+          "distance_km": 33.71,
+          "estimated_time_minutes": 67.42,
+          "legs": [
+            {
+              "leg_index": 0,
+              "route_engine_mission_id": "MIS-39EB1902-A-LEG-0",
+              "source_type": "RESPONDER",
+              "source_id": "R006",
+              "destination_type": "WAREHOUSE",
+              "destination_id": "WH007",
+              "source_location": {
+                "latitude": 19.2315,
+                "longitude": 72.8542
+              },
+              "destination_location": {
+                "latitude": 19.2307,
+                "longitude": 72.8567
+              },
+              "distance_km": 1.0,
+              "estimated_time_minutes": 2.0,
+              "coordinates": [
+                {
+                  "latitude": 19.2315,
+                  "longitude": 72.8542
+                },
+                {
+                  "latitude": 19.23124,
+                  "longitude": 72.85503
+                },
+                {
+                  "latitude": 19.23097,
+                  "longitude": 72.85585
+                },
+                {
+                  "latitude": 19.2307,
+                  "longitude": 72.8567
+                }
+              ],
+              "encoded_polyline": "{cktBwit{Lr@eDt@cDt@iD",
+              "route_id": "candidate-route-primary",
+              "score": 2.68,
+              "road_condition_status": "UNKNOWN",
+              "road_condition_confidence": "UNKNOWN",
+              "matched_incidents": [],
+              "reasons": [
+                "No real-time road condition incidents detected along corridor (1.0 km). Route uncertainty calibrated to corridor length."
+              ],
+              "backup_routes": [
+                {
+                  "route_id": "candidate-route-bypass",
+                  "candidate_key": "L1::candidate-route-bypass::0",
+                  "selection_status": "FEASIBLE_ALTERNATIVE",
+                  "status": "FEASIBLE_ALTERNATIVE",
+                  "leg_index": 0,
+                  "leg_id": "L1",
+                  "origin_id": "R006",
+                  "origin_label": "R006",
+                  "destination_id": "WH007",
+                  "destination_label": "WH007",
+                  "distance_km": 1.15,
+                  "estimated_time_minutes": 2.37,
+                  "duration_min": 2.37,
+                  "eta_min": 2.37,
+                  "risk_score": 13.66,
+                  "rejection_reason": null,
+                  "encoded_polyline": "{cktBwit{Lfr@maAo`BdtBfr@kaA",
+                  "coordinates": [
+                    {
+                      "latitude": 19.2315,
+                      "longitude": 72.8542
+                    },
+                    {
+                      "latitude": 19.2233,
+                      "longitude": 72.86483
+                    },
+                    {
+                      "latitude": 19.2389,
+                      "longitude": 72.84608
+                    },
+                    {
+                      "latitude": 19.2307,
+                      "longitude": 72.8567
+                    }
+                  ]
+                }
+              ],
+              "rejected_routes": []
+            },
+            {
+              "leg_index": 1,
+              "route_engine_mission_id": "MIS-39EB1902-A-LEG-1",
+              "source_type": "WAREHOUSE",
+              "source_id": "WH007",
+              "destination_type": "DESTINATION",
+              "destination_id": "INCIDENT_DESTINATION",
+              "source_location": {
+                "latitude": 19.2307,
+                "longitude": 72.8567
+              },
+              "destination_location": {
+                "latitude": 19.459461,
+                "longitude": 72.799835
+              },
+              "distance_km": 32.71,
+              "estimated_time_minutes": 65.42,
+              "coordinates": [
+                {
+                  "latitude": 19.2307,
+                  "longitude": 72.8567
+                },
+                {
+                  "latitude": 19.30619,
+                  "longitude": 72.83793
+                },
+                {
+                  "latitude": 19.38168,
+                  "longitude": 72.81917
+                },
+                {
+                  "latitude": 19.45946,
+                  "longitude": 72.79984
+                }
+              ],
+              "encoded_polyline": "{~jtBkyt{LyvMhtByvMftBceNxwB",
+              "route_id": "candidate-route-primary",
+              "score": 15.11,
+              "road_condition_status": "UNKNOWN",
+              "road_condition_confidence": "UNKNOWN",
+              "matched_incidents": [],
+              "reasons": [
+                "No real-time road condition incidents detected along corridor (32.7 km). Route uncertainty calibrated to corridor length."
+              ],
+              "backup_routes": [
+                {
+                  "route_id": "candidate-route-bypass",
+                  "candidate_key": "L2::candidate-route-bypass::0",
+                  "selection_status": "FEASIBLE_ALTERNATIVE",
+                  "status": "FEASIBLE_ALTERNATIVE",
+                  "leg_index": 1,
+                  "leg_id": "L2",
+                  "origin_id": "WH007",
+                  "origin_label": "WH007",
+                  "destination_id": "INCIDENT_DESTINATION",
+                  "destination_label": "INCIDENT_DESTINATION",
+                  "distance_km": 37.61,
+                  "estimated_time_minutes": 77.2,
+                  "duration_min": 77.2,
+                  "eta_min": 77.2,
+                  "risk_score": 28.25,
+                  "rejection_reason": null,
+                  "encoded_polyline": "{~jtBkyt{LmrHjY{mXtmHmrHhY",
+                  "coordinates": [
+                    {
+                      "latitude": 19.2307,
+                      "longitude": 72.8567
+                    },
+                    {
+                      "latitude": 19.27989,
+                      "longitude": 72.85248
+                    },
+                    {
+                      "latitude": 19.41027,
+                      "longitude": 72.80405
+                    },
+                    {
+                      "latitude": 19.45946,
+                      "longitude": 72.79984
+                    }
+                  ]
+                }
+              ],
+              "rejected_routes": []
+            }
+          ],
+          "alternative_routes": [
+            {
+              "route_id": "candidate-route-bypass",
+              "candidate_key": "L1::candidate-route-bypass::0",
+              "selection_status": "FEASIBLE_ALTERNATIVE",
+              "status": "FEASIBLE_ALTERNATIVE",
+              "leg_index": 0,
+              "leg_id": "L1",
+              "origin_id": "R006",
+              "origin_label": "R006",
+              "destination_id": "WH007",
+              "destination_label": "WH007",
+              "distance_km": 1.15,
+              "estimated_time_minutes": 2.37,
+              "duration_min": 2.37,
+              "eta_min": 2.37,
+              "risk_score": 13.66,
+              "rejection_reason": null,
+              "encoded_polyline": "{cktBwit{Lfr@maAo`BdtBfr@kaA",
+              "coordinates": [
+                {
+                  "latitude": 19.2315,
+                  "longitude": 72.8542
+                },
+                {
+                  "latitude": 19.2233,
+                  "longitude": 72.86483
+                },
+                {
+                  "latitude": 19.2389,
+                  "longitude": 72.84608
+                },
+                {
+                  "latitude": 19.2307,
+                  "longitude": 72.8567
+                }
+              ]
+            },
+            {
+              "route_id": "candidate-route-bypass",
+              "candidate_key": "L2::candidate-route-bypass::0",
+              "selection_status": "FEASIBLE_ALTERNATIVE",
+              "status": "FEASIBLE_ALTERNATIVE",
+              "leg_index": 1,
+              "leg_id": "L2",
+              "origin_id": "WH007",
+              "origin_label": "WH007",
+              "destination_id": "INCIDENT_DESTINATION",
+              "destination_label": "INCIDENT_DESTINATION",
+              "distance_km": 37.61,
+              "estimated_time_minutes": 77.2,
+              "duration_min": 77.2,
+              "eta_min": 77.2,
+              "risk_score": 28.25,
+              "rejection_reason": null,
+              "encoded_polyline": "{~jtBkyt{LmrHjY{mXtmHmrHhY",
+              "coordinates": [
+                {
+                  "latitude": 19.2307,
+                  "longitude": 72.8567
+                },
+                {
+                  "latitude": 19.27989,
+                  "longitude": 72.85248
+                },
+                {
+                  "latitude": 19.41027,
+                  "longitude": 72.80405
+                },
+                {
+                  "latitude": 19.45946,
+                  "longitude": 72.79984
+                }
+              ]
+            }
+          ],
+          "rejected_routes": [],
+          "decision_reasons": [
+            "No real-time road condition incidents detected along corridor (1.0 km). Route uncertainty calibrated to corridor length.",
+            "No real-time road condition incidents detected along corridor (32.7 km). Route uncertainty calibrated to corridor length."
+          ],
+          "emergency_threshold_minutes": 150.0,
+          "emergency_threshold_exceeded": false,
+          "emergency_threshold_warning": null,
+          "eta_review_escalation": false
+        },
+        "message": "Successfully planned route across 2 leg(s)."
+      },
+      "error": null,
+      "phase": "TWO_PHASE_COORDINATED",
+      "parent_mission_id": null,
+      "sub_missions": [
+        {
+          "orchestration_id": "ORCH-B0CE8031-A",
+          "incident_id": "ENTRY-6b1c0b957a9a6a9875aad37a",
+          "status": "COMPLETED",
+          "fulfilment_status": "FULLY_FULFILLED",
+          "completed_stages": [
+            "REQUIREMENT",
+            "ALLOCATION",
+            "DEMAND_FULFILMENT",
+            "MISSION_CREATION",
+            "AGENT_ASSIGNMENT",
+            "ROUTE_ENGINE"
+          ],
+          "requirement": {
+            "incident_id": "ENTRY-6b1c0b957a9a6a9875aad37a",
+            "requirements": {
+              "first_aid_trauma": 2.0,
+              "heavy_machinery_debris_clearance": 1.0,
+              "emergency_medical_care": 1.0,
+              "search_and_rescue": 1.0
+            },
+            "selected_resource_ids": [],
+            "calculation_details": {}
+          },
+          "allocation": {
+            "allocation_id": "ALLOC-51BAB8AD",
+            "incident_id": "ENTRY-6b1c0b957a9a6a9875aad37a-A",
+            "required_resources": {
+              "first_aid_trauma": 2.0,
+              "heavy_machinery_debris_clearance": 1.0,
+              "emergency_medical_care": 1.0,
+              "search_and_rescue": 1.0
+            },
+            "warehouse_allocations": [
+              {
+                "warehouse_id": "WH007",
+                "supplies": {
+                  "first_aid_trauma": 2.0,
+                  "heavy_machinery_debris_clearance": 1.0,
+                  "emergency_medical_care": 1.0,
+                  "search_and_rescue": 1.0
+                }
+              }
+            ],
+            "allocated_resources": {
+              "first_aid_trauma": 2.0,
+              "heavy_machinery_debris_clearance": 1.0,
+              "emergency_medical_care": 1.0,
+              "search_and_rescue": 1.0
+            },
+            "remaining_shortage": {
+              "first_aid_trauma": 0.0,
+              "heavy_machinery_debris_clearance": 0.0,
+              "emergency_medical_care": 0.0,
+              "search_and_rescue": 0.0
+            },
+            "allocation_status": "FULLY_FULFILLED",
+            "normalized_priority": 0.75,
+            "overall_priority_score": 0.6833,
+            "final_priority_level": "HIGH"
+          },
+          "demand_fulfilment": {
+            "verification_id": "VERIFY-C614E101",
+            "incident_id": "ENTRY-6b1c0b957a9a6a9875aad37a-A",
+            "allocation_id": "ALLOC-51BAB8AD",
+            "fulfilment_status": "FULLY_FULFILLED",
+            "resource_status": {
+              "first_aid_trauma": {
+                "required": 2.0,
+                "allocated": 2.0,
+                "shortage": 0.0,
+                "status": "FULFILLED"
+              },
+              "heavy_machinery_debris_clearance": {
+                "required": 1.0,
+                "allocated": 1.0,
+                "shortage": 0.0,
+                "status": "FULFILLED"
+              },
+              "emergency_medical_care": {
+                "required": 1.0,
+                "allocated": 1.0,
+                "shortage": 0.0,
+                "status": "FULFILLED"
+              },
+              "search_and_rescue": {
+                "required": 1.0,
+                "allocated": 1.0,
+                "shortage": 0.0,
+                "status": "FULFILLED"
+              }
+            },
+            "total_shortage": {
+              "first_aid_trauma": 0.0,
+              "heavy_machinery_debris_clearance": 0.0,
+              "emergency_medical_care": 0.0,
+              "search_and_rescue": 0.0
+            }
+          },
+          "mission": {
+            "mission_id": "MIS-39EB1902-A",
+            "incident_id": "ENTRY-6b1c0b957a9a6a9875aad37a",
+            "destination": {
+              "latitude": 19.459461,
+              "longitude": 72.799835
+            },
+            "required_responder_types": [
+              "AMBULANCE",
+              "RESCUE_TRUCK"
+            ],
+            "risk_score": 0.6666666666666666,
+            "priority": "HIGH",
+            "resources": {
+              "first_aid_trauma": 2.0,
+              "heavy_machinery_debris_clearance": 1.0,
+              "emergency_medical_care": 1.0,
+              "search_and_rescue": 1.0
+            },
+            "pickup_sequence": [
+              {
+                "sequence": 1,
+                "type": "WAREHOUSE",
+                "warehouse_id": "WH007",
+                "supplies": {
+                  "first_aid_trauma": 2.0,
+                  "heavy_machinery_debris_clearance": 1.0,
+                  "emergency_medical_care": 1.0,
+                  "search_and_rescue": 1.0
+                }
+              },
+              {
+                "sequence": 2,
+                "type": "DESTINATION",
+                "warehouse_id": null,
+                "supplies": null
+              }
+            ],
+            "route": {
+              "status": "NOT_AVAILABLE",
+              "coordinates": [],
+              "distance_km": null,
+              "estimated_time_minutes": null,
+              "legs": [],
+              "alternative_routes": [],
+              "rejected_routes": [],
+              "decision_reasons": [],
+              "emergency_threshold_minutes": null,
+              "emergency_threshold_exceeded": false,
+              "emergency_threshold_warning": null,
+              "eta_review_escalation": false
+            },
+            "status": "CREATED",
+            "affected_population": 18,
+            "risk_indicators": [],
+            "incident_type": "landslide",
+            "phase": "IMMEDIATE_RESPONSE",
+            "parent_mission_id": "MIS-39EB1902"
+          },
+          "agent_assignment": {
+            "assignment_id": "ASSIGN-EAD3B4F9",
+            "mission_id": "MIS-39EB1902-A",
+            "responder_id": "R006",
+            "responder_type": "RESCUE_TRUCK",
+            "responder_location": {
+              "latitude": 19.2315,
+              "longitude": 72.8542
+            },
+            "target_warehouse_id": "WH007",
+            "target_warehouse_location": {
+              "latitude": 19.2307,
+              "longitude": 72.8567
+            },
+            "distance_to_warehouse_km": 0.277,
+            "assignment_status": "ASSIGNED"
+          },
+          "route": {
+            "status": "ROUTE_PLANNED",
+            "routing_inputs": {
+              "mission_id": "MIS-39EB1902-A",
+              "responder_id": "R006",
+              "responder_location": {
+                "latitude": 19.2315,
+                "longitude": 72.8542
+              },
+              "pickups": [
+                {
+                  "warehouse_id": "WH007",
+                  "location": {
+                    "latitude": 19.2307,
+                    "longitude": 72.8567
+                  }
+                }
+              ],
+              "destination": {
+                "latitude": 19.459461,
+                "longitude": 72.799835
+              },
+              "vehicle_type": "RESCUE_TRUCK",
+              "priority": "HIGH"
+            },
+            "route": {
+              "status": "AVAILABLE",
+              "coordinates": [
+                {
+                  "latitude": 19.2315,
+                  "longitude": 72.8542
+                },
+                {
+                  "latitude": 19.23124,
+                  "longitude": 72.85503
+                },
+                {
+                  "latitude": 19.23097,
+                  "longitude": 72.85585
+                },
+                {
+                  "latitude": 19.2307,
+                  "longitude": 72.8567
+                },
+                {
+                  "latitude": 19.30619,
+                  "longitude": 72.83793
+                },
+                {
+                  "latitude": 19.38168,
+                  "longitude": 72.81917
+                },
+                {
+                  "latitude": 19.45946,
+                  "longitude": 72.79984
+                }
+              ],
+              "distance_km": 33.71,
+              "estimated_time_minutes": 67.42,
+              "legs": [
+                {
+                  "leg_index": 0,
+                  "route_engine_mission_id": "MIS-39EB1902-A-LEG-0",
+                  "source_type": "RESPONDER",
+                  "source_id": "R006",
+                  "destination_type": "WAREHOUSE",
+                  "destination_id": "WH007",
+                  "source_location": {
+                    "latitude": 19.2315,
+                    "longitude": 72.8542
+                  },
+                  "destination_location": {
+                    "latitude": 19.2307,
+                    "longitude": 72.8567
+                  },
+                  "distance_km": 1.0,
+                  "estimated_time_minutes": 2.0,
+                  "coordinates": [
+                    {
+                      "latitude": 19.2315,
+                      "longitude": 72.8542
+                    },
+                    {
+                      "latitude": 19.23124,
+                      "longitude": 72.85503
+                    },
+                    {
+                      "latitude": 19.23097,
+                      "longitude": 72.85585
+                    },
+                    {
+                      "latitude": 19.2307,
+                      "longitude": 72.8567
+                    }
+                  ],
+                  "encoded_polyline": "{cktBwit{Lr@eDt@cDt@iD",
+                  "route_id": "candidate-route-primary",
+                  "score": 2.68,
+                  "road_condition_status": "UNKNOWN",
+                  "road_condition_confidence": "UNKNOWN",
+                  "matched_incidents": [],
+                  "reasons": [
+                    "No real-time road condition incidents detected along corridor (1.0 km). Route uncertainty calibrated to corridor length."
+                  ],
+                  "backup_routes": [
+                    {
+                      "route_id": "candidate-route-bypass",
+                      "candidate_key": "L1::candidate-route-bypass::0",
+                      "selection_status": "FEASIBLE_ALTERNATIVE",
+                      "status": "FEASIBLE_ALTERNATIVE",
+                      "leg_index": 0,
+                      "leg_id": "L1",
+                      "origin_id": "R006",
+                      "origin_label": "R006",
+                      "destination_id": "WH007",
+                      "destination_label": "WH007",
+                      "distance_km": 1.15,
+                      "estimated_time_minutes": 2.37,
+                      "duration_min": 2.37,
+                      "eta_min": 2.37,
+                      "risk_score": 13.66,
+                      "rejection_reason": null,
+                      "encoded_polyline": "{cktBwit{Lfr@maAo`BdtBfr@kaA",
+                      "coordinates": [
+                        {
+                          "latitude": 19.2315,
+                          "longitude": 72.8542
+                        },
+                        {
+                          "latitude": 19.2233,
+                          "longitude": 72.86483
+                        },
+                        {
+                          "latitude": 19.2389,
+                          "longitude": 72.84608
+                        },
+                        {
+                          "latitude": 19.2307,
+                          "longitude": 72.8567
+                        }
+                      ]
+                    }
+                  ],
+                  "rejected_routes": []
+                },
+                {
+                  "leg_index": 1,
+                  "route_engine_mission_id": "MIS-39EB1902-A-LEG-1",
+                  "source_type": "WAREHOUSE",
+                  "source_id": "WH007",
+                  "destination_type": "DESTINATION",
+                  "destination_id": "INCIDENT_DESTINATION",
+                  "source_location": {
+                    "latitude": 19.2307,
+                    "longitude": 72.8567
+                  },
+                  "destination_location": {
+                    "latitude": 19.459461,
+                    "longitude": 72.799835
+                  },
+                  "distance_km": 32.71,
+                  "estimated_time_minutes": 65.42,
+                  "coordinates": [
+                    {
+                      "latitude": 19.2307,
+                      "longitude": 72.8567
+                    },
+                    {
+                      "latitude": 19.30619,
+                      "longitude": 72.83793
+                    },
+                    {
+                      "latitude": 19.38168,
+                      "longitude": 72.81917
+                    },
+                    {
+                      "latitude": 19.45946,
+                      "longitude": 72.79984
+                    }
+                  ],
+                  "encoded_polyline": "{~jtBkyt{LyvMhtByvMftBceNxwB",
+                  "route_id": "candidate-route-primary",
+                  "score": 15.11,
+                  "road_condition_status": "UNKNOWN",
+                  "road_condition_confidence": "UNKNOWN",
+                  "matched_incidents": [],
+                  "reasons": [
+                    "No real-time road condition incidents detected along corridor (32.7 km). Route uncertainty calibrated to corridor length."
+                  ],
+                  "backup_routes": [
+                    {
+                      "route_id": "candidate-route-bypass",
+                      "candidate_key": "L2::candidate-route-bypass::0",
+                      "selection_status": "FEASIBLE_ALTERNATIVE",
+                      "status": "FEASIBLE_ALTERNATIVE",
+                      "leg_index": 1,
+                      "leg_id": "L2",
+                      "origin_id": "WH007",
+                      "origin_label": "WH007",
+                      "destination_id": "INCIDENT_DESTINATION",
+                      "destination_label": "INCIDENT_DESTINATION",
+                      "distance_km": 37.61,
+                      "estimated_time_minutes": 77.2,
+                      "duration_min": 77.2,
+                      "eta_min": 77.2,
+                      "risk_score": 28.25,
+                      "rejection_reason": null,
+                      "encoded_polyline": "{~jtBkyt{LmrHjY{mXtmHmrHhY",
+                      "coordinates": [
+                        {
+                          "latitude": 19.2307,
+                          "longitude": 72.8567
+                        },
+                        {
+                          "latitude": 19.27989,
+                          "longitude": 72.85248
+                        },
+                        {
+                          "latitude": 19.41027,
+                          "longitude": 72.80405
+                        },
+                        {
+                          "latitude": 19.45946,
+                          "longitude": 72.79984
+                        }
+                      ]
+                    }
+                  ],
+                  "rejected_routes": []
+                }
+              ],
+              "alternative_routes": [
+                {
+                  "route_id": "candidate-route-bypass",
+                  "candidate_key": "L1::candidate-route-bypass::0",
+                  "selection_status": "FEASIBLE_ALTERNATIVE",
+                  "status": "FEASIBLE_ALTERNATIVE",
+                  "leg_index": 0,
+                  "leg_id": "L1",
+                  "origin_id": "R006",
+                  "origin_label": "R006",
+                  "destination_id": "WH007",
+                  "destination_label": "WH007",
+                  "distance_km": 1.15,
+                  "estimated_time_minutes": 2.37,
+                  "duration_min": 2.37,
+                  "eta_min": 2.37,
+                  "risk_score": 13.66,
+                  "rejection_reason": null,
+                  "encoded_polyline": "{cktBwit{Lfr@maAo`BdtBfr@kaA",
+                  "coordinates": [
+                    {
+                      "latitude": 19.2315,
+                      "longitude": 72.8542
+                    },
+                    {
+                      "latitude": 19.2233,
+                      "longitude": 72.86483
+                    },
+                    {
+                      "latitude": 19.2389,
+                      "longitude": 72.84608
+                    },
+                    {
+                      "latitude": 19.2307,
+                      "longitude": 72.8567
+                    }
+                  ]
+                },
+                {
+                  "route_id": "candidate-route-bypass",
+                  "candidate_key": "L2::candidate-route-bypass::0",
+                  "selection_status": "FEASIBLE_ALTERNATIVE",
+                  "status": "FEASIBLE_ALTERNATIVE",
+                  "leg_index": 1,
+                  "leg_id": "L2",
+                  "origin_id": "WH007",
+                  "origin_label": "WH007",
+                  "destination_id": "INCIDENT_DESTINATION",
+                  "destination_label": "INCIDENT_DESTINATION",
+                  "distance_km": 37.61,
+                  "estimated_time_minutes": 77.2,
+                  "duration_min": 77.2,
+                  "eta_min": 77.2,
+                  "risk_score": 28.25,
+                  "rejection_reason": null,
+                  "encoded_polyline": "{~jtBkyt{LmrHjY{mXtmHmrHhY",
+                  "coordinates": [
+                    {
+                      "latitude": 19.2307,
+                      "longitude": 72.8567
+                    },
+                    {
+                      "latitude": 19.27989,
+                      "longitude": 72.85248
+                    },
+                    {
+                      "latitude": 19.41027,
+                      "longitude": 72.80405
+                    },
+                    {
+                      "latitude": 19.45946,
+                      "longitude": 72.79984
+                    }
+                  ]
+                }
+              ],
+              "rejected_routes": [],
+              "decision_reasons": [
+                "No real-time road condition incidents detected along corridor (1.0 km). Route uncertainty calibrated to corridor length.",
+                "No real-time road condition incidents detected along corridor (32.7 km). Route uncertainty calibrated to corridor length."
+              ],
+              "emergency_threshold_minutes": 150.0,
+              "emergency_threshold_exceeded": false,
+              "emergency_threshold_warning": null,
+              "eta_review_escalation": false
+            },
+            "message": "Successfully planned route across 2 leg(s)."
+          },
+          "error": null,
+          "phase": "IMMEDIATE_RESPONSE",
+          "parent_mission_id": "MIS-39EB1902",
+          "sub_missions": [],
+          "resource_provenance": {},
+          "retrieved_documents": []
+        },
+        {
+          "orchestration_id": "ORCH-C32DCA1B-B",
+          "incident_id": "ENTRY-6b1c0b957a9a6a9875aad37a",
+          "status": "COMPLETED",
+          "fulfilment_status": "FULLY_FULFILLED",
+          "completed_stages": [
+            "REQUIREMENT",
+            "ALLOCATION",
+            "DEMAND_FULFILMENT",
+            "MISSION_CREATION",
+            "AGENT_ASSIGNMENT",
+            "ROUTE_ENGINE"
+          ],
+          "requirement": {
+            "incident_id": "ENTRY-6b1c0b957a9a6a9875aad37a",
+            "requirements": {
+              "medicines_medical_supplies": 2.0
+            },
+            "selected_resource_ids": [],
+            "calculation_details": {}
+          },
+          "allocation": {
+            "allocation_id": "ALLOC-FD1A4B94",
+            "incident_id": "ENTRY-6b1c0b957a9a6a9875aad37a-B",
+            "required_resources": {
+              "medicines_medical_supplies": 2.0
+            },
+            "warehouse_allocations": [
+              {
+                "warehouse_id": "WH007",
+                "supplies": {
+                  "medicines_medical_supplies": 2.0
+                }
+              }
+            ],
+            "allocated_resources": {
+              "medicines_medical_supplies": 2.0
+            },
+            "remaining_shortage": {
+              "medicines_medical_supplies": 0.0
+            },
+            "allocation_status": "FULLY_FULFILLED",
+            "normalized_priority": 0.75,
+            "overall_priority_score": 0.6833,
+            "final_priority_level": "HIGH"
+          },
+          "demand_fulfilment": {
+            "verification_id": "VERIFY-FC0844DD",
+            "incident_id": "ENTRY-6b1c0b957a9a6a9875aad37a-B",
+            "allocation_id": "ALLOC-FD1A4B94",
+            "fulfilment_status": "FULLY_FULFILLED",
+            "resource_status": {
+              "medicines_medical_supplies": {
+                "required": 2.0,
+                "allocated": 2.0,
+                "shortage": 0.0,
+                "status": "FULFILLED"
+              }
+            },
+            "total_shortage": {
+              "medicines_medical_supplies": 0.0
+            }
+          },
+          "mission": {
+            "mission_id": "MIS-39EB1902-B",
+            "incident_id": "ENTRY-6b1c0b957a9a6a9875aad37a",
+            "destination": {
+              "latitude": 19.459461,
+              "longitude": 72.799835
+            },
+            "required_responder_types": [
+              "AMBULANCE",
+              "RESCUE_TRUCK"
+            ],
+            "risk_score": 0.6666666666666666,
+            "priority": "HIGH",
+            "resources": {
+              "medicines_medical_supplies": 2.0
+            },
+            "pickup_sequence": [
+              {
+                "sequence": 1,
+                "type": "WAREHOUSE",
+                "warehouse_id": "WH007",
+                "supplies": {
+                  "medicines_medical_supplies": 2.0
+                }
+              },
+              {
+                "sequence": 2,
+                "type": "DESTINATION",
+                "warehouse_id": null,
+                "supplies": null
+              }
+            ],
+            "route": {
+              "status": "NOT_AVAILABLE",
+              "coordinates": [],
+              "distance_km": null,
+              "estimated_time_minutes": null,
+              "legs": [],
+              "alternative_routes": [],
+              "rejected_routes": [],
+              "decision_reasons": [],
+              "emergency_threshold_minutes": null,
+              "emergency_threshold_exceeded": false,
+              "emergency_threshold_warning": null,
+              "eta_review_escalation": false
+            },
+            "status": "CREATED",
+            "affected_population": 18,
+            "risk_indicators": [],
+            "incident_type": "landslide",
+            "phase": "FOLLOW_UP_LOGISTICS",
+            "parent_mission_id": "MIS-39EB1902"
+          },
+          "agent_assignment": {
+            "assignment_id": "ASSIGN-E5A39CDB",
+            "mission_id": "MIS-39EB1902-B",
+            "responder_id": "R007",
+            "responder_type": "AMBULANCE",
+            "responder_location": {
+              "latitude": 19.2288,
+              "longitude": 72.8591
+            },
+            "target_warehouse_id": "WH007",
+            "target_warehouse_location": {
+              "latitude": 19.2307,
+              "longitude": 72.8567
+            },
+            "distance_to_warehouse_km": 0.329,
+            "assignment_status": "ASSIGNED"
+          },
+          "route": {
+            "status": "ROUTE_PLANNED",
+            "routing_inputs": {
+              "mission_id": "MIS-39EB1902-B",
+              "responder_id": "R007",
+              "responder_location": {
+                "latitude": 19.2288,
+                "longitude": 72.8591
+              },
+              "pickups": [
+                {
+                  "warehouse_id": "WH007",
+                  "location": {
+                    "latitude": 19.2307,
+                    "longitude": 72.8567
+                  }
+                }
+              ],
+              "destination": {
+                "latitude": 19.459461,
+                "longitude": 72.799835
+              },
+              "vehicle_type": "AMBULANCE",
+              "priority": "HIGH"
+            },
+            "route": {
+              "status": "AVAILABLE",
+              "coordinates": [
+                {
+                  "latitude": 19.2288,
+                  "longitude": 72.8591
+                },
+                {
+                  "latitude": 19.22943,
+                  "longitude": 72.85831
+                },
+                {
+                  "latitude": 19.23005,
+                  "longitude": 72.85752
+                },
+                {
+                  "latitude": 19.2307,
+                  "longitude": 72.8567
+                },
+                {
+                  "latitude": 19.30619,
+                  "longitude": 72.83793
+                },
+                {
+                  "latitude": 19.38168,
+                  "longitude": 72.81917
+                },
+                {
+                  "latitude": 19.45946,
+                  "longitude": 72.79984
+                }
+              ],
+              "distance_km": 33.71,
+              "estimated_time_minutes": 67.42,
+              "legs": [
+                {
+                  "leg_index": 0,
+                  "route_engine_mission_id": "MIS-39EB1902-B-LEG-0",
+                  "source_type": "RESPONDER",
+                  "source_id": "R007",
+                  "destination_type": "WAREHOUSE",
+                  "destination_id": "WH007",
+                  "source_location": {
+                    "latitude": 19.2288,
+                    "longitude": 72.8591
+                  },
+                  "destination_location": {
+                    "latitude": 19.2307,
+                    "longitude": 72.8567
+                  },
+                  "distance_km": 1.0,
+                  "estimated_time_minutes": 2.0,
+                  "coordinates": [
+                    {
+                      "latitude": 19.2288,
+                      "longitude": 72.8591
+                    },
+                    {
+                      "latitude": 19.22943,
+                      "longitude": 72.85831
+                    },
+                    {
+                      "latitude": 19.23005,
+                      "longitude": 72.85752
+                    },
+                    {
+                      "latitude": 19.2307,
+                      "longitude": 72.8567
+                    }
+                  ],
+                  "encoded_polyline": "_sjtBkhu{L}B|C{B|CaCbD",
+                  "route_id": "candidate-route-primary",
+                  "score": 1.99,
+                  "road_condition_status": "UNKNOWN",
+                  "road_condition_confidence": "UNKNOWN",
+                  "matched_incidents": [],
+                  "reasons": [
+                    "No real-time road condition incidents detected along corridor (1.0 km). Route uncertainty calibrated to corridor length."
+                  ],
+                  "backup_routes": [
+                    {
+                      "route_id": "candidate-route-bypass",
+                      "candidate_key": "L1::candidate-route-bypass::0",
+                      "selection_status": "FEASIBLE_ALTERNATIVE",
+                      "status": "FEASIBLE_ALTERNATIVE",
+                      "leg_index": 0,
+                      "leg_id": "L1",
+                      "origin_id": "R007",
+                      "origin_label": "R007",
+                      "destination_id": "WH007",
+                      "destination_label": "WH007",
+                      "distance_km": 1.15,
+                      "estimated_time_minutes": 2.37,
+                      "duration_min": 2.37,
+                      "eta_min": 2.37,
+                      "risk_score": 16.8,
+                      "rejection_reason": null,
+                      "encoded_polyline": "_sjtBkhu{L~m@wy@{hBncC~m@wy@",
+                      "coordinates": [
+                        {
+                          "latitude": 19.2288,
+                          "longitude": 72.8591
+                        },
+                        {
+                          "latitude": 19.22128,
+                          "longitude": 72.8685
+                        },
+                        {
+                          "latitude": 19.23822,
+                          "longitude": 72.8473
+                        },
+                        {
+                          "latitude": 19.2307,
+                          "longitude": 72.8567
+                        }
+                      ]
+                    }
+                  ],
+                  "rejected_routes": []
+                },
+                {
+                  "leg_index": 1,
+                  "route_engine_mission_id": "MIS-39EB1902-B-LEG-1",
+                  "source_type": "WAREHOUSE",
+                  "source_id": "WH007",
+                  "destination_type": "DESTINATION",
+                  "destination_id": "INCIDENT_DESTINATION",
+                  "source_location": {
+                    "latitude": 19.2307,
+                    "longitude": 72.8567
+                  },
+                  "destination_location": {
+                    "latitude": 19.459461,
+                    "longitude": 72.799835
+                  },
+                  "distance_km": 32.71,
+                  "estimated_time_minutes": 65.42,
+                  "coordinates": [
+                    {
+                      "latitude": 19.2307,
+                      "longitude": 72.8567
+                    },
+                    {
+                      "latitude": 19.30619,
+                      "longitude": 72.83793
+                    },
+                    {
+                      "latitude": 19.38168,
+                      "longitude": 72.81917
+                    },
+                    {
+                      "latitude": 19.45946,
+                      "longitude": 72.79984
+                    }
+                  ],
+                  "encoded_polyline": "{~jtBkyt{LyvMhtByvMftBceNxwB",
+                  "route_id": "candidate-route-primary",
+                  "score": 16.21,
+                  "road_condition_status": "UNKNOWN",
+                  "road_condition_confidence": "UNKNOWN",
+                  "matched_incidents": [],
+                  "reasons": [
+                    "No real-time road condition incidents detected along corridor (32.7 km). Route uncertainty calibrated to corridor length."
+                  ],
+                  "backup_routes": [
+                    {
+                      "route_id": "candidate-route-bypass",
+                      "candidate_key": "L2::candidate-route-bypass::0",
+                      "selection_status": "FEASIBLE_ALTERNATIVE",
+                      "status": "FEASIBLE_ALTERNATIVE",
+                      "leg_index": 1,
+                      "leg_id": "L2",
+                      "origin_id": "WH007",
+                      "origin_label": "WH007",
+                      "destination_id": "INCIDENT_DESTINATION",
+                      "destination_label": "INCIDENT_DESTINATION",
+                      "distance_km": 37.61,
+                      "estimated_time_minutes": 77.2,
+                      "duration_min": 77.2,
+                      "eta_min": 77.2,
+                      "risk_score": 33.54,
+                      "rejection_reason": null,
+                      "encoded_polyline": "{~jtBkyt{LmrHjY{mXtmHmrHhY",
+                      "coordinates": [
+                        {
+                          "latitude": 19.2307,
+                          "longitude": 72.8567
+                        },
+                        {
+                          "latitude": 19.27989,
+                          "longitude": 72.85248
+                        },
+                        {
+                          "latitude": 19.41027,
+                          "longitude": 72.80405
+                        },
+                        {
+                          "latitude": 19.45946,
+                          "longitude": 72.79984
+                        }
+                      ]
+                    }
+                  ],
+                  "rejected_routes": []
+                }
+              ],
+              "alternative_routes": [
+                {
+                  "route_id": "candidate-route-bypass",
+                  "candidate_key": "L1::candidate-route-bypass::0",
+                  "selection_status": "FEASIBLE_ALTERNATIVE",
+                  "status": "FEASIBLE_ALTERNATIVE",
+                  "leg_index": 0,
+                  "leg_id": "L1",
+                  "origin_id": "R007",
+                  "origin_label": "R007",
+                  "destination_id": "WH007",
+                  "destination_label": "WH007",
+                  "distance_km": 1.15,
+                  "estimated_time_minutes": 2.37,
+                  "duration_min": 2.37,
+                  "eta_min": 2.37,
+                  "risk_score": 16.8,
+                  "rejection_reason": null,
+                  "encoded_polyline": "_sjtBkhu{L~m@wy@{hBncC~m@wy@",
+                  "coordinates": [
+                    {
+                      "latitude": 19.2288,
+                      "longitude": 72.8591
+                    },
+                    {
+                      "latitude": 19.22128,
+                      "longitude": 72.8685
+                    },
+                    {
+                      "latitude": 19.23822,
+                      "longitude": 72.8473
+                    },
+                    {
+                      "latitude": 19.2307,
+                      "longitude": 72.8567
+                    }
+                  ]
+                },
+                {
+                  "route_id": "candidate-route-bypass",
+                  "candidate_key": "L2::candidate-route-bypass::0",
+                  "selection_status": "FEASIBLE_ALTERNATIVE",
+                  "status": "FEASIBLE_ALTERNATIVE",
+                  "leg_index": 1,
+                  "leg_id": "L2",
+                  "origin_id": "WH007",
+                  "origin_label": "WH007",
+                  "destination_id": "INCIDENT_DESTINATION",
+                  "destination_label": "INCIDENT_DESTINATION",
+                  "distance_km": 37.61,
+                  "estimated_time_minutes": 77.2,
+                  "duration_min": 77.2,
+                  "eta_min": 77.2,
+                  "risk_score": 33.54,
+                  "rejection_reason": null,
+                  "encoded_polyline": "{~jtBkyt{LmrHjY{mXtmHmrHhY",
+                  "coordinates": [
+                    {
+                      "latitude": 19.2307,
+                      "longitude": 72.8567
+                    },
+                    {
+                      "latitude": 19.27989,
+                      "longitude": 72.85248
+                    },
+                    {
+                      "latitude": 19.41027,
+                      "longitude": 72.80405
+                    },
+                    {
+                      "latitude": 19.45946,
+                      "longitude": 72.79984
+                    }
+                  ]
+                }
+              ],
+              "rejected_routes": [],
+              "decision_reasons": [
+                "No real-time road condition incidents detected along corridor (1.0 km). Route uncertainty calibrated to corridor length.",
+                "No real-time road condition incidents detected along corridor (32.7 km). Route uncertainty calibrated to corridor length."
+              ],
+              "emergency_threshold_minutes": null,
+              "emergency_threshold_exceeded": false,
+              "emergency_threshold_warning": null,
+              "eta_review_escalation": false
+            },
+            "message": "Successfully planned route across 2 leg(s)."
+          },
+          "error": null,
+          "phase": "FOLLOW_UP_LOGISTICS",
+          "parent_mission_id": "MIS-39EB1902",
+          "sub_missions": [],
+          "resource_provenance": {},
+          "retrieved_documents": []
+        }
+      ],
+      "resource_provenance": {
+        "emergency_medical_care": [
+          {
+            "document_title": "First Aid, Trauma Kits, Emergency Medical Teams, and Dead Body Management SOP",
+            "excerpt": "Section 4: Tactical Playbooks \u2014 Best Ways to Use first_aid_trauma,\nemergency_medical_care, medicines_medical_supplies, dead_body_management\nAcross Scenarios\nField conditions during Indian monsoon floods, dense urban collapses, hill landslides, and coastal cyclones require\ndynamic adaptation. Apply the scenario-specific tactical playbooks below to maximize life-safety impact:\n4.x Scenario Playbook \u2014 Structural Collapse Crush-Syndrome & Trauma\nInitiate IV fluid resuscitation and tourniquet/splint stabilization immediately upon limb release from rubble; evacuate\nRed-tag casualties first.\n4.x Scenario Playbook \u2014 Urban Fire & Industrial Blast\nEstablish upwind triage area; treat airway burns/smoke inhalation with oxygen and sterile burn dressings.\n4.x Scenario Playbook \u2014 Mass Casualty Mortuary Surge\nSet up screened temporary mortuary away from survivor sightlines; log photographs, tags, and personal effects\nbefore handover.\n4.5 Vulnerable-Population Priority Protocol\nAcross all scenarios, field teams must prioritize: (1) trapped or acutely injured casualties, (2) pregnant/lactating\nwomen and infants, (3) elderly and persons with disabilities (NDMA Disability-Inclusive DRR 2019), and (4)\nchronic-care patients requiring uninterrupted medication or power-dependent medical support.",
+            "highlighted_snippet": "4.5 Vulnerable-Population Priority Protocol\nAcross all scenarios, field teams must prioritize: (1) trapped or acutely injured casualties, (2) pregnant/lactating\nwomen and infants, (3) elderly and persons with disabilities (NDMA Disability-Inclusive DRR 2019), and (4)\nchronic-care patients requiring uninterrupted medication or power-dependent medical support.",
+            "official_citation": "Operations execute under the NDMA Incident Response System (IRS): the District Incident Commander (IC) | Oct 2024 Guidelines). In urban jurisdictions, Urban Disaster Management Authorities (UDMAs constituted under the | Disaster Management Amendment Act, 2025) coordinate municipal utilities, DISCOM ",
+            "page_number": 7,
+            "pdf_filename": "11_first_aid_trauma_and_mass_casualty.pdf",
+            "pdf_url": "http://127.0.0.1:5001/rag/documents/11_first_aid_trauma_and_mass_casualty.pdf#page=7",
+            "section_title": "Section 4: Tactical Playbooks \u2014 Best Ways to Use first_aid_trauma,",
+            "similarity_score": 0.2732,
+            "vector_store": "chromadb:resource_manuals_v1"
+          }
+        ],
+        "first_aid_trauma": [
+          {
+            "document_title": "First Aid, Trauma Kits, Emergency Medical Teams, and Dead Body Management SOP",
+            "excerpt": "Section 4: Tactical Playbooks \u2014 Best Ways to Use first_aid_trauma,\nemergency_medical_care, medicines_medical_supplies, dead_body_management\nAcross Scenarios\nField conditions during Indian monsoon floods, dense urban collapses, hill landslides, and coastal cyclones require\ndynamic adaptation. Apply the scenario-specific tactical playbooks below to maximize life-safety impact:\n4.x Scenario Playbook \u2014 Structural Collapse Crush-Syndrome & Trauma\nInitiate IV fluid resuscitation and tourniquet/splint stabilization immediately upon limb release from rubble; evacuate\nRed-tag casualties first.\n4.x Scenario Playbook \u2014 Urban Fire & Industrial Blast\nEstablish upwind triage area; treat airway burns/smoke inhalation with oxygen and sterile burn dressings.\n4.x Scenario Playbook \u2014 Mass Casualty Mortuary Surge\nSet up screened temporary mortuary away from survivor sightlines; log photographs, tags, and personal effects\nbefore handover.\n4.5 Vulnerable-Population Priority Protocol\nAcross all scenarios, field teams must prioritize: (1) trapped or acutely injured casualties, (2) pregnant/lactating\nwomen and infants, (3) elderly and persons with disabilities (NDMA Disability-Inclusive DRR 2019), and (4)\nchronic-care patients requiring uninterrupted medication or power-dependent medical support.",
+            "highlighted_snippet": "4.5 Vulnerable-Population Priority Protocol\nAcross all scenarios, field teams must prioritize: (1) trapped or acutely injured casualties, (2) pregnant/lactating\nwomen and infants, (3) elderly and persons with disabilities (NDMA Disability-Inclusive DRR 2019), and (4)\nchronic-care patients requiring uninterrupted medication or power-dependent medical support.",
+            "official_citation": "Operations execute under the NDMA Incident Response System (IRS): the District Incident Commander (IC) | Oct 2024 Guidelines). In urban jurisdictions, Urban Disaster Management Authorities (UDMAs constituted under the | Disaster Management Amendment Act, 2025) coordinate municipal utilities, DISCOM ",
+            "page_number": 7,
+            "pdf_filename": "11_first_aid_trauma_and_mass_casualty.pdf",
+            "pdf_url": "http://127.0.0.1:5001/rag/documents/11_first_aid_trauma_and_mass_casualty.pdf#page=7",
+            "section_title": "Section 4: Tactical Playbooks \u2014 Best Ways to Use first_aid_trauma,",
+            "similarity_score": 0.2732,
+            "vector_store": "chromadb:resource_manuals_v1"
+          }
+        ],
+        "heavy_machinery_debris_clearance": [
+          {
+            "document_title": "Urban Search & Rescue (USAR), Extrication Tools, and Heavy Debris Clearance SOP",
+            "excerpt": "Section 4: Tactical Playbooks \u2014 Best Ways to Use search_and_rescue, tools_equipment,\nheavy_machinery_debris_clearance Across Scenarios\nField conditions during Indian monsoon floods, dense urban collapses, hill landslides, and coastal cyclones require\ndynamic adaptation. Apply the scenario-specific tactical playbooks below to maximize life-safety impact:\n4.x Scenario Playbook \u2014 Multi-Storey RCC Building Collapse\nEstablish 3-zone cordon (Hot/Warm/Cold); run acoustic listening & canine search before any slab cutting; shore\nvoids with timber/hydraulic struts.\n4.x Scenario Playbook \u2014 Narrow Urban Alley / Chawl Collapse\nStage heavy excavators at main road; hand-carry hydraulic spreaders, rotary cutters, and portable generators into\nnarrow lanes.\n4.x Scenario Playbook \u2014 Landslide Highway Blockage\nDeploy excavators/loaders from stable rock side only after geotechnical spotter checks for secondary slope slip;\nopen single ambulance lane first.\n4.x Scenario Playbook \u2014 Cyclone Fallen Trees & Utility Poles\nCoordinate DISCOM power cut first; clear fallen trees with chainsaws/winches to restore hospital and fire-tender\naccess.\n4.5 Vulnerable-Population Priority Protocol\nAcross all scenarios, field teams must prioritize: (1) trapped or acutely injured casualties, (2) pregnant/lactating\nwomen and infants, (3) elderly and persons with disabilities (NDMA Disability-Inclusive DRR 2019), and (4)\nchronic-care patients requiring uninterrupted medication or power-dependent medical support.",
+            "highlighted_snippet": "4.5 Vulnerable-Population Priority Protocol\nAcross all scenarios, field teams must prioritize: (1) trapped or acutely injured casualties, (2) pregnant/lactating\nwomen and infants, (3) elderly and persons with disabilities (NDMA Disability-Inclusive DRR 2019), and (4)\nchronic-care patients requiring uninterrupted medication or power-dependent medical support.",
+            "official_citation": "Operations execute under the NDMA Incident Response System (IRS): the District Incident Commander (IC) | Oct 2024 Guidelines). In urban jurisdictions, Urban Disaster Management Authorities (UDMAs constituted under the | Disaster Management Amendment Act, 2025) coordinate municipal utilities, DISCOM ",
+            "page_number": 6,
+            "pdf_filename": "05_structural_rescue_tools_and_debris.pdf",
+            "pdf_url": "http://127.0.0.1:5001/rag/documents/05_structural_rescue_tools_and_debris.pdf#page=6",
+            "section_title": "Section 4: Tactical Playbooks \u2014 Best Ways to Use search_and_rescue, tools_equipment,",
+            "similarity_score": 0.2929,
+            "vector_store": "chromadb:resource_manuals_v1"
+          }
+        ],
+        "medicines_medical_supplies": [
+          {
+            "document_title": "First Aid, Trauma Kits, Emergency Medical Teams, and Dead Body Management SOP",
+            "excerpt": "Section 4: Tactical Playbooks \u2014 Best Ways to Use first_aid_trauma,\nemergency_medical_care, medicines_medical_supplies, dead_body_management\nAcross Scenarios\nField conditions during Indian monsoon floods, dense urban collapses, hill landslides, and coastal cyclones require\ndynamic adaptation. Apply the scenario-specific tactical playbooks below to maximize life-safety impact:\n4.x Scenario Playbook \u2014 Structural Collapse Crush-Syndrome & Trauma\nInitiate IV fluid resuscitation and tourniquet/splint stabilization immediately upon limb release from rubble; evacuate\nRed-tag casualties first.\n4.x Scenario Playbook \u2014 Urban Fire & Industrial Blast\nEstablish upwind triage area; treat airway burns/smoke inhalation with oxygen and sterile burn dressings.\n4.x Scenario Playbook \u2014 Mass Casualty Mortuary Surge\nSet up screened temporary mortuary away from survivor sightlines; log photographs, tags, and personal effects\nbefore handover.\n4.5 Vulnerable-Population Priority Protocol\nAcross all scenarios, field teams must prioritize: (1) trapped or acutely injured casualties, (2) pregnant/lactating\nwomen and infants, (3) elderly and persons with disabilities (NDMA Disability-Inclusive DRR 2019), and (4)\nchronic-care patients requiring uninterrupted medication or power-dependent medical support.",
+            "highlighted_snippet": "4.5 Vulnerable-Population Priority Protocol\nAcross all scenarios, field teams must prioritize: (1) trapped or acutely injured casualties, (2) pregnant/lactating\nwomen and infants, (3) elderly and persons with disabilities (NDMA Disability-Inclusive DRR 2019), and (4)\nchronic-care patients requiring uninterrupted medication or power-dependent medical support.",
+            "official_citation": "Operations execute under the NDMA Incident Response System (IRS): the District Incident Commander (IC) | Oct 2024 Guidelines). In urban jurisdictions, Urban Disaster Management Authorities (UDMAs constituted under the | Disaster Management Amendment Act, 2025) coordinate municipal utilities, DISCOM ",
+            "page_number": 7,
+            "pdf_filename": "11_first_aid_trauma_and_mass_casualty.pdf",
+            "pdf_url": "http://127.0.0.1:5001/rag/documents/11_first_aid_trauma_and_mass_casualty.pdf#page=7",
+            "section_title": "Section 4: Tactical Playbooks \u2014 Best Ways to Use first_aid_trauma,",
+            "similarity_score": 0.2732,
+            "vector_store": "chromadb:resource_manuals_v1"
+          }
+        ],
+        "search_and_rescue": [
+          {
+            "document_title": "Urban Search & Rescue (USAR), Extrication Tools, and Heavy Debris Clearance SOP",
+            "excerpt": "Section 4: Tactical Playbooks \u2014 Best Ways to Use search_and_rescue, tools_equipment,\nheavy_machinery_debris_clearance Across Scenarios\nField conditions during Indian monsoon floods, dense urban collapses, hill landslides, and coastal cyclones require\ndynamic adaptation. Apply the scenario-specific tactical playbooks below to maximize life-safety impact:\n4.x Scenario Playbook \u2014 Multi-Storey RCC Building Collapse\nEstablish 3-zone cordon (Hot/Warm/Cold); run acoustic listening & canine search before any slab cutting; shore\nvoids with timber/hydraulic struts.\n4.x Scenario Playbook \u2014 Narrow Urban Alley / Chawl Collapse\nStage heavy excavators at main road; hand-carry hydraulic spreaders, rotary cutters, and portable generators into\nnarrow lanes.\n4.x Scenario Playbook \u2014 Landslide Highway Blockage\nDeploy excavators/loaders from stable rock side only after geotechnical spotter checks for secondary slope slip;\nopen single ambulance lane first.\n4.x Scenario Playbook \u2014 Cyclone Fallen Trees & Utility Poles\nCoordinate DISCOM power cut first; clear fallen trees with chainsaws/winches to restore hospital and fire-tender\naccess.\n4.5 Vulnerable-Population Priority Protocol\nAcross all scenarios, field teams must prioritize: (1) trapped or acutely injured casualties, (2) pregnant/lactating\nwomen and infants, (3) elderly and persons with disabilities (NDMA Disability-Inclusive DRR 2019), and (4)\nchronic-care patients requiring uninterrupted medication or power-dependent medical support.",
+            "highlighted_snippet": "4.5 Vulnerable-Population Priority Protocol\nAcross all scenarios, field teams must prioritize: (1) trapped or acutely injured casualties, (2) pregnant/lactating\nwomen and infants, (3) elderly and persons with disabilities (NDMA Disability-Inclusive DRR 2019), and (4)\nchronic-care patients requiring uninterrupted medication or power-dependent medical support.",
+            "official_citation": "Operations execute under the NDMA Incident Response System (IRS): the District Incident Commander (IC) | Oct 2024 Guidelines). In urban jurisdictions, Urban Disaster Management Authorities (UDMAs constituted under the | Disaster Management Amendment Act, 2025) coordinate municipal utilities, DISCOM ",
+            "page_number": 6,
+            "pdf_filename": "05_structural_rescue_tools_and_debris.pdf",
+            "pdf_url": "http://127.0.0.1:5001/rag/documents/05_structural_rescue_tools_and_debris.pdf#page=6",
+            "section_title": "Section 4: Tactical Playbooks \u2014 Best Ways to Use search_and_rescue, tools_equipment,",
+            "similarity_score": 0.2929,
+            "vector_store": "chromadb:resource_manuals_v1"
+          }
+        ]
+      },
+      "retrieved_documents": [
+        {
+          "pdf_filename": "11_first_aid_trauma_and_mass_casualty.pdf",
+          "document_title": "First Aid, Trauma Kits, Emergency Medical Teams, and Dead Body Management SOP",
+          "official_citation": "Operations execute under the NDMA Incident Response System (IRS): the District Incident Commander (IC) | Oct 2024 Guidelines). In urban jurisdictions, Urban Disaster Management Authorities (UDMAs constituted under the | Disaster Management Amendment Act, 2025) coordinate municipal utilities, DISCOM ",
+          "pages": [
+            7
+          ],
+          "resource_ids": [
+            "emergency_medical_care",
+            "first_aid_trauma",
+            "medicines_medical_supplies"
+          ],
+          "pdf_url": "http://127.0.0.1:5001/rag/documents/11_first_aid_trauma_and_mass_casualty.pdf#page=7"
+        },
+        {
+          "pdf_filename": "05_structural_rescue_tools_and_debris.pdf",
+          "document_title": "Urban Search & Rescue (USAR), Extrication Tools, and Heavy Debris Clearance SOP",
+          "official_citation": "Operations execute under the NDMA Incident Response System (IRS): the District Incident Commander (IC) | Oct 2024 Guidelines). In urban jurisdictions, Urban Disaster Management Authorities (UDMAs constituted under the | Disaster Management Amendment Act, 2025) coordinate municipal utilities, DISCOM ",
+          "pages": [
+            6
+          ],
+          "resource_ids": [
+            "heavy_machinery_debris_clearance",
+            "search_and_rescue"
+          ],
+          "pdf_url": "http://127.0.0.1:5001/rag/documents/05_structural_rescue_tools_and_debris.pdf#page=6"
+        }
+      ]
+    }
+  },
+  {
+    "incident_id": "ENTRY-6b1c0b397a9a6a9875aad34a",
+    "mission_id": "MIS-910A19EF",
+    "incident_type": "flooding_waterlogging",
+    "locality_name": "Mira-Borivali Test",
+    "latitude": "19.2812",
+    "longitude": "72.8544",
+    "population": "45",
+    "population_density": "1000.0",
+    "affected_population": "45",
+    "severity": "0.67",
+    "urgency": "0.67",
+    "priority": "HIGH",
+    "estimated_duration_hours": "24.0",
+    "patient_present": "false",
+    "hazard_details": [],
+    "status": "COMPLETED",
+    "created_at": "2026-12-11T14:39:56.681804Z",
+    "is_live": true,
+    "full_orchestration": {
+      "orchestration_id": "ORCH-361B4DFD",
+      "incident_id": "ENTRY-6b1c0b397a9a6a9875aad34a",
+      "status": "COMPLETED",
+      "fulfilment_status": "FULLY_FULFILLED",
+      "completed_stages": [
+        "REQUIREMENT",
+        "ALLOCATION",
+        "DEMAND_FULFILMENT",
+        "MISSION_CREATION",
+        "AGENT_ASSIGNMENT",
+        "ROUTE_ENGINE"
+      ],
+      "requirement": {
+        "incident_id": "ENTRY-6b1c0b397a9a6a9875aad34a",
+        "requirements": {
+          "boat_water_rescue": 1.0,
+          "drinking_water": 405.0,
+          "evacuation_transport": 2.0,
+          "water_purification": 3.0
+        },
+        "selected_resource_ids": [
+          "boat_water_rescue",
+          "drinking_water",
+          "evacuation_transport",
+          "water_purification"
+        ],
+        "calculation_details": {
+          "boat_water_rescue": {
+            "baseline_quantity": 1.0,
+            "demand_base": 1.0,
+            "quantity_basis": "fixed_team",
+            "adjustment_factor": 1.0,
+            "raw_quantity": 1.0,
+            "final_quantity": 1.0
+          },
+          "drinking_water": {
+            "baseline_quantity": 9.0,
+            "demand_base": 45.0,
+            "quantity_basis": "per_person",
+            "adjustment_factor": 1.0,
+            "raw_quantity": 405.0,
+            "final_quantity": 405.0
+          },
+          "evacuation_transport": {
+            "baseline_quantity": 0.025,
+            "demand_base": 45.0,
+            "quantity_basis": "per_person",
+            "adjustment_factor": 1.2667,
+            "raw_quantity": 1.425,
+            "final_quantity": 2.0
+          },
+          "water_purification": {
+            "baseline_quantity": 0.05,
+            "demand_base": 45.0,
+            "quantity_basis": "per_person",
+            "adjustment_factor": 1.0,
+            "raw_quantity": 2.25,
+            "final_quantity": 3.0
+          }
+        }
+      },
+      "allocation": {
+        "allocation_id": "ALLOC-B95605A1",
+        "incident_id": "ENTRY-6b1c0b397a9a6a9875aad34a",
+        "required_resources": {
+          "boat_water_rescue": 1.0,
+          "drinking_water": 405.0,
+          "evacuation_transport": 2.0,
+          "water_purification": 3.0
+        },
+        "warehouse_allocations": [
+          {
+            "warehouse_id": "WH007",
+            "supplies": {
+              "boat_water_rescue": 1.0,
+              "drinking_water": 405.0,
+              "evacuation_transport": 2.0,
+              "water_purification": 3.0
+            }
+          }
+        ],
+        "allocated_resources": {
+          "boat_water_rescue": 1.0,
+          "drinking_water": 405.0,
+          "evacuation_transport": 2.0,
+          "water_purification": 3.0
+        },
+        "remaining_shortage": {
+          "boat_water_rescue": 0.0,
+          "drinking_water": 0.0,
+          "evacuation_transport": 0.0,
+          "water_purification": 0.0
+        },
+        "allocation_status": "FULLY_FULFILLED",
+        "normalized_priority": 0.75,
+        "overall_priority_score": 0.6833,
+        "final_priority_level": "HIGH"
+      },
+      "demand_fulfilment": {
+        "verification_id": "VERIFY-2DE7DFD9",
+        "incident_id": "ENTRY-6b1c0b397a9a6a9875aad34a",
+        "allocation_id": "ALLOC-B95605A1",
+        "fulfilment_status": "FULLY_FULFILLED",
+        "resource_status": {
+          "boat_water_rescue": {
+            "required": 1.0,
+            "allocated": 1.0,
+            "shortage": 0.0,
+            "status": "FULFILLED"
+          },
+          "drinking_water": {
+            "required": 405.0,
+            "allocated": 405.0,
+            "shortage": 0.0,
+            "status": "FULFILLED"
+          },
+          "evacuation_transport": {
+            "required": 2.0,
+            "allocated": 2.0,
+            "shortage": 0.0,
+            "status": "FULFILLED"
+          },
+          "water_purification": {
+            "required": 3.0,
+            "allocated": 3.0,
+            "shortage": 0.0,
+            "status": "FULFILLED"
+          }
+        },
+        "total_shortage": {
+          "boat_water_rescue": 0.0,
+          "drinking_water": 0.0,
+          "evacuation_transport": 0.0,
+          "water_purification": 0.0
+        }
+      },
+      "mission": {
+        "mission_id": "MIS-910A19EF",
+        "incident_id": "ENTRY-6b1c0b397a9a6a9875aad34a",
+        "destination": {
+          "latitude": 19.2812,
+          "longitude": 72.8544
+        },
+        "required_responder_types": [
+          "BOAT_RESCUE_UNIT",
+          "RESCUE_TRUCK"
+        ],
+        "risk_score": 0.6666666666666666,
+        "priority": "HIGH",
+        "resources": {
+          "boat_water_rescue": 1.0,
+          "drinking_water": 405.0,
+          "evacuation_transport": 2.0,
+          "water_purification": 3.0
+        },
+        "pickup_sequence": [
+          {
+            "sequence": 1,
+            "type": "WAREHOUSE",
+            "warehouse_id": "WH007",
+            "supplies": {
+              "boat_water_rescue": 1.0,
+              "drinking_water": 405.0,
+              "evacuation_transport": 2.0,
+              "water_purification": 3.0
+            }
+          },
+          {
+            "sequence": 2,
+            "type": "DESTINATION",
+            "warehouse_id": null,
+            "supplies": null
+          }
+        ],
+        "route": {
+          "status": "NOT_AVAILABLE",
+          "coordinates": [],
+          "distance_km": null,
+          "estimated_time_minutes": null,
+          "legs": [],
+          "alternative_routes": [],
+          "rejected_routes": [],
+          "decision_reasons": [],
+          "emergency_threshold_minutes": null,
+          "emergency_threshold_exceeded": false,
+          "emergency_threshold_warning": null,
+          "eta_review_escalation": false
+        },
+        "status": "CREATED",
+        "affected_population": 45,
+        "risk_indicators": [],
+        "incident_type": "flooding_waterlogging",
         "phase": "SINGLE_PHASE",
         "parent_mission_id": null
       },
       "agent_assignment": {
-        "assignment_id": "ASSIGN-D5D4F8B3",
-        "mission_id": "MIS-97272D27",
+        "assignment_id": "ASSIGN-5FA42A65",
+        "mission_id": "MIS-910A19EF",
+        "responder_id": "R006",
+        "responder_type": "RESCUE_TRUCK",
+        "responder_location": {
+          "latitude": 19.2315,
+          "longitude": 72.8542
+        },
+        "target_warehouse_id": "WH007",
+        "target_warehouse_location": {
+          "latitude": 19.2307,
+          "longitude": 72.8567
+        },
+        "distance_to_warehouse_km": 0.277,
+        "assignment_status": "ASSIGNED"
+      },
+      "route": {
+        "status": "ROUTE_PLANNED",
+        "routing_inputs": {
+          "mission_id": "MIS-910A19EF",
+          "responder_id": "R006",
+          "responder_location": {
+            "latitude": 19.2315,
+            "longitude": 72.8542
+          },
+          "pickups": [
+            {
+              "warehouse_id": "WH007",
+              "location": {
+                "latitude": 19.2307,
+                "longitude": 72.8567
+              }
+            }
+          ],
+          "destination": {
+            "latitude": 19.2812,
+            "longitude": 72.8544
+          },
+          "vehicle_type": "RESCUE_TRUCK",
+          "priority": "HIGH"
+        },
+        "route": {
+          "status": "AVAILABLE",
+          "coordinates": [
+            {
+              "latitude": 19.2315,
+              "longitude": 72.8542
+            },
+            {
+              "latitude": 19.271349999999998,
+              "longitude": 72.8393
+            },
+            {
+              "latitude": 19.2812,
+              "longitude": 72.8544
+            }
+          ],
+          "distance_km": 16.4,
+          "estimated_time_minutes": 29.5,
+          "legs": [
+            {
+              "leg_index": 0,
+              "route_engine_mission_id": "MIS-910A19EF-LEG-0",
+              "source_type": "RESPONDER",
+              "source_id": "R006",
+              "destination_type": "WAREHOUSE",
+              "destination_id": "WH007",
+              "source_location": {
+                "latitude": 19.2315,
+                "longitude": 72.8542
+              },
+              "destination_location": {
+                "latitude": 19.2307,
+                "longitude": 72.8567
+              },
+              "distance_km": 1.0,
+              "estimated_time_minutes": 2.0,
+              "coordinates": [
+                {
+                  "latitude": 19.2315,
+                  "longitude": 72.8542
+                },
+                {
+                  "latitude": 19.23124,
+                  "longitude": 72.85503
+                },
+                {
+                  "latitude": 19.23097,
+                  "longitude": 72.85585
+                },
+                {
+                  "latitude": 19.2307,
+                  "longitude": 72.8567
+                }
+              ],
+              "encoded_polyline": "{cktBwit{Lr@eDt@cDt@iD",
+              "route_id": "candidate-route-primary",
+              "score": 2.68,
+              "road_condition_status": "UNKNOWN",
+              "road_condition_confidence": "UNKNOWN",
+              "matched_incidents": [],
+              "reasons": [
+                "No real-time road condition incidents detected along corridor (1.0 km). Route uncertainty calibrated to corridor length."
+              ],
+              "backup_routes": [
+                {
+                  "route_id": "candidate-route-bypass",
+                  "candidate_key": "L1::candidate-route-bypass::0",
+                  "selection_status": "FEASIBLE_ALTERNATIVE",
+                  "status": "FEASIBLE_ALTERNATIVE",
+                  "leg_index": 0,
+                  "leg_id": "L1",
+                  "origin_id": "R006",
+                  "origin_label": "R006",
+                  "destination_id": "WH007",
+                  "destination_label": "WH007",
+                  "distance_km": 1.15,
+                  "estimated_time_minutes": 2.37,
+                  "duration_min": 2.37,
+                  "eta_min": 2.37,
+                  "risk_score": 13.66,
+                  "rejection_reason": null,
+                  "encoded_polyline": "{cktBwit{Lfr@maAo`BdtBfr@kaA",
+                  "coordinates": [
+                    {
+                      "latitude": 19.2315,
+                      "longitude": 72.8542
+                    },
+                    {
+                      "latitude": 19.2233,
+                      "longitude": 72.86483
+                    },
+                    {
+                      "latitude": 19.2389,
+                      "longitude": 72.84608
+                    },
+                    {
+                      "latitude": 19.2307,
+                      "longitude": 72.8567
+                    }
+                  ]
+                }
+              ],
+              "rejected_routes": []
+            },
+            {
+              "leg_index": 1,
+              "route_engine_mission_id": "MIS-910A19EF-LEG-1",
+              "source_type": "WAREHOUSE",
+              "source_id": "WH007",
+              "destination_type": "DESTINATION",
+              "destination_id": "INCIDENT_DESTINATION",
+              "source_location": {
+                "latitude": 19.2307,
+                "longitude": 72.8567
+              },
+              "destination_location": {
+                "latitude": 19.2812,
+                "longitude": 72.8544
+              },
+              "distance_km": 7.01,
+              "estimated_time_minutes": 14.03,
+              "coordinates": [
+                {
+                  "latitude": 19.2307,
+                  "longitude": 72.8567
+                },
+                {
+                  "latitude": 19.24736,
+                  "longitude": 72.85594
+                },
+                {
+                  "latitude": 19.26403,
+                  "longitude": 72.85518
+                },
+                {
+                  "latitude": 19.2812,
+                  "longitude": 72.8544
+                }
+              ],
+              "encoded_polyline": "{~jtBkyt{LcgBvCegBvCijBzC",
+              "route_id": "candidate-route-primary",
+              "score": 5.08,
+              "road_condition_status": "UNKNOWN",
+              "road_condition_confidence": "UNKNOWN",
+              "matched_incidents": [],
+              "reasons": [
+                "No real-time road condition incidents detected along corridor (7.0 km). Route uncertainty calibrated to corridor length."
+              ],
+              "backup_routes": [
+                {
+                  "route_id": "candidate-route-bypass",
+                  "candidate_key": "L2::candidate-route-bypass::0",
+                  "selection_status": "FEASIBLE_ALTERNATIVE",
+                  "status": "FEASIBLE_ALTERNATIVE",
+                  "leg_index": 1,
+                  "leg_id": "L2",
+                  "origin_id": "WH007",
+                  "origin_label": "WH007",
+                  "destination_id": "INCIDENT_DESTINATION",
+                  "destination_label": "INCIDENT_DESTINATION",
+                  "distance_km": 8.07,
+                  "estimated_time_minutes": 16.57,
+                  "duration_min": 16.57,
+                  "eta_min": 16.57,
+                  "risk_score": 16.35,
+                  "rejection_reason": null,
+                  "encoded_polyline": "{~jtBkyt{L}[}y@w`GfcC}[}y@",
+                  "coordinates": [
+                    {
+                      "latitude": 19.2307,
+                      "longitude": 72.8567
+                    },
+                    {
+                      "latitude": 19.23533,
+                      "longitude": 72.86613
+                    },
+                    {
+                      "latitude": 19.27657,
+                      "longitude": 72.84497
+                    },
+                    {
+                      "latitude": 19.2812,
+                      "longitude": 72.8544
+                    }
+                  ]
+                }
+              ],
+              "rejected_routes": []
+            }
+          ],
+          "alternative_routes": [
+            {
+              "route_id": "candidate-route-bypass",
+              "candidate_key": "L1::candidate-route-bypass::0",
+              "selection_status": "FEASIBLE_ALTERNATIVE",
+              "status": "FEASIBLE_ALTERNATIVE",
+              "leg_index": 0,
+              "leg_id": "L1",
+              "origin_id": "R006",
+              "origin_label": "R006",
+              "destination_id": "WH007",
+              "destination_label": "WH007",
+              "distance_km": 1.15,
+              "estimated_time_minutes": 2.37,
+              "duration_min": 2.37,
+              "eta_min": 2.37,
+              "risk_score": 13.66,
+              "rejection_reason": null,
+              "encoded_polyline": "{cktBwit{Lfr@maAo`BdtBfr@kaA",
+              "coordinates": [
+                {
+                  "latitude": 19.2315,
+                  "longitude": 72.8542
+                },
+                {
+                  "latitude": 19.2233,
+                  "longitude": 72.86483
+                },
+                {
+                  "latitude": 19.2389,
+                  "longitude": 72.84608
+                },
+                {
+                  "latitude": 19.2307,
+                  "longitude": 72.8567
+                }
+              ]
+            },
+            {
+              "route_id": "candidate-route-bypass",
+              "candidate_key": "L2::candidate-route-bypass::0",
+              "selection_status": "FEASIBLE_ALTERNATIVE",
+              "status": "FEASIBLE_ALTERNATIVE",
+              "leg_index": 1,
+              "leg_id": "L2",
+              "origin_id": "WH007",
+              "origin_label": "WH007",
+              "destination_id": "INCIDENT_DESTINATION",
+              "destination_label": "INCIDENT_DESTINATION",
+              "distance_km": 8.07,
+              "estimated_time_minutes": 16.57,
+              "duration_min": 16.57,
+              "eta_min": 16.57,
+              "risk_score": 16.35,
+              "rejection_reason": null,
+              "encoded_polyline": "{~jtBkyt{L}[}y@w`GfcC}[}y@",
+              "coordinates": [
+                {
+                  "latitude": 19.2307,
+                  "longitude": 72.8567
+                },
+                {
+                  "latitude": 19.23533,
+                  "longitude": 72.86613
+                },
+                {
+                  "latitude": 19.27657,
+                  "longitude": 72.84497
+                },
+                {
+                  "latitude": 19.2812,
+                  "longitude": 72.8544
+                }
+              ]
+            }
+          ],
+          "rejected_routes": [],
+          "decision_reasons": [
+            "No real-time road condition incidents detected along corridor (1.0 km). Route uncertainty calibrated to corridor length.",
+            "No real-time road condition incidents detected along corridor (7.0 km). Route uncertainty calibrated to corridor length."
+          ],
+          "emergency_threshold_minutes": 150.0,
+          "emergency_threshold_exceeded": false,
+          "emergency_threshold_warning": null,
+          "eta_review_escalation": false,
+          "route_id": "candidate-route-bypass"
+        },
+        "message": "Successfully planned route across 2 leg(s)."
+      },
+      "error": null,
+      "phase": "SINGLE_PHASE",
+      "parent_mission_id": null,
+      "sub_missions": [],
+      "resource_provenance": {
+        "boat_water_rescue": [
+          {
+            "document_title": "Water Rescue, Inflatable Motorized Boat Operations, and Swift-Water Safety SOP",
+            "excerpt": "Section 4: Tactical Playbooks \u2014 Best Ways to Use boat_water_rescue Across Scenarios\nField conditions during Indian monsoon floods, dense urban collapses, hill landslides, and coastal cyclones require\ndynamic adaptation. Apply the scenario-specific tactical playbooks below to maximize life-safety impact:\n4.x Scenario Playbook \u2014 Submerged Urban Streets (Mumbai/Metro Waterlogging)\nUse shallow-draft OBM or manual paddle mode in narrow lanes with submerged vehicles/manholes; maintain bow\nspotter with pole to probe hidden open drains.\n4.x Scenario Playbook \u2014 Fast-Flowing Riverine Flood / Flash Flood\nApproach marooned victims from downstream/eddy side; deploy throw-bags and tethered rescue swimmers before\nbringing boat alongside trees or rooftops.\n4.x Scenario Playbook \u2014 Nighttime Flood Extraction\nPair every boat sortie with high-lumen waterproof spotlights and VHF radio check-ins every 15 minutes with Sector\nStaging Officer.\n4.x Scenario Playbook \u2014 Cyclone Surge & Coastal Backwater\nSuspend small-boat sorties if sustained winds exceed safe OBM handling limits or wave height threatens capsize;\nshelter at designated leeward ramps.\n4.5 Vulnerable-Population Priority Protocol\nAcross all scenarios, field teams must prioritize: (1) trapped or acutely injured casualties, (2) pregnant/lactating\nwomen and infants, (3) elderly and persons with disabilities (NDMA Disability-Inclusive DRR 2019), and (4)\nchronic-care patients requiring uninterrupted medication or power-dependent medical support.",
+            "highlighted_snippet": "4.x Scenario Playbook \u2014 Nighttime Flood Extraction\nPair every boat sortie with high-lumen waterproof spotlights and VHF radio check-ins every 15 minutes with Sector\nStaging Officer.",
+            "official_citation": "Operations execute under the NDMA Incident Response System (IRS): the District Incident Commander (IC) | Oct 2024 Guidelines). In urban jurisdictions, Urban Disaster Management Authorities (UDMAs constituted under the | Disaster Management Amendment Act, 2025) coordinate municipal utilities, DISCOM ",
+            "page_number": 4,
+            "pdf_filename": "03_water_rescue_and_boat_operations.pdf",
+            "pdf_url": "http://127.0.0.1:5001/rag/documents/03_water_rescue_and_boat_operations.pdf#page=4",
+            "section_title": "Section 4: Tactical Playbooks \u2014 Best Ways to Use boat_water_rescue Across Scenarios",
+            "similarity_score": 0.3855,
+            "vector_store": "chromadb:resource_manuals_v1"
+          }
+        ],
+        "drinking_water": [
+          {
+            "document_title": "Potable Drinking Water Supply and Emergency Water Purification SOP",
+            "excerpt": "Section 4: Tactical Playbooks \u2014 Best Ways to Use drinking_water, water_purification Across Scenarios Field conditions during Indian monsoon floods, dense urban collapses, hill landslides, and coastal cyclones require dynamic adaptation. Apply the scenario-specific tactical playbooks below to maximize life-safety impact: 4.x Scenario Playbook \u2014 Mumbai / Urban Waterlogging Stage sealed 20L jerrycans and mobile tankers at elevated arterial junctions above flood crest; isolate flooded municipal sumps and enforce double chlorination. 4.x Scenario Playbook \u2014 Riverine Flood & Marooned Villages Co-load chlorine tablets (NaDCC) and alum sachets onto boat_water_rescue sorties for rooftop/embankment stranded families before tanker roads reopen. 4.x Scenario Playbook \u2014 Coastal Cyclone & Saline Intrusion Flush brackish handpumps, deploy RO/desalination mobile units where available, and prioritize potable tanker shuttles to coastal relief camps. 4.x Scenario Playbook \u2014 Drought & Heat Wave Surge Increase per-person hydration allocation for outdoor workers, elderly, and heatstroke medical corners; schedule dawn/dusk tanker rotations to minimize evaporation. 4.x Scenario Playbook \u2014 Building / Structural Collapse & CSSR Hydration Dispatch sealed 1 L potable water bottles (minimum 6-10 L immediate rescue floor for 1-3 trapped victims; 3 L/person/day NDMA norm) for conscious trapped victims during prolonged extrication and post-extrication rehydration. Administer small sips ONLY to conscious victims cleared by first-aid/paramedic triage; withhold oral fluids if unconscious, suspected abdominal/internal trauma requiring immediate surgery, or airway compromise (NDRF CSSR SOP & NDMA Medical Preparedness Oct 2007). 4.5 Vulnerable-Population Priority Protocol Across all scenarios, field teams must prioritize: (1)",
+            "highlighted_snippet": "4.x Scenario Playbook \u2014 Building / Structural Collapse & CSSR Hydration Dispatch sealed 1 L potable water bottles (minimum 6-10 L immediate rescue floor for 1-3 trapped victims; 3 L/person/day NDMA norm) for conscious trapped victims during prolonged extrication and post-extrication rehydration.",
+            "official_citation": "Operations execute under the NDMA Incident Response System (IRS): the District Incident Commander (IC) | Oct 2024 Guidelines). In urban jurisdictions, Urban Disaster Management Authorities (UDMAs constituted under the | Disaster Management Amendment Act, 2025) coordinate municipal utilities, DISCOM ",
+            "page_number": 5,
+            "pdf_filename": "01_drinking_water_and_purification.pdf",
+            "pdf_url": "http://127.0.0.1:5001/rag/documents/01_drinking_water_and_purification.pdf#page=5",
+            "section_title": "Section 4: Tactical Playbooks \u2014 Best Ways to Use drinking_water, water_purification",
+            "similarity_score": 0.3853,
+            "vector_store": "chromadb:resource_manuals_v1"
+          }
+        ],
+        "evacuation_transport": [
+          {
+            "document_title": "Emergency Evacuation Transport and Elderly/Disability Mobility Support SOP",
+            "excerpt": "Section 4: Tactical Playbooks \u2014 Best Ways to Use evacuation_transport,\nelderly_disability_assistance Across Scenarios\nField conditions during Indian monsoon floods, dense urban collapses, hill landslides, and coastal cyclones require\ndynamic adaptation. Apply the scenario-specific tactical playbooks below to maximize life-safety impact:\n4.x Scenario Playbook \u2014 Pre-Landfall Cyclone Mass Evacuation\nRun staggered bus shuttles 24-12 hours before landfall via Route Engine cleared corridors; prioritize coastal\nkutcha-house clusters and elderly/disabled registries.\n4.x Scenario Playbook \u2014 Urban Flood Staging-to-Camp Shuttle\nPark high-clearance buses at dry perimeter hubs where IRB rescue boats offload evacuees; keep dry blankets and\ndrinking water aboard.\n4.x Scenario Playbook \u2014 Hill Landslide / Blocked Road Transfers\nOperate two-sided shuttle relays on either side of cleared/unblocked road segments with stretcher-bearer teams for\nnon-ambulatory patients.\n4.x Scenario Playbook \u2014 Hospital & Dialysis / Mobility Transfers\nAssign dedicated low-floor/ramp vehicles for wheelchair users, pregnant women, and bedridden chronic-care\npatients.\n4.5 Vulnerable-Population Priority Protocol\nAcross all scenarios, field teams must prioritize: (1) trapped or acutely injured casualties, (2) pregnant/lactating\nwomen and infants, (3) elderly and persons with disabilities (NDMA Disability-Inclusive DRR 2019), and (4)\nchronic-care patients requiring uninterrupted medication or power-dependent medical support.",
+            "highlighted_snippet": "Apply the scenario-specific tactical playbooks below to maximize life-safety impact:\n4.x Scenario Playbook \u2014 Pre-Landfall Cyclone Mass Evacuation\nRun staggered bus shuttles 24-12 hours before landfall via Route Engine cleared corridors; prioritize coastal\nkutcha-house clusters and elderly/disabled registries.",
+            "official_citation": "Operations execute under the NDMA Incident Response System (IRS): the District Incident Commander (IC) | Oct 2024 Guidelines). In urban jurisdictions, Urban Disaster Management Authorities (UDMAs constituted under the | Disaster Management Amendment Act, 2025) coordinate municipal utilities, DISCOM ",
+            "page_number": 5,
+            "pdf_filename": "04_evacuation_transport_and_mobility.pdf",
+            "pdf_url": "http://127.0.0.1:5001/rag/documents/04_evacuation_transport_and_mobility.pdf#page=5",
+            "section_title": "Section 4: Tactical Playbooks \u2014 Best Ways to Use evacuation_transport,",
+            "similarity_score": 0.2656,
+            "vector_store": "chromadb:resource_manuals_v1"
+          }
+        ],
+        "water_purification": [
+          {
+            "document_title": "Potable Drinking Water Supply and Emergency Water Purification SOP",
+            "excerpt": "Section 4: Tactical Playbooks \u2014 Best Ways to Use drinking_water, water_purification Across Scenarios Field conditions during Indian monsoon floods, dense urban collapses, hill landslides, and coastal cyclones require dynamic adaptation. Apply the scenario-specific tactical playbooks below to maximize life-safety impact: 4.x Scenario Playbook \u2014 Mumbai / Urban Waterlogging Stage sealed 20L jerrycans and mobile tankers at elevated arterial junctions above flood crest; isolate flooded municipal sumps and enforce double chlorination. 4.x Scenario Playbook \u2014 Riverine Flood & Marooned Villages Co-load chlorine tablets (NaDCC) and alum sachets onto boat_water_rescue sorties for rooftop/embankment stranded families before tanker roads reopen. 4.x Scenario Playbook \u2014 Coastal Cyclone & Saline Intrusion Flush brackish handpumps, deploy RO/desalination mobile units where available, and prioritize potable tanker shuttles to coastal relief camps. 4.x Scenario Playbook \u2014 Drought & Heat Wave Surge Increase per-person hydration allocation for outdoor workers, elderly, and heatstroke medical corners; schedule dawn/dusk tanker rotations to minimize evaporation. 4.x Scenario Playbook \u2014 Building / Structural Collapse & CSSR Hydration Dispatch sealed 1 L potable water bottles (minimum 6-10 L immediate rescue floor for 1-3 trapped victims; 3 L/person/day NDMA norm) for conscious trapped victims during prolonged extrication and post-extrication rehydration. Administer small sips ONLY to conscious victims cleared by first-aid/paramedic triage; withhold oral fluids if unconscious, suspected abdominal/internal trauma requiring immediate surgery, or airway compromise (NDRF CSSR SOP & NDMA Medical Preparedness Oct 2007). 4.5 Vulnerable-Population Priority Protocol Across all scenarios, field teams must prioritize: (1)",
+            "highlighted_snippet": "4.x Scenario Playbook \u2014 Building / Structural Collapse & CSSR Hydration Dispatch sealed 1 L potable water bottles (minimum 6-10 L immediate rescue floor for 1-3 trapped victims; 3 L/person/day NDMA norm) for conscious trapped victims during prolonged extrication and post-extrication rehydration.",
+            "official_citation": "Operations execute under the NDMA Incident Response System (IRS): the District Incident Commander (IC) | Oct 2024 Guidelines). In urban jurisdictions, Urban Disaster Management Authorities (UDMAs constituted under the | Disaster Management Amendment Act, 2025) coordinate municipal utilities, DISCOM ",
+            "page_number": 5,
+            "pdf_filename": "01_drinking_water_and_purification.pdf",
+            "pdf_url": "http://127.0.0.1:5001/rag/documents/01_drinking_water_and_purification.pdf#page=5",
+            "section_title": "Section 4: Tactical Playbooks \u2014 Best Ways to Use drinking_water, water_purification",
+            "similarity_score": 0.3853,
+            "vector_store": "chromadb:resource_manuals_v1"
+          }
+        ]
+      },
+      "retrieved_documents": [
+        {
+          "pdf_filename": "03_water_rescue_and_boat_operations.pdf",
+          "document_title": "Water Rescue, Inflatable Motorized Boat Operations, and Swift-Water Safety SOP",
+          "official_citation": "Operations execute under the NDMA Incident Response System (IRS): the District Incident Commander (IC) | Oct 2024 Guidelines). In urban jurisdictions, Urban Disaster Management Authorities (UDMAs constituted under the | Disaster Management Amendment Act, 2025) coordinate municipal utilities, DISCOM ",
+          "pages": [
+            4
+          ],
+          "resource_ids": [
+            "boat_water_rescue"
+          ],
+          "pdf_url": "http://127.0.0.1:5001/rag/documents/03_water_rescue_and_boat_operations.pdf#page=4"
+        },
+        {
+          "pdf_filename": "01_drinking_water_and_purification.pdf",
+          "document_title": "Potable Drinking Water Supply and Emergency Water Purification SOP",
+          "official_citation": "Operations execute under the NDMA Incident Response System (IRS): the District Incident Commander (IC) | Oct 2024 Guidelines). In urban jurisdictions, Urban Disaster Management Authorities (UDMAs constituted under the | Disaster Management Amendment Act, 2025) coordinate municipal utilities, DISCOM ",
+          "pages": [
+            5
+          ],
+          "resource_ids": [
+            "drinking_water",
+            "water_purification"
+          ],
+          "pdf_url": "http://127.0.0.1:5001/rag/documents/01_drinking_water_and_purification.pdf#page=5"
+        },
+        {
+          "pdf_filename": "04_evacuation_transport_and_mobility.pdf",
+          "document_title": "Emergency Evacuation Transport and Elderly/Disability Mobility Support SOP",
+          "official_citation": "Operations execute under the NDMA Incident Response System (IRS): the District Incident Commander (IC) | Oct 2024 Guidelines). In urban jurisdictions, Urban Disaster Management Authorities (UDMAs constituted under the | Disaster Management Amendment Act, 2025) coordinate municipal utilities, DISCOM ",
+          "pages": [
+            5
+          ],
+          "resource_ids": [
+            "evacuation_transport"
+          ],
+          "pdf_url": "http://127.0.0.1:5001/rag/documents/04_evacuation_transport_and_mobility.pdf#page=5"
+        }
+      ]
+    }
+  },
+  {
+    "incident_id": "ENTRY-6b1c06ef89d1e518bb19e0c4",
+    "mission_id": "MIS-DF04239B",
+    "incident_type": "flooding_waterlogging",
+    "locality_name": "GPS Coordinates",
+    "latitude": "19.459475810490968",
+    "longitude": "72.7997606654406",
+    "population": "45",
+    "population_density": "1000.0",
+    "affected_population": "45",
+    "severity": "1.0",
+    "urgency": "1.0",
+    "priority": "CRITICAL",
+    "estimated_duration_hours": "24.0",
+    "patient_present": "false",
+    "hazard_details": [],
+    "status": "COMPLETED",
+    "created_at": "2026-12-11T14:21:37.416603Z",
+    "is_live": true,
+    "full_orchestration": {
+      "orchestration_id": "ORCH-1BAC7287",
+      "incident_id": "ENTRY-6b1c06ef89d1e518bb19e0c4",
+      "status": "COMPLETED",
+      "fulfilment_status": "PARTIALLY_FULFILLED",
+      "completed_stages": [
+        "REQUIREMENT",
+        "ALLOCATION",
+        "DEMAND_FULFILMENT",
+        "MISSION_CREATION",
+        "AGENT_ASSIGNMENT",
+        "ROUTE_ENGINE"
+      ],
+      "requirement": {
+        "incident_id": "ENTRY-6b1c06ef89d1e518bb19e0c4",
+        "requirements": {
+          "search_and_rescue": 1.0,
+          "boat_water_rescue": 1.0,
+          "first_aid_trauma": 5.0,
+          "drinking_water": 405.0,
+          "evacuation_transport": 2.0,
+          "emergency_medical_care": 1.0,
+          "water_purification": 3.0,
+          "livestock_fodder_veterinary": 6.0
+        },
+        "selected_resource_ids": [
+          "search_and_rescue",
+          "boat_water_rescue",
+          "first_aid_trauma",
+          "drinking_water",
+          "evacuation_transport",
+          "emergency_medical_care",
+          "water_purification",
+          "livestock_fodder_veterinary"
+        ],
+        "calculation_details": {
+          "search_and_rescue": {
+            "baseline_quantity": 1.0,
+            "demand_base": 1.0,
+            "quantity_basis": "fixed_team",
+            "adjustment_factor": 1.0,
+            "raw_quantity": 1.0,
+            "final_quantity": 1.0
+          },
+          "boat_water_rescue": {
+            "baseline_quantity": 1.0,
+            "demand_base": 1.0,
+            "quantity_basis": "fixed_team",
+            "adjustment_factor": 1.0,
+            "raw_quantity": 1.0,
+            "final_quantity": 1.0
+          },
+          "first_aid_trauma": {
+            "baseline_quantity": 0.1,
+            "demand_base": 45.0,
+            "quantity_basis": "per_person",
+            "adjustment_factor": 1.0,
+            "raw_quantity": 4.5,
+            "final_quantity": 5.0
+          },
+          "drinking_water": {
+            "baseline_quantity": 9.0,
+            "demand_base": 45.0,
+            "quantity_basis": "per_person",
+            "adjustment_factor": 1.0,
+            "raw_quantity": 405.0,
+            "final_quantity": 405.0
+          },
+          "evacuation_transport": {
+            "baseline_quantity": 0.025,
+            "demand_base": 45.0,
+            "quantity_basis": "per_person",
+            "adjustment_factor": 1.4,
+            "raw_quantity": 1.575,
+            "final_quantity": 2.0
+          },
+          "emergency_medical_care": {
+            "baseline_quantity": 1.0,
+            "demand_base": 1.0,
+            "quantity_basis": "fixed_team",
+            "adjustment_factor": 1.0,
+            "raw_quantity": 1.0,
+            "final_quantity": 1.0
+          },
+          "water_purification": {
+            "baseline_quantity": 0.05,
+            "demand_base": 45.0,
+            "quantity_basis": "per_person",
+            "adjustment_factor": 1.0,
+            "raw_quantity": 2.25,
+            "final_quantity": 3.0
+          },
+          "livestock_fodder_veterinary": {
+            "baseline_quantity": 0.5,
+            "demand_base": 10,
+            "quantity_basis": "per_household",
+            "adjustment_factor": 1.1,
+            "raw_quantity": 5.5,
+            "final_quantity": 6.0
+          }
+        }
+      },
+      "allocation": {
+        "allocation_id": "ALLOC-D3D1DBAA",
+        "incident_id": "ENTRY-6b1c06ef89d1e518bb19e0c4",
+        "required_resources": {
+          "search_and_rescue": 1.0,
+          "boat_water_rescue": 1.0,
+          "first_aid_trauma": 5.0,
+          "drinking_water": 405.0,
+          "evacuation_transport": 2.0,
+          "emergency_medical_care": 1.0,
+          "water_purification": 3.0,
+          "livestock_fodder_veterinary": 6.0
+        },
+        "warehouse_allocations": [
+          {
+            "warehouse_id": "WH001",
+            "supplies": {
+              "search_and_rescue": 1.0,
+              "first_aid_trauma": 5.0,
+              "drinking_water": 405.0,
+              "emergency_medical_care": 1.0,
+              "water_purification": 3.0
+            }
+          },
+          {
+            "warehouse_id": "WH002",
+            "supplies": {
+              "evacuation_transport": 2.0
+            }
+          },
+          {
+            "warehouse_id": "WH005",
+            "supplies": {
+              "boat_water_rescue": 1.0
+            }
+          }
+        ],
+        "allocated_resources": {
+          "search_and_rescue": 1.0,
+          "boat_water_rescue": 1.0,
+          "first_aid_trauma": 5.0,
+          "drinking_water": 405.0,
+          "evacuation_transport": 2.0,
+          "emergency_medical_care": 1.0,
+          "water_purification": 3.0,
+          "livestock_fodder_veterinary": 0.0
+        },
+        "remaining_shortage": {
+          "search_and_rescue": 0.0,
+          "boat_water_rescue": 0.0,
+          "first_aid_trauma": 0.0,
+          "drinking_water": 0.0,
+          "evacuation_transport": 0.0,
+          "emergency_medical_care": 0.0,
+          "water_purification": 0.0,
+          "livestock_fodder_veterinary": 6.0
+        },
+        "allocation_status": "PARTIALLY_FULFILLED",
+        "normalized_priority": 1.0,
+        "overall_priority_score": 1.0,
+        "final_priority_level": "CRITICAL"
+      },
+      "demand_fulfilment": {
+        "verification_id": "VERIFY-A13194ED",
+        "incident_id": "ENTRY-6b1c06ef89d1e518bb19e0c4",
+        "allocation_id": "ALLOC-D3D1DBAA",
+        "fulfilment_status": "PARTIALLY_FULFILLED",
+        "resource_status": {
+          "search_and_rescue": {
+            "required": 1.0,
+            "allocated": 1.0,
+            "shortage": 0.0,
+            "status": "FULFILLED"
+          },
+          "boat_water_rescue": {
+            "required": 1.0,
+            "allocated": 1.0,
+            "shortage": 0.0,
+            "status": "FULFILLED"
+          },
+          "first_aid_trauma": {
+            "required": 5.0,
+            "allocated": 5.0,
+            "shortage": 0.0,
+            "status": "FULFILLED"
+          },
+          "drinking_water": {
+            "required": 405.0,
+            "allocated": 405.0,
+            "shortage": 0.0,
+            "status": "FULFILLED"
+          },
+          "evacuation_transport": {
+            "required": 2.0,
+            "allocated": 2.0,
+            "shortage": 0.0,
+            "status": "FULFILLED"
+          },
+          "emergency_medical_care": {
+            "required": 1.0,
+            "allocated": 1.0,
+            "shortage": 0.0,
+            "status": "FULFILLED"
+          },
+          "water_purification": {
+            "required": 3.0,
+            "allocated": 3.0,
+            "shortage": 0.0,
+            "status": "FULFILLED"
+          },
+          "livestock_fodder_veterinary": {
+            "required": 6.0,
+            "allocated": 0.0,
+            "shortage": 6.0,
+            "status": "SHORTAGE"
+          }
+        },
+        "total_shortage": {
+          "search_and_rescue": 0.0,
+          "boat_water_rescue": 0.0,
+          "first_aid_trauma": 0.0,
+          "drinking_water": 0.0,
+          "evacuation_transport": 0.0,
+          "emergency_medical_care": 0.0,
+          "water_purification": 0.0,
+          "livestock_fodder_veterinary": 6.0
+        }
+      },
+      "mission": {
+        "mission_id": "MIS-DF04239B",
+        "incident_id": "ENTRY-6b1c06ef89d1e518bb19e0c4",
+        "destination": {
+          "latitude": 19.459475810490968,
+          "longitude": 72.7997606654406
+        },
+        "required_responder_types": [
+          "RESCUE_TRUCK"
+        ],
+        "risk_score": 1.0,
+        "priority": "CRITICAL",
+        "resources": {
+          "search_and_rescue": 1.0,
+          "boat_water_rescue": 1.0,
+          "first_aid_trauma": 5.0,
+          "drinking_water": 405.0,
+          "evacuation_transport": 2.0,
+          "emergency_medical_care": 1.0,
+          "water_purification": 3.0,
+          "livestock_fodder_veterinary": 0.0
+        },
+        "pickup_sequence": [
+          {
+            "sequence": 1,
+            "type": "WAREHOUSE",
+            "warehouse_id": "WH001",
+            "supplies": {
+              "search_and_rescue": 1.0,
+              "first_aid_trauma": 5.0,
+              "drinking_water": 405.0,
+              "emergency_medical_care": 1.0,
+              "water_purification": 3.0
+            }
+          },
+          {
+            "sequence": 2,
+            "type": "WAREHOUSE",
+            "warehouse_id": "WH002",
+            "supplies": {
+              "evacuation_transport": 2.0
+            }
+          },
+          {
+            "sequence": 3,
+            "type": "WAREHOUSE",
+            "warehouse_id": "WH005",
+            "supplies": {
+              "boat_water_rescue": 1.0
+            }
+          },
+          {
+            "sequence": 4,
+            "type": "DESTINATION",
+            "warehouse_id": null,
+            "supplies": null
+          }
+        ],
+        "route": {
+          "status": "NOT_AVAILABLE",
+          "coordinates": [],
+          "distance_km": null,
+          "estimated_time_minutes": null,
+          "legs": [],
+          "alternative_routes": [],
+          "rejected_routes": [],
+          "decision_reasons": [],
+          "emergency_threshold_minutes": null,
+          "emergency_threshold_exceeded": false,
+          "emergency_threshold_warning": null,
+          "eta_review_escalation": false
+        },
+        "status": "CREATED",
+        "affected_population": 45,
+        "risk_indicators": [],
+        "incident_type": "flooding_waterlogging",
+        "phase": "SINGLE_PHASE",
+        "parent_mission_id": null
+      },
+      "agent_assignment": {
+        "assignment_id": "ASSIGN-37FAE58A",
+        "mission_id": "MIS-DF04239B",
         "responder_id": "R001",
         "responder_type": "RESCUE_TRUCK",
         "responder_location": {
@@ -696,7 +2626,7 @@
       "route": {
         "status": "ROUTE_PLANNED",
         "routing_inputs": {
-          "mission_id": "MIS-97272D27",
+          "mission_id": "MIS-DF04239B",
           "responder_id": "R001",
           "responder_location": {
             "latitude": 19.08,
@@ -718,20 +2648,6 @@
               }
             },
             {
-              "warehouse_id": "WH003",
-              "location": {
-                "latitude": 19.02,
-                "longitude": 72.85
-              }
-            },
-            {
-              "warehouse_id": "WH004",
-              "location": {
-                "latitude": 19.06,
-                "longitude": 73.02
-              }
-            },
-            {
               "warehouse_id": "WH005",
               "location": {
                 "latitude": 19.05,
@@ -740,11 +2656,11 @@
             }
           ],
           "destination": {
-            "latitude": 19.055,
-            "longitude": 72.825
+            "latitude": 19.459475810490968,
+            "longitude": 72.7997606654406
           },
           "vehicle_type": "RESCUE_TRUCK",
-          "priority": "MODERATE"
+          "priority": "CRITICAL"
         },
         "route": {
           "status": "AVAILABLE",
@@ -778,60 +2694,36 @@
               "longitude": 72.85
             },
             {
-              "latitude": 19.0803,
-              "longitude": 72.85
+              "latitude": 19.0902,
+              "longitude": 72.8401
             },
             {
-              "latitude": 19.0506,
-              "longitude": 72.85
-            },
-            {
-              "latitude": 19.02,
-              "longitude": 72.85
-            },
-            {
-              "latitude": 19.0332,
-              "longitude": 72.9061
-            },
-            {
-              "latitude": 19.0464,
-              "longitude": 72.9622
-            },
-            {
-              "latitude": 19.06,
-              "longitude": 73.02
-            },
-            {
-              "latitude": 19.0567,
-              "longitude": 72.954
-            },
-            {
-              "latitude": 19.0534,
-              "longitude": 72.888
+              "latitude": 19.0704,
+              "longitude": 72.8302
             },
             {
               "latitude": 19.05,
               "longitude": 72.82
             },
             {
-              "latitude": 19.05165,
-              "longitude": 72.82165
+              "latitude": 19.18513,
+              "longitude": 72.81332
             },
             {
-              "latitude": 19.0533,
-              "longitude": 72.8233
+              "latitude": 19.32025,
+              "longitude": 72.80664
             },
             {
-              "latitude": 19.055,
-              "longitude": 72.825
+              "latitude": 19.45948,
+              "longitude": 72.79976
             }
           ],
-          "distance_km": 72.59,
-          "estimated_time_minutes": 145.18,
+          "distance_km": 73.27,
+          "estimated_time_minutes": 146.56,
           "legs": [
             {
               "leg_index": 0,
-              "route_engine_mission_id": "MIS-97272D27-LEG-0",
+              "route_engine_mission_id": "MIS-DF04239B-LEG-0",
               "source_type": "RESPONDER",
               "source_id": "R001",
               "destination_type": "WAREHOUSE",
@@ -866,7 +2758,7 @@
               ],
               "encoded_polyline": "_qmsB_ky{LfGvCfGvCnGzC",
               "route_id": "candidate-route-primary",
-              "score": 2.7,
+              "score": 2.66,
               "road_condition_status": "UNKNOWN",
               "road_condition_confidence": "UNKNOWN",
               "matched_incidents": [],
@@ -876,12 +2768,20 @@
               "backup_routes": [
                 {
                   "route_id": "candidate-route-bypass",
+                  "candidate_key": "L1::candidate-route-bypass::0",
                   "selection_status": "FEASIBLE_ALTERNATIVE",
                   "status": "FEASIBLE_ALTERNATIVE",
                   "leg_index": 0,
+                  "leg_id": "L1",
+                  "origin_id": "R001",
+                  "origin_label": "R001",
+                  "destination_id": "WH001",
+                  "destination_label": "WH001",
                   "distance_km": 1.15,
                   "estimated_time_minutes": 2.37,
-                  "risk_score": 14.75,
+                  "duration_min": 2.37,
+                  "eta_min": 2.37,
+                  "risk_score": 12.75,
                   "rejection_reason": null,
                   "encoded_polyline": "_qmsB_ky{Lfw@}y@ovAdcCfw@{y@",
                   "coordinates": [
@@ -908,7 +2808,7 @@
             },
             {
               "leg_index": 1,
-              "route_engine_mission_id": "MIS-97272D27-LEG-1",
+              "route_engine_mission_id": "MIS-DF04239B-LEG-1",
               "source_type": "WAREHOUSE",
               "source_id": "WH001",
               "destination_type": "WAREHOUSE",
@@ -943,7 +2843,7 @@
               ],
               "encoded_polyline": "_xlsBs|x{LceAbx@ceAbx@ggAzy@",
               "route_id": "candidate-route-primary",
-              "score": 4.82,
+              "score": 4.54,
               "road_condition_status": "UNKNOWN",
               "road_condition_confidence": "UNKNOWN",
               "matched_incidents": [],
@@ -953,12 +2853,20 @@
               "backup_routes": [
                 {
                   "route_id": "candidate-route-bypass",
+                  "candidate_key": "L2::candidate-route-bypass::0",
                   "selection_status": "FEASIBLE_ALTERNATIVE",
                   "status": "FEASIBLE_ALTERNATIVE",
                   "leg_index": 1,
+                  "leg_id": "L2",
+                  "origin_id": "WH001",
+                  "origin_label": "WH001",
+                  "destination_id": "WH002",
+                  "destination_label": "WH002",
                   "distance_km": 7.0,
                   "estimated_time_minutes": 14.35,
-                  "risk_score": 17.3,
+                  "duration_min": 14.35,
+                  "eta_min": 14.35,
+                  "risk_score": 15,
                   "rejection_reason": null,
                   "encoded_polyline": "_xlsBs|x{LcBgRgmErrEcBgR",
                   "coordinates": [
@@ -985,225 +2893,79 @@
             },
             {
               "leg_index": 2,
-              "route_engine_mission_id": "MIS-97272D27-LEG-2",
+              "route_engine_mission_id": "MIS-DF04239B-LEG-2",
               "source_type": "WAREHOUSE",
               "source_id": "WH002",
               "destination_type": "WAREHOUSE",
-              "destination_id": "WH003",
+              "destination_id": "WH005",
               "source_location": {
                 "latitude": 19.11,
                 "longitude": 72.85
               },
               "destination_location": {
-                "latitude": 19.02,
-                "longitude": 72.85
+                "latitude": 19.05,
+                "longitude": 72.82
               },
-              "distance_km": 12.49,
-              "estimated_time_minutes": 24.97,
+              "distance_km": 9.31,
+              "estimated_time_minutes": 18.62,
               "coordinates": [
                 {
                   "latitude": 19.11,
                   "longitude": 72.85
                 },
                 {
-                  "latitude": 19.0803,
-                  "longitude": 72.85
+                  "latitude": 19.0902,
+                  "longitude": 72.8401
                 },
                 {
-                  "latitude": 19.0506,
-                  "longitude": 72.85
-                },
-                {
-                  "latitude": 19.02,
-                  "longitude": 72.85
-                }
-              ],
-              "encoded_polyline": "olssBoos{LrxD?rxD?f~D?",
-              "route_id": "candidate-route-primary",
-              "score": 7.49,
-              "road_condition_status": "UNKNOWN",
-              "road_condition_confidence": "UNKNOWN",
-              "matched_incidents": [],
-              "reasons": [
-                "No real-time road condition incidents detected along corridor (12.5 km). Route uncertainty calibrated to corridor length."
-              ],
-              "backup_routes": [
-                {
-                  "route_id": "candidate-route-bypass",
-                  "selection_status": "FEASIBLE_ALTERNATIVE",
-                  "status": "FEASIBLE_ALTERNATIVE",
-                  "leg_index": 2,
-                  "distance_km": 14.36,
-                  "estimated_time_minutes": 29.47,
-                  "risk_score": 20.32,
-                  "rejection_reason": null,
-                  "encoded_polyline": "olssBoos{Lr}Do}@ftD~{Br}Do}@",
-                  "coordinates": [
-                    {
-                      "latitude": 19.11,
-                      "longitude": 72.85
-                    },
-                    {
-                      "latitude": 19.0795,
-                      "longitude": 72.86
-                    },
-                    {
-                      "latitude": 19.0505,
-                      "longitude": 72.84
-                    },
-                    {
-                      "latitude": 19.02,
-                      "longitude": 72.85
-                    }
-                  ]
-                }
-              ],
-              "rejected_routes": []
-            },
-            {
-              "leg_index": 3,
-              "route_engine_mission_id": "MIS-97272D27-LEG-3",
-              "source_type": "WAREHOUSE",
-              "source_id": "WH003",
-              "destination_type": "WAREHOUSE",
-              "destination_id": "WH004",
-              "source_location": {
-                "latitude": 19.02,
-                "longitude": 72.85
-              },
-              "destination_location": {
-                "latitude": 19.06,
-                "longitude": 73.02
-              },
-              "distance_km": 24.23,
-              "estimated_time_minutes": 48.47,
-              "coordinates": [
-                {
-                  "latitude": 19.02,
-                  "longitude": 72.85
-                },
-                {
-                  "latitude": 19.0332,
-                  "longitude": 72.9061
-                },
-                {
-                  "latitude": 19.0464,
-                  "longitude": 72.9622
-                },
-                {
-                  "latitude": 19.06,
-                  "longitude": 73.02
-                }
-              ],
-              "encoded_polyline": "_zasBoos{LoqAs}IoqAs}I_tAghJ",
-              "route_id": "candidate-route-primary",
-              "score": 12.37,
-              "road_condition_status": "UNKNOWN",
-              "road_condition_confidence": "UNKNOWN",
-              "matched_incidents": [],
-              "reasons": [
-                "No real-time road condition incidents detected along corridor (24.2 km). Route uncertainty calibrated to corridor length."
-              ],
-              "backup_routes": [
-                {
-                  "route_id": "candidate-route-bypass",
-                  "selection_status": "FEASIBLE_ALTERNATIVE",
-                  "status": "FEASIBLE_ALTERNATIVE",
-                  "leg_index": 3,
-                  "distance_km": 27.87,
-                  "estimated_time_minutes": 57.18,
-                  "risk_score": 26.13,
-                  "rejection_reason": null,
-                  "encoded_polyline": "_zasBoos{LoKcgI_`FguKoKcgI",
-                  "coordinates": [
-                    {
-                      "latitude": 19.02,
-                      "longitude": 72.85
-                    },
-                    {
-                      "latitude": 19.022,
-                      "longitude": 72.9025
-                    },
-                    {
-                      "latitude": 19.058,
-                      "longitude": 72.9675
-                    },
-                    {
-                      "latitude": 19.06,
-                      "longitude": 73.02
-                    }
-                  ]
-                }
-              ],
-              "rejected_routes": []
-            },
-            {
-              "leg_index": 4,
-              "route_engine_mission_id": "MIS-97272D27-LEG-4",
-              "source_type": "WAREHOUSE",
-              "source_id": "WH004",
-              "destination_type": "WAREHOUSE",
-              "destination_id": "WH005",
-              "source_location": {
-                "latitude": 19.06,
-                "longitude": 73.02
-              },
-              "destination_location": {
-                "latitude": 19.05,
-                "longitude": 72.82
-              },
-              "distance_km": 27.79,
-              "estimated_time_minutes": 55.57,
-              "coordinates": [
-                {
-                  "latitude": 19.06,
-                  "longitude": 73.02
-                },
-                {
-                  "latitude": 19.0567,
-                  "longitude": 72.954
-                },
-                {
-                  "latitude": 19.0534,
-                  "longitude": 72.888
+                  "latitude": 19.0704,
+                  "longitude": 72.8302
                 },
                 {
                   "latitude": 19.05,
                   "longitude": 72.82
                 }
               ],
-              "encoded_polyline": "_tisB_vt|LrSn{KrSn{KfT~gL",
+              "encoded_polyline": "olssBoos{LvzBz|@vzBz|@n~Bv~@",
               "route_id": "candidate-route-primary",
-              "score": 13.88,
+              "score": 5.66,
               "road_condition_status": "UNKNOWN",
               "road_condition_confidence": "UNKNOWN",
               "matched_incidents": [],
               "reasons": [
-                "No real-time road condition incidents detected along corridor (27.8 km). Route uncertainty calibrated to corridor length."
+                "No real-time road condition incidents detected along corridor (9.3 km). Route uncertainty calibrated to corridor length."
               ],
               "backup_routes": [
                 {
                   "route_id": "candidate-route-bypass",
+                  "candidate_key": "L3::candidate-route-bypass::0",
                   "selection_status": "FEASIBLE_ALTERNATIVE",
                   "status": "FEASIBLE_ALTERNATIVE",
-                  "leg_index": 4,
-                  "distance_km": 31.95,
-                  "estimated_time_minutes": 65.57,
-                  "risk_score": 27.98,
+                  "leg_index": 2,
+                  "leg_id": "L3",
+                  "origin_id": "WH002",
+                  "origin_label": "WH002",
+                  "destination_id": "WH005",
+                  "destination_label": "WH005",
+                  "distance_km": 10.7,
+                  "estimated_time_minutes": 21.97,
+                  "duration_min": 21.97,
+                  "eta_min": 21.97,
+                  "risk_score": 16.42,
                   "rejection_reason": null,
-                  "encoded_polyline": "_tisB_vt|Lr`A~xFwcA~lVr`A~xF",
+                  "encoded_polyline": "olssBoos{LvnCsNnvAvyEvnCsN",
                   "coordinates": [
                     {
-                      "latitude": 19.06,
-                      "longitude": 73.02
+                      "latitude": 19.11,
+                      "longitude": 72.85
                     },
                     {
-                      "latitude": 19.0495,
-                      "longitude": 72.98
+                      "latitude": 19.087,
+                      "longitude": 72.8525
                     },
                     {
-                      "latitude": 19.0605,
-                      "longitude": 72.86
+                      "latitude": 19.073,
+                      "longitude": 72.8175
                     },
                     {
                       "latitude": 19.05,
@@ -1215,8 +2977,8 @@
               "rejected_routes": []
             },
             {
-              "leg_index": 5,
-              "route_engine_mission_id": "MIS-97272D27-LEG-5",
+              "leg_index": 3,
+              "route_engine_mission_id": "MIS-DF04239B-LEG-3",
               "source_type": "WAREHOUSE",
               "source_id": "WH005",
               "destination_type": "DESTINATION",
@@ -1226,65 +2988,73 @@
                 "longitude": 72.82
               },
               "destination_location": {
-                "latitude": 19.055,
-                "longitude": 72.825
+                "latitude": 19.459475810490968,
+                "longitude": 72.7997606654406
               },
-              "distance_km": 1.0,
-              "estimated_time_minutes": 2.0,
+              "distance_km": 56.88,
+              "estimated_time_minutes": 113.77,
               "coordinates": [
                 {
                   "latitude": 19.05,
                   "longitude": 72.82
                 },
                 {
-                  "latitude": 19.05165,
-                  "longitude": 72.82165
+                  "latitude": 19.18513,
+                  "longitude": 72.81332
                 },
                 {
-                  "latitude": 19.0533,
-                  "longitude": 72.8233
+                  "latitude": 19.32025,
+                  "longitude": 72.80664
                 },
                 {
-                  "latitude": 19.055,
-                  "longitude": 72.825
+                  "latitude": 19.45948,
+                  "longitude": 72.79976
                 }
               ],
-              "encoded_polyline": "ougsB_tm{LiIiIiIiIsIsI",
+              "encoded_polyline": "ougsB_tm{LqkYvh@okYvh@eeZ~i@",
               "route_id": "candidate-route-primary",
-              "score": 2.7,
+              "score": 23.32,
               "road_condition_status": "UNKNOWN",
               "road_condition_confidence": "UNKNOWN",
               "matched_incidents": [],
               "reasons": [
-                "No real-time road condition incidents detected along corridor (1.0 km). Route uncertainty calibrated to corridor length."
+                "No real-time road condition incidents detected along corridor (56.9 km). Route uncertainty calibrated to corridor length."
               ],
               "backup_routes": [
                 {
                   "route_id": "candidate-route-bypass",
+                  "candidate_key": "L4::candidate-route-bypass::0",
                   "selection_status": "FEASIBLE_ALTERNATIVE",
                   "status": "FEASIBLE_ALTERNATIVE",
-                  "leg_index": 5,
-                  "distance_km": 1.15,
-                  "estimated_time_minutes": 2.37,
-                  "risk_score": 14.75,
+                  "leg_index": 3,
+                  "leg_id": "L4",
+                  "origin_id": "WH005",
+                  "origin_label": "WH005",
+                  "destination_id": "INCIDENT_DESTINATION",
+                  "destination_label": "INCIDENT_DESTINATION",
+                  "distance_km": 65.42,
+                  "estimated_time_minutes": 134.25,
+                  "duration_min": 134.25,
+                  "eta_min": 134.25,
+                  "risk_score": 34.14,
                   "rejection_reason": null,
-                  "encoded_polyline": "ougsB_tm{Ldi@ieAsrBjlBdi@ieA",
+                  "encoded_polyline": "ougsB_tm{LylQ{]sbj@f{DylQ{]",
                   "coordinates": [
                     {
                       "latitude": 19.05,
                       "longitude": 72.82
                     },
                     {
-                      "latitude": 19.04325,
-                      "longitude": 72.83125
+                      "latitude": 19.14437,
+                      "longitude": 72.82494
                     },
                     {
-                      "latitude": 19.06175,
-                      "longitude": 72.81375
+                      "latitude": 19.36511,
+                      "longitude": 72.79482
                     },
                     {
-                      "latitude": 19.055,
-                      "longitude": 72.825
+                      "latitude": 19.45948,
+                      "longitude": 72.79976
                     }
                   ]
                 }
@@ -1295,12 +3065,20 @@
           "alternative_routes": [
             {
               "route_id": "candidate-route-bypass",
+              "candidate_key": "L1::candidate-route-bypass::0",
               "selection_status": "FEASIBLE_ALTERNATIVE",
               "status": "FEASIBLE_ALTERNATIVE",
               "leg_index": 0,
+              "leg_id": "L1",
+              "origin_id": "R001",
+              "origin_label": "R001",
+              "destination_id": "WH001",
+              "destination_label": "WH001",
               "distance_km": 1.15,
               "estimated_time_minutes": 2.37,
-              "risk_score": 14.75,
+              "duration_min": 2.37,
+              "eta_min": 2.37,
+              "risk_score": 12.75,
               "rejection_reason": null,
               "encoded_polyline": "_qmsB_ky{Lfw@}y@ovAdcCfw@{y@",
               "coordinates": [
@@ -1324,12 +3102,20 @@
             },
             {
               "route_id": "candidate-route-bypass",
+              "candidate_key": "L2::candidate-route-bypass::0",
               "selection_status": "FEASIBLE_ALTERNATIVE",
               "status": "FEASIBLE_ALTERNATIVE",
               "leg_index": 1,
+              "leg_id": "L2",
+              "origin_id": "WH001",
+              "origin_label": "WH001",
+              "destination_id": "WH002",
+              "destination_label": "WH002",
               "distance_km": 7.0,
               "estimated_time_minutes": 14.35,
-              "risk_score": 17.3,
+              "duration_min": 14.35,
+              "eta_min": 14.35,
+              "risk_score": 15,
               "rejection_reason": null,
               "encoded_polyline": "_xlsBs|x{LcBgRgmErrEcBgR",
               "coordinates": [
@@ -1353,117 +3139,75 @@
             },
             {
               "route_id": "candidate-route-bypass",
+              "candidate_key": "L3::candidate-route-bypass::0",
               "selection_status": "FEASIBLE_ALTERNATIVE",
               "status": "FEASIBLE_ALTERNATIVE",
               "leg_index": 2,
-              "distance_km": 14.36,
-              "estimated_time_minutes": 29.47,
-              "risk_score": 20.32,
+              "leg_id": "L3",
+              "origin_id": "WH002",
+              "origin_label": "WH002",
+              "destination_id": "WH005",
+              "destination_label": "WH005",
+              "distance_km": 10.7,
+              "estimated_time_minutes": 21.97,
+              "duration_min": 21.97,
+              "eta_min": 21.97,
+              "risk_score": 16.42,
               "rejection_reason": null,
-              "encoded_polyline": "olssBoos{Lr}Do}@ftD~{Br}Do}@",
+              "encoded_polyline": "olssBoos{LvnCsNnvAvyEvnCsN",
               "coordinates": [
                 {
                   "latitude": 19.11,
                   "longitude": 72.85
                 },
                 {
-                  "latitude": 19.0795,
-                  "longitude": 72.86
+                  "latitude": 19.087,
+                  "longitude": 72.8525
                 },
                 {
-                  "latitude": 19.0505,
-                  "longitude": 72.84
+                  "latitude": 19.073,
+                  "longitude": 72.8175
                 },
                 {
-                  "latitude": 19.02,
-                  "longitude": 72.85
+                  "latitude": 19.05,
+                  "longitude": 72.82
                 }
               ]
             },
             {
               "route_id": "candidate-route-bypass",
+              "candidate_key": "L4::candidate-route-bypass::0",
               "selection_status": "FEASIBLE_ALTERNATIVE",
               "status": "FEASIBLE_ALTERNATIVE",
               "leg_index": 3,
-              "distance_km": 27.87,
-              "estimated_time_minutes": 57.18,
-              "risk_score": 26.13,
+              "leg_id": "L4",
+              "origin_id": "WH005",
+              "origin_label": "WH005",
+              "destination_id": "INCIDENT_DESTINATION",
+              "destination_label": "INCIDENT_DESTINATION",
+              "distance_km": 65.42,
+              "estimated_time_minutes": 134.25,
+              "duration_min": 134.25,
+              "eta_min": 134.25,
+              "risk_score": 34.14,
               "rejection_reason": null,
-              "encoded_polyline": "_zasBoos{LoKcgI_`FguKoKcgI",
-              "coordinates": [
-                {
-                  "latitude": 19.02,
-                  "longitude": 72.85
-                },
-                {
-                  "latitude": 19.022,
-                  "longitude": 72.9025
-                },
-                {
-                  "latitude": 19.058,
-                  "longitude": 72.9675
-                },
-                {
-                  "latitude": 19.06,
-                  "longitude": 73.02
-                }
-              ]
-            },
-            {
-              "route_id": "candidate-route-bypass",
-              "selection_status": "FEASIBLE_ALTERNATIVE",
-              "status": "FEASIBLE_ALTERNATIVE",
-              "leg_index": 4,
-              "distance_km": 31.95,
-              "estimated_time_minutes": 65.57,
-              "risk_score": 27.98,
-              "rejection_reason": null,
-              "encoded_polyline": "_tisB_vt|Lr`A~xFwcA~lVr`A~xF",
-              "coordinates": [
-                {
-                  "latitude": 19.06,
-                  "longitude": 73.02
-                },
-                {
-                  "latitude": 19.0495,
-                  "longitude": 72.98
-                },
-                {
-                  "latitude": 19.0605,
-                  "longitude": 72.86
-                },
-                {
-                  "latitude": 19.05,
-                  "longitude": 72.82
-                }
-              ]
-            },
-            {
-              "route_id": "candidate-route-bypass",
-              "selection_status": "FEASIBLE_ALTERNATIVE",
-              "status": "FEASIBLE_ALTERNATIVE",
-              "leg_index": 5,
-              "distance_km": 1.15,
-              "estimated_time_minutes": 2.37,
-              "risk_score": 14.75,
-              "rejection_reason": null,
-              "encoded_polyline": "ougsB_tm{Ldi@ieAsrBjlBdi@ieA",
+              "encoded_polyline": "ougsB_tm{LylQ{]sbj@f{DylQ{]",
               "coordinates": [
                 {
                   "latitude": 19.05,
                   "longitude": 72.82
                 },
                 {
-                  "latitude": 19.04325,
-                  "longitude": 72.83125
+                  "latitude": 19.14437,
+                  "longitude": 72.82494
                 },
                 {
-                  "latitude": 19.06175,
-                  "longitude": 72.81375
+                  "latitude": 19.36511,
+                  "longitude": 72.79482
                 },
                 {
-                  "latitude": 19.055,
-                  "longitude": 72.825
+                  "latitude": 19.45948,
+                  "longitude": 72.79976
                 }
               ]
             }
@@ -1472,22 +3216,210 @@
           "decision_reasons": [
             "No real-time road condition incidents detected along corridor (1.0 km). Route uncertainty calibrated to corridor length.",
             "No real-time road condition incidents detected along corridor (6.1 km). Route uncertainty calibrated to corridor length.",
-            "No real-time road condition incidents detected along corridor (12.5 km). Route uncertainty calibrated to corridor length.",
-            "No real-time road condition incidents detected along corridor (24.2 km). Route uncertainty calibrated to corridor length.",
-            "No real-time road condition incidents detected along corridor (27.8 km). Route uncertainty calibrated to corridor length.",
-            "No real-time road condition incidents detected along corridor (1.0 km). Route uncertainty calibrated to corridor length."
+            "No real-time road condition incidents detected along corridor (9.3 km). Route uncertainty calibrated to corridor length.",
+            "No real-time road condition incidents detected along corridor (56.9 km). Route uncertainty calibrated to corridor length."
           ],
-          "emergency_threshold_minutes": 120.0,
-          "emergency_threshold_exceeded": true,
-          "emergency_threshold_warning": "EMERGENCY ETA ESCALATION: Estimated arrival time (145.2 mins) exceeds the operational target of 120 mins for CYCLONE. Priority review and emergency dispatch escalation active.",
-          "eta_review_escalation": true
+          "emergency_threshold_minutes": 150.0,
+          "emergency_threshold_exceeded": false,
+          "emergency_threshold_warning": null,
+          "eta_review_escalation": false
         },
-        "message": "Successfully planned route across 6 leg(s)."
+        "message": "Successfully planned route across 4 leg(s)."
       },
       "error": null,
       "phase": "SINGLE_PHASE",
       "parent_mission_id": null,
-      "sub_missions": []
+      "sub_missions": [],
+      "resource_provenance": {
+        "boat_water_rescue": [
+          {
+            "document_title": "Water Rescue, Inflatable Motorized Boat Operations, and Swift-Water Safety SOP",
+            "excerpt": "Section 4: Tactical Playbooks \u2014 Best Ways to Use boat_water_rescue Across Scenarios\nField conditions during Indian monsoon floods, dense urban collapses, hill landslides, and coastal cyclones require\ndynamic adaptation. Apply the scenario-specific tactical playbooks below to maximize life-safety impact:\n4.x Scenario Playbook \u2014 Submerged Urban Streets (Mumbai/Metro Waterlogging)\nUse shallow-draft OBM or manual paddle mode in narrow lanes with submerged vehicles/manholes; maintain bow\nspotter with pole to probe hidden open drains.\n4.x Scenario Playbook \u2014 Fast-Flowing Riverine Flood / Flash Flood\nApproach marooned victims from downstream/eddy side; deploy throw-bags and tethered rescue swimmers before\nbringing boat alongside trees or rooftops.\n4.x Scenario Playbook \u2014 Nighttime Flood Extraction\nPair every boat sortie with high-lumen waterproof spotlights and VHF radio check-ins every 15 minutes with Sector\nStaging Officer.\n4.x Scenario Playbook \u2014 Cyclone Surge & Coastal Backwater\nSuspend small-boat sorties if sustained winds exceed safe OBM handling limits or wave height threatens capsize;\nshelter at designated leeward ramps.\n4.5 Vulnerable-Population Priority Protocol\nAcross all scenarios, field teams must prioritize: (1) trapped or acutely injured casualties, (2) pregnant/lactating\nwomen and infants, (3) elderly and persons with disabilities (NDMA Disability-Inclusive DRR 2019), and (4)\nchronic-care patients requiring uninterrupted medication or power-dependent medical support.",
+            "highlighted_snippet": "4.x Scenario Playbook \u2014 Nighttime Flood Extraction\nPair every boat sortie with high-lumen waterproof spotlights and VHF radio check-ins every 15 minutes with Sector\nStaging Officer.",
+            "official_citation": "Operations execute under the NDMA Incident Response System (IRS): the District Incident Commander (IC) | Oct 2024 Guidelines). In urban jurisdictions, Urban Disaster Management Authorities (UDMAs constituted under the | Disaster Management Amendment Act, 2025) coordinate municipal utilities, DISCOM ",
+            "page_number": 4,
+            "pdf_filename": "03_water_rescue_and_boat_operations.pdf",
+            "pdf_url": "http://127.0.0.1:5001/rag/documents/03_water_rescue_and_boat_operations.pdf#page=4",
+            "section_title": "Section 4: Tactical Playbooks \u2014 Best Ways to Use boat_water_rescue Across Scenarios",
+            "similarity_score": 0.3986,
+            "vector_store": "chromadb:resource_manuals_v1"
+          }
+        ],
+        "drinking_water": [
+          {
+            "document_title": "Potable Drinking Water Supply and Emergency Water Purification SOP",
+            "excerpt": "Section 4: Tactical Playbooks \u2014 Best Ways to Use drinking_water, water_purification Across Scenarios Field conditions during Indian monsoon floods, dense urban collapses, hill landslides, and coastal cyclones require dynamic adaptation. Apply the scenario-specific tactical playbooks below to maximize life-safety impact: 4.x Scenario Playbook \u2014 Mumbai / Urban Waterlogging Stage sealed 20L jerrycans and mobile tankers at elevated arterial junctions above flood crest; isolate flooded municipal sumps and enforce double chlorination. 4.x Scenario Playbook \u2014 Riverine Flood & Marooned Villages Co-load chlorine tablets (NaDCC) and alum sachets onto boat_water_rescue sorties for rooftop/embankment stranded families before tanker roads reopen. 4.x Scenario Playbook \u2014 Coastal Cyclone & Saline Intrusion Flush brackish handpumps, deploy RO/desalination mobile units where available, and prioritize potable tanker shuttles to coastal relief camps. 4.x Scenario Playbook \u2014 Drought & Heat Wave Surge Increase per-person hydration allocation for outdoor workers, elderly, and heatstroke medical corners; schedule dawn/dusk tanker rotations to minimize evaporation. 4.x Scenario Playbook \u2014 Building / Structural Collapse & CSSR Hydration Dispatch sealed 1 L potable water bottles (minimum 6-10 L immediate rescue floor for 1-3 trapped victims; 3 L/person/day NDMA norm) for conscious trapped victims during prolonged extrication and post-extrication rehydration. Administer small sips ONLY to conscious victims cleared by first-aid/paramedic triage; withhold oral fluids if unconscious, suspected abdominal/internal trauma requiring immediate surgery, or airway compromise (NDRF CSSR SOP & NDMA Medical Preparedness Oct 2007). 4.5 Vulnerable-Population Priority Protocol Across all scenarios, field teams must prioritize: (1)",
+            "highlighted_snippet": "4.x Scenario Playbook \u2014 Building / Structural Collapse & CSSR Hydration Dispatch sealed 1 L potable water bottles (minimum 6-10 L immediate rescue floor for 1-3 trapped victims; 3 L/person/day NDMA norm) for conscious trapped victims during prolonged extrication and post-extrication rehydration.",
+            "official_citation": "Operations execute under the NDMA Incident Response System (IRS): the District Incident Commander (IC) | Oct 2024 Guidelines). In urban jurisdictions, Urban Disaster Management Authorities (UDMAs constituted under the | Disaster Management Amendment Act, 2025) coordinate municipal utilities, DISCOM ",
+            "page_number": 5,
+            "pdf_filename": "01_drinking_water_and_purification.pdf",
+            "pdf_url": "http://127.0.0.1:5001/rag/documents/01_drinking_water_and_purification.pdf#page=5",
+            "section_title": "Section 4: Tactical Playbooks \u2014 Best Ways to Use drinking_water, water_purification",
+            "similarity_score": 0.3668,
+            "vector_store": "chromadb:resource_manuals_v1"
+          }
+        ],
+        "emergency_medical_care": [
+          {
+            "document_title": "First Aid, Trauma Kits, Emergency Medical Teams, and Dead Body Management SOP",
+            "excerpt": "Section 4: Tactical Playbooks \u2014 Best Ways to Use first_aid_trauma,\nemergency_medical_care, medicines_medical_supplies, dead_body_management\nAcross Scenarios\nField conditions during Indian monsoon floods, dense urban collapses, hill landslides, and coastal cyclones require\ndynamic adaptation. Apply the scenario-specific tactical playbooks below to maximize life-safety impact:\n4.x Scenario Playbook \u2014 Structural Collapse Crush-Syndrome & Trauma\nInitiate IV fluid resuscitation and tourniquet/splint stabilization immediately upon limb release from rubble; evacuate\nRed-tag casualties first.\n4.x Scenario Playbook \u2014 Urban Fire & Industrial Blast\nEstablish upwind triage area; treat airway burns/smoke inhalation with oxygen and sterile burn dressings.\n4.x Scenario Playbook \u2014 Mass Casualty Mortuary Surge\nSet up screened temporary mortuary away from survivor sightlines; log photographs, tags, and personal effects\nbefore handover.\n4.5 Vulnerable-Population Priority Protocol\nAcross all scenarios, field teams must prioritize: (1) trapped or acutely injured casualties, (2) pregnant/lactating\nwomen and infants, (3) elderly and persons with disabilities (NDMA Disability-Inclusive DRR 2019), and (4)\nchronic-care patients requiring uninterrupted medication or power-dependent medical support.",
+            "highlighted_snippet": "4.5 Vulnerable-Population Priority Protocol\nAcross all scenarios, field teams must prioritize: (1) trapped or acutely injured casualties, (2) pregnant/lactating\nwomen and infants, (3) elderly and persons with disabilities (NDMA Disability-Inclusive DRR 2019), and (4)\nchronic-care patients requiring uninterrupted medication or power-dependent medical support.",
+            "official_citation": "Operations execute under the NDMA Incident Response System (IRS): the District Incident Commander (IC) | Oct 2024 Guidelines). In urban jurisdictions, Urban Disaster Management Authorities (UDMAs constituted under the | Disaster Management Amendment Act, 2025) coordinate municipal utilities, DISCOM ",
+            "page_number": 7,
+            "pdf_filename": "11_first_aid_trauma_and_mass_casualty.pdf",
+            "pdf_url": "http://127.0.0.1:5001/rag/documents/11_first_aid_trauma_and_mass_casualty.pdf#page=7",
+            "section_title": "Section 4: Tactical Playbooks \u2014 Best Ways to Use first_aid_trauma,",
+            "similarity_score": 0.3188,
+            "vector_store": "chromadb:resource_manuals_v1"
+          }
+        ],
+        "evacuation_transport": [
+          {
+            "document_title": "Emergency Evacuation Transport and Elderly/Disability Mobility Support SOP",
+            "excerpt": "Section 4: Tactical Playbooks \u2014 Best Ways to Use evacuation_transport,\nelderly_disability_assistance Across Scenarios\nField conditions during Indian monsoon floods, dense urban collapses, hill landslides, and coastal cyclones require\ndynamic adaptation. Apply the scenario-specific tactical playbooks below to maximize life-safety impact:\n4.x Scenario Playbook \u2014 Pre-Landfall Cyclone Mass Evacuation\nRun staggered bus shuttles 24-12 hours before landfall via Route Engine cleared corridors; prioritize coastal\nkutcha-house clusters and elderly/disabled registries.\n4.x Scenario Playbook \u2014 Urban Flood Staging-to-Camp Shuttle\nPark high-clearance buses at dry perimeter hubs where IRB rescue boats offload evacuees; keep dry blankets and\ndrinking water aboard.\n4.x Scenario Playbook \u2014 Hill Landslide / Blocked Road Transfers\nOperate two-sided shuttle relays on either side of cleared/unblocked road segments with stretcher-bearer teams for\nnon-ambulatory patients.\n4.x Scenario Playbook \u2014 Hospital & Dialysis / Mobility Transfers\nAssign dedicated low-floor/ramp vehicles for wheelchair users, pregnant women, and bedridden chronic-care\npatients.\n4.5 Vulnerable-Population Priority Protocol\nAcross all scenarios, field teams must prioritize: (1) trapped or acutely injured casualties, (2) pregnant/lactating\nwomen and infants, (3) elderly and persons with disabilities (NDMA Disability-Inclusive DRR 2019), and (4)\nchronic-care patients requiring uninterrupted medication or power-dependent medical support.",
+            "highlighted_snippet": "Apply the scenario-specific tactical playbooks below to maximize life-safety impact:\n4.x Scenario Playbook \u2014 Pre-Landfall Cyclone Mass Evacuation\nRun staggered bus shuttles 24-12 hours before landfall via Route Engine cleared corridors; prioritize coastal\nkutcha-house clusters and elderly/disabled registries.",
+            "official_citation": "Operations execute under the NDMA Incident Response System (IRS): the District Incident Commander (IC) | Oct 2024 Guidelines). In urban jurisdictions, Urban Disaster Management Authorities (UDMAs constituted under the | Disaster Management Amendment Act, 2025) coordinate municipal utilities, DISCOM ",
+            "page_number": 5,
+            "pdf_filename": "04_evacuation_transport_and_mobility.pdf",
+            "pdf_url": "http://127.0.0.1:5001/rag/documents/04_evacuation_transport_and_mobility.pdf#page=5",
+            "section_title": "Section 4: Tactical Playbooks \u2014 Best Ways to Use evacuation_transport,",
+            "similarity_score": 0.2788,
+            "vector_store": "chromadb:resource_manuals_v1"
+          }
+        ],
+        "first_aid_trauma": [
+          {
+            "document_title": "First Aid, Trauma Kits, Emergency Medical Teams, and Dead Body Management SOP",
+            "excerpt": "Section 4: Tactical Playbooks \u2014 Best Ways to Use first_aid_trauma,\nemergency_medical_care, medicines_medical_supplies, dead_body_management\nAcross Scenarios\nField conditions during Indian monsoon floods, dense urban collapses, hill landslides, and coastal cyclones require\ndynamic adaptation. Apply the scenario-specific tactical playbooks below to maximize life-safety impact:\n4.x Scenario Playbook \u2014 Structural Collapse Crush-Syndrome & Trauma\nInitiate IV fluid resuscitation and tourniquet/splint stabilization immediately upon limb release from rubble; evacuate\nRed-tag casualties first.\n4.x Scenario Playbook \u2014 Urban Fire & Industrial Blast\nEstablish upwind triage area; treat airway burns/smoke inhalation with oxygen and sterile burn dressings.\n4.x Scenario Playbook \u2014 Mass Casualty Mortuary Surge\nSet up screened temporary mortuary away from survivor sightlines; log photographs, tags, and personal effects\nbefore handover.\n4.5 Vulnerable-Population Priority Protocol\nAcross all scenarios, field teams must prioritize: (1) trapped or acutely injured casualties, (2) pregnant/lactating\nwomen and infants, (3) elderly and persons with disabilities (NDMA Disability-Inclusive DRR 2019), and (4)\nchronic-care patients requiring uninterrupted medication or power-dependent medical support.",
+            "highlighted_snippet": "4.5 Vulnerable-Population Priority Protocol\nAcross all scenarios, field teams must prioritize: (1) trapped or acutely injured casualties, (2) pregnant/lactating\nwomen and infants, (3) elderly and persons with disabilities (NDMA Disability-Inclusive DRR 2019), and (4)\nchronic-care patients requiring uninterrupted medication or power-dependent medical support.",
+            "official_citation": "Operations execute under the NDMA Incident Response System (IRS): the District Incident Commander (IC) | Oct 2024 Guidelines). In urban jurisdictions, Urban Disaster Management Authorities (UDMAs constituted under the | Disaster Management Amendment Act, 2025) coordinate municipal utilities, DISCOM ",
+            "page_number": 7,
+            "pdf_filename": "11_first_aid_trauma_and_mass_casualty.pdf",
+            "pdf_url": "http://127.0.0.1:5001/rag/documents/11_first_aid_trauma_and_mass_casualty.pdf#page=7",
+            "section_title": "Section 4: Tactical Playbooks \u2014 Best Ways to Use first_aid_trauma,",
+            "similarity_score": 0.3188,
+            "vector_store": "chromadb:resource_manuals_v1"
+          }
+        ],
+        "livestock_fodder_veterinary": [
+          {
+            "document_title": "Dry Food Rations, Community Kitchens, Cooking Fuel, and Livestock Fodder SOP",
+            "excerpt": "Section 4: Tactical Playbooks \u2014 Best Ways to Use food_dry_rations,\ncommunity_kitchen_cooked_food, fuel_cooking, livestock_fodder_veterinary Across\nScenarios\nField conditions during Indian monsoon floods, dense urban collapses, hill landslides, and coastal cyclones require\ndynamic adaptation. Apply the scenario-specific tactical playbooks below to maximize life-safety impact:\n4.x Scenario Playbook \u2014 Immediate 0-24h Urban Flood / Cyclone\nDeploy ready-to-eat food packets and community kitchens first while household cooking is impossible.\n4.x Scenario Playbook \u2014 Days 2-10 Displaced Family Stabilization\nTransition families with safe shelter kitchens to dry ration packs + cooking fuel kits.\n4.x Scenario Playbook \u2014 Rural Flood / Drought Livestock Crisis\nSet up elevated cattle camps with dry fodder, water troughs, and mobile veterinary care separate from human\nshelters.\n4.5 Vulnerable-Population Priority Protocol\nAcross all scenarios, field teams must prioritize: (1) trapped or acutely injured casualties, (2) pregnant/lactating\nwomen and infants, (3) elderly and persons with disabilities (NDMA Disability-Inclusive DRR 2019), and (4)\nchronic-care patients requiring uninterrupted medication or power-dependent medical support.",
+            "highlighted_snippet": "4.5 Vulnerable-Population Priority Protocol\nAcross all scenarios, field teams must prioritize: (1) trapped or acutely injured casualties, (2) pregnant/lactating\nwomen and infants, (3) elderly and persons with disabilities (NDMA Disability-Inclusive DRR 2019), and (4)\nchronic-care patients requiring uninterrupted medication or power-dependent medical support.",
+            "official_citation": "Operations execute under the NDMA Incident Response System (IRS): the District Incident Commander (IC) | Oct 2024 Guidelines). In urban jurisdictions, Urban Disaster Management Authorities (UDMAs constituted under the | Disaster Management Amendment Act, 2025) coordinate municipal utilities, DISCOM ",
+            "page_number": 7,
+            "pdf_filename": "09_food_rations_and_community_kitchens.pdf",
+            "pdf_url": "http://127.0.0.1:5001/rag/documents/09_food_rations_and_community_kitchens.pdf#page=7",
+            "section_title": "Section 4: Tactical Playbooks \u2014 Best Ways to Use food_dry_rations,",
+            "similarity_score": 0.3751,
+            "vector_store": "chromadb:resource_manuals_v1"
+          }
+        ],
+        "search_and_rescue": [
+          {
+            "document_title": "Urban Search & Rescue (USAR), Extrication Tools, and Heavy Debris Clearance SOP",
+            "excerpt": "Section 4: Tactical Playbooks \u2014 Best Ways to Use search_and_rescue, tools_equipment,\nheavy_machinery_debris_clearance Across Scenarios\nField conditions during Indian monsoon floods, dense urban collapses, hill landslides, and coastal cyclones require\ndynamic adaptation. Apply the scenario-specific tactical playbooks below to maximize life-safety impact:\n4.x Scenario Playbook \u2014 Multi-Storey RCC Building Collapse\nEstablish 3-zone cordon (Hot/Warm/Cold); run acoustic listening & canine search before any slab cutting; shore\nvoids with timber/hydraulic struts.\n4.x Scenario Playbook \u2014 Narrow Urban Alley / Chawl Collapse\nStage heavy excavators at main road; hand-carry hydraulic spreaders, rotary cutters, and portable generators into\nnarrow lanes.\n4.x Scenario Playbook \u2014 Landslide Highway Blockage\nDeploy excavators/loaders from stable rock side only after geotechnical spotter checks for secondary slope slip;\nopen single ambulance lane first.\n4.x Scenario Playbook \u2014 Cyclone Fallen Trees & Utility Poles\nCoordinate DISCOM power cut first; clear fallen trees with chainsaws/winches to restore hospital and fire-tender\naccess.\n4.5 Vulnerable-Population Priority Protocol\nAcross all scenarios, field teams must prioritize: (1) trapped or acutely injured casualties, (2) pregnant/lactating\nwomen and infants, (3) elderly and persons with disabilities (NDMA Disability-Inclusive DRR 2019), and (4)\nchronic-care patients requiring uninterrupted medication or power-dependent medical support.",
+            "highlighted_snippet": "4.5 Vulnerable-Population Priority Protocol\nAcross all scenarios, field teams must prioritize: (1) trapped or acutely injured casualties, (2) pregnant/lactating\nwomen and infants, (3) elderly and persons with disabilities (NDMA Disability-Inclusive DRR 2019), and (4)\nchronic-care patients requiring uninterrupted medication or power-dependent medical support.",
+            "official_citation": "Operations execute under the NDMA Incident Response System (IRS): the District Incident Commander (IC) | Oct 2024 Guidelines). In urban jurisdictions, Urban Disaster Management Authorities (UDMAs constituted under the | Disaster Management Amendment Act, 2025) coordinate municipal utilities, DISCOM ",
+            "page_number": 6,
+            "pdf_filename": "05_structural_rescue_tools_and_debris.pdf",
+            "pdf_url": "http://127.0.0.1:5001/rag/documents/05_structural_rescue_tools_and_debris.pdf#page=6",
+            "section_title": "Section 4: Tactical Playbooks \u2014 Best Ways to Use search_and_rescue, tools_equipment,",
+            "similarity_score": 0.3169,
+            "vector_store": "chromadb:resource_manuals_v1"
+          }
+        ],
+        "water_purification": [
+          {
+            "document_title": "Potable Drinking Water Supply and Emergency Water Purification SOP",
+            "excerpt": "Section 4: Tactical Playbooks \u2014 Best Ways to Use drinking_water, water_purification Across Scenarios Field conditions during Indian monsoon floods, dense urban collapses, hill landslides, and coastal cyclones require dynamic adaptation. Apply the scenario-specific tactical playbooks below to maximize life-safety impact: 4.x Scenario Playbook \u2014 Mumbai / Urban Waterlogging Stage sealed 20L jerrycans and mobile tankers at elevated arterial junctions above flood crest; isolate flooded municipal sumps and enforce double chlorination. 4.x Scenario Playbook \u2014 Riverine Flood & Marooned Villages Co-load chlorine tablets (NaDCC) and alum sachets onto boat_water_rescue sorties for rooftop/embankment stranded families before tanker roads reopen. 4.x Scenario Playbook \u2014 Coastal Cyclone & Saline Intrusion Flush brackish handpumps, deploy RO/desalination mobile units where available, and prioritize potable tanker shuttles to coastal relief camps. 4.x Scenario Playbook \u2014 Drought & Heat Wave Surge Increase per-person hydration allocation for outdoor workers, elderly, and heatstroke medical corners; schedule dawn/dusk tanker rotations to minimize evaporation. 4.x Scenario Playbook \u2014 Building / Structural Collapse & CSSR Hydration Dispatch sealed 1 L potable water bottles (minimum 6-10 L immediate rescue floor for 1-3 trapped victims; 3 L/person/day NDMA norm) for conscious trapped victims during prolonged extrication and post-extrication rehydration. Administer small sips ONLY to conscious victims cleared by first-aid/paramedic triage; withhold oral fluids if unconscious, suspected abdominal/internal trauma requiring immediate surgery, or airway compromise (NDRF CSSR SOP & NDMA Medical Preparedness Oct 2007). 4.5 Vulnerable-Population Priority Protocol Across all scenarios, field teams must prioritize: (1)",
+            "highlighted_snippet": "4.x Scenario Playbook \u2014 Building / Structural Collapse & CSSR Hydration Dispatch sealed 1 L potable water bottles (minimum 6-10 L immediate rescue floor for 1-3 trapped victims; 3 L/person/day NDMA norm) for conscious trapped victims during prolonged extrication and post-extrication rehydration.",
+            "official_citation": "Operations execute under the NDMA Incident Response System (IRS): the District Incident Commander (IC) | Oct 2024 Guidelines). In urban jurisdictions, Urban Disaster Management Authorities (UDMAs constituted under the | Disaster Management Amendment Act, 2025) coordinate municipal utilities, DISCOM ",
+            "page_number": 5,
+            "pdf_filename": "01_drinking_water_and_purification.pdf",
+            "pdf_url": "http://127.0.0.1:5001/rag/documents/01_drinking_water_and_purification.pdf#page=5",
+            "section_title": "Section 4: Tactical Playbooks \u2014 Best Ways to Use drinking_water, water_purification",
+            "similarity_score": 0.3668,
+            "vector_store": "chromadb:resource_manuals_v1"
+          }
+        ]
+      },
+      "retrieved_documents": [
+        {
+          "pdf_filename": "03_water_rescue_and_boat_operations.pdf",
+          "document_title": "Water Rescue, Inflatable Motorized Boat Operations, and Swift-Water Safety SOP",
+          "official_citation": "Operations execute under the NDMA Incident Response System (IRS): the District Incident Commander (IC) | Oct 2024 Guidelines). In urban jurisdictions, Urban Disaster Management Authorities (UDMAs constituted under the | Disaster Management Amendment Act, 2025) coordinate municipal utilities, DISCOM ",
+          "pages": [
+            4
+          ],
+          "resource_ids": [
+            "boat_water_rescue"
+          ],
+          "pdf_url": "http://127.0.0.1:5001/rag/documents/03_water_rescue_and_boat_operations.pdf#page=4"
+        },
+        {
+          "pdf_filename": "01_drinking_water_and_purification.pdf",
+          "document_title": "Potable Drinking Water Supply and Emergency Water Purification SOP",
+          "official_citation": "Operations execute under the NDMA Incident Response System (IRS): the District Incident Commander (IC) | Oct 2024 Guidelines). In urban jurisdictions, Urban Disaster Management Authorities (UDMAs constituted under the | Disaster Management Amendment Act, 2025) coordinate municipal utilities, DISCOM ",
+          "pages": [
+            5
+          ],
+          "resource_ids": [
+            "drinking_water",
+            "water_purification"
+          ],
+          "pdf_url": "http://127.0.0.1:5001/rag/documents/01_drinking_water_and_purification.pdf#page=5"
+        },
+        {
+          "pdf_filename": "11_first_aid_trauma_and_mass_casualty.pdf",
+          "document_title": "First Aid, Trauma Kits, Emergency Medical Teams, and Dead Body Management SOP",
+          "official_citation": "Operations execute under the NDMA Incident Response System (IRS): the District Incident Commander (IC) | Oct 2024 Guidelines). In urban jurisdictions, Urban Disaster Management Authorities (UDMAs constituted under the | Disaster Management Amendment Act, 2025) coordinate municipal utilities, DISCOM ",
+          "pages": [
+            7
+          ],
+          "resource_ids": [
+            "emergency_medical_care",
+            "first_aid_trauma"
+          ],
+          "pdf_url": "http://127.0.0.1:5001/rag/documents/11_first_aid_trauma_and_mass_casualty.pdf#page=7"
+        },
+        {
+          "pdf_filename": "04_evacuation_transport_and_mobility.pdf",
+          "document_title": "Emergency Evacuation Transport and Elderly/Disability Mobility Support SOP",
+          "official_citation": "Operations execute under the NDMA Incident Response System (IRS): the District Incident Commander (IC) | Oct 2024 Guidelines). In urban jurisdictions, Urban Disaster Management Authorities (UDMAs constituted under the | Disaster Management Amendment Act, 2025) coordinate municipal utilities, DISCOM ",
+          "pages": [
+            5
+          ],
+          "resource_ids": [
+            "evacuation_transport"
+          ],
+          "pdf_url": "http://127.0.0.1:5001/rag/documents/04_evacuation_transport_and_mobility.pdf#page=5"
+        },
+        {
+          "pdf_filename": "09_food_rations_and_community_kitchens.pdf",
+          "document_title": "Dry Food Rations, Community Kitchens, Cooking Fuel, and Livestock Fodder SOP",
+          "official_citation": "Operations execute under the NDMA Incident Response System (IRS): the District Incident Commander (IC) | Oct 2024 Guidelines). In urban jurisdictions, Urban Disaster Management Authorities (UDMAs constituted under the | Disaster Management Amendment Act, 2025) coordinate municipal utilities, DISCOM ",
+          "pages": [
+            7
+          ],
+          "resource_ids": [
+            "livestock_fodder_veterinary"
+          ],
+          "pdf_url": "http://127.0.0.1:5001/rag/documents/09_food_rations_and_community_kitchens.pdf#page=7"
+        },
+        {
+          "pdf_filename": "05_structural_rescue_tools_and_debris.pdf",
+          "document_title": "Urban Search & Rescue (USAR), Extrication Tools, and Heavy Debris Clearance SOP",
+          "official_citation": "Operations execute under the NDMA Incident Response System (IRS): the District Incident Commander (IC) | Oct 2024 Guidelines). In urban jurisdictions, Urban Disaster Management Authorities (UDMAs constituted under the | Disaster Management Amendment Act, 2025) coordinate municipal utilities, DISCOM ",
+          "pages": [
+            6
+          ],
+          "resource_ids": [
+            "search_and_rescue"
+          ],
+          "pdf_url": "http://127.0.0.1:5001/rag/documents/05_structural_rescue_tools_and_debris.pdf#page=6"
+        }
+      ]
     }
   }
 ]

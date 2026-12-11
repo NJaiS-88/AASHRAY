@@ -9,6 +9,8 @@ ResponderVehicleType = Literal[
     "RESCUE_TRUCK",
     "AMBULANCE",
     "FIRE_TRUCK",
+    "BOAT_RESCUE_UNIT",
+    "HEAVY_RESCUE",
 ]
 
 

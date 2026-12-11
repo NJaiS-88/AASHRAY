@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import RouteMapComponent from '../components/RouteMapComponent';
+import LiveMissionTrackerMap from '../components/LiveMissionTrackerMap';
 import Navbar from '../components/Navbar';
 import {
   FileSpreadsheet,
@@ -88,6 +89,7 @@ export default function ResourceRouteOrchestration() {
   }, [selectedIncidentIndex]);
   const [selectedByLegByIncident, setSelectedByLegByIncident] = useState({});
   const [originalLegsByIncident, setOriginalLegsByIncident] = useState({});
+  const [activeRouteVersion, setActiveRouteVersion] = useState(0);
 
   // Fetch live citizen-submitted missions from backend continuously
   useEffect(() => {
@@ -1204,6 +1206,9 @@ export default function ResourceRouteOrchestration() {
                     })()}
                   </div>
 
+                  {/* Live Mission Tracker & 6-Stage Orchestration Visualizer */}
+                  <LiveMissionTrackerMap orchestration={executionResult} incident={selectedRow} refreshTrigger={activeRouteVersion} />
+
                   {/* Warehouse Distribution Table */}
                   <div className="flex flex-col gap-2">
                     <span className="text-xs font-sans font-semibold tracking-tight text-slate-800">
@@ -1358,22 +1363,23 @@ export default function ResourceRouteOrchestration() {
                         delete next[legId];
                         return { ...prev, [currentIncidentId]: next };
                       });
+                      const curLegs = executionResult?.route?.route?.legs || [];
+                      const updatedLegs = curLegs.map((l, idx) => idx === legIdx ? origLegs[legIdx] : l);
+                      const totalDist = Number(updatedLegs.reduce((sum, l) => sum + Number(l.distance_km || 0), 0).toFixed(2));
+                      const totalEta = Number(updatedLegs.reduce((sum, l) => sum + Number(l.estimated_time_minutes || 0), 0).toFixed(2));
+                      const totalRisk = Number(updatedLegs.reduce((sum, l) => sum + Number(l.score || 0), 0).toFixed(2));
+                      const combinedCoords = [];
+                      updatedLegs.forEach(l => {
+                        (l.coordinates || []).forEach(c => {
+                          const last = combinedCoords[combinedCoords.length - 1];
+                          if (!last || Math.abs(last.latitude - c.latitude) > 1e-7 || Math.abs(last.longitude - c.longitude) > 1e-7) {
+                            combinedCoords.push(c);
+                          }
+                        });
+                      });
                       setResultsByIncident(prev => {
                         const cur = prev[currentIncidentId];
                         if (!cur?.route?.route?.legs) return prev;
-                        const updatedLegs = cur.route.route.legs.map((l, idx) => idx === legIdx ? origLegs[legIdx] : l);
-                        const totalDist = Number(updatedLegs.reduce((s, l) => s + Number(l.distance_km || 0), 0).toFixed(2));
-                        const totalEta = Number(updatedLegs.reduce((s, l) => s + Number(l.estimated_time_minutes || 0), 0).toFixed(2));
-                        const totalRisk = Number(updatedLegs.reduce((s, l) => s + Number(l.score || 0), 0).toFixed(2));
-                        const combinedCoords = [];
-                        updatedLegs.forEach(l => {
-                          (l.coordinates || []).forEach(c => {
-                            const last = combinedCoords[combinedCoords.length - 1];
-                            if (!last || Math.abs(last.latitude - c.latitude) > 1e-7 || Math.abs(last.longitude - c.longitude) > 1e-7) {
-                              combinedCoords.push(c);
-                            }
-                          });
-                        });
                         return {
                           ...prev,
                           [currentIncidentId]: {
@@ -1382,6 +1388,7 @@ export default function ResourceRouteOrchestration() {
                               ...cur.route,
                               route: {
                                 ...cur.route.route,
+                                route_id: origLegs[legIdx]?.route_id || cur.route.route.route_id,
                                 legs: updatedLegs,
                                 distance_km: totalDist,
                                 estimated_time_minutes: totalEta,
@@ -1392,6 +1399,20 @@ export default function ResourceRouteOrchestration() {
                           }
                         };
                       });
+                      const activeMid = executionResult?.mission?.mission_id || executionResult?.parent_mission_id || executionResult?.phase_a?.mission?.mission_id;
+                      if (activeMid) {
+                        fetch(`http://127.0.0.1:8000/missions/${encodeURIComponent(activeMid)}/active-route`, {
+                          method: 'PATCH',
+                          headers: { 'Content-Type': 'application/json' },
+                          body: JSON.stringify({
+                            route_id: origLegs[legIdx]?.route_id || 'primary-route',
+                            route_geometry: combinedCoords,
+                            eta_minutes: totalEta,
+                            distance_km: totalDist,
+                            leg_index: legIdx
+                          })
+                        }).then(() => setActiveRouteVersion(v => v + 1)).catch(() => {});
+                      }
                     }}
                     onSelectAlternative={(candidate) => {
                       if (!candidate || candidate.status === 'REJECTED' || !currentIncidentId) return;
@@ -1402,45 +1423,46 @@ export default function ResourceRouteOrchestration() {
                         ...prev,
                         [currentIncidentId]: { ...(prev[currentIncidentId] || {}), [legId]: candKey }
                       }));
+                      const existingLegs = executionResult?.route?.route?.legs || [];
+                      if (!originalLegsByIncident[currentIncidentId] && existingLegs.length > 0) {
+                        setOriginalLegsByIncident(o => ({ ...o, [currentIncidentId]: existingLegs }));
+                      }
+                      const altCoords = candidate.coords.map(pt => ({ latitude: pt[0], longitude: pt[1] }));
+                      const updatedLegs = existingLegs.map((l, idx) => {
+                        if (idx !== legIdx) return l;
+                        return {
+                          ...l,
+                          route_id: candidate.id,
+                          distance_km: candidate.distance_km,
+                          estimated_time_minutes: candidate.estimated_time_minutes,
+                          score: candidate.risk_score,
+                          coordinates: altCoords.length >= 2 ? altCoords : l.coordinates,
+                          is_alt_selected: true,
+                          selected_candidate_key: candKey
+                        };
+                      });
+                      const totalDist = updatedLegs.length > 0
+                        ? Number(updatedLegs.reduce((sum, l) => sum + Number(l.distance_km || 0), 0).toFixed(2))
+                        : candidate.distance_km;
+                      const totalEta = updatedLegs.length > 0
+                        ? Number(updatedLegs.reduce((sum, l) => sum + Number(l.estimated_time_minutes || 0), 0).toFixed(2))
+                        : candidate.estimated_time_minutes;
+                      const totalRisk = updatedLegs.length > 0
+                        ? Number(updatedLegs.reduce((sum, l) => sum + Number(l.score || 0), 0).toFixed(2))
+                        : candidate.risk_score;
+                      const combinedCoords = [];
+                      updatedLegs.forEach(l => {
+                        (l.coordinates || []).forEach(c => {
+                          const last = combinedCoords[combinedCoords.length - 1];
+                          if (!last || Math.abs(last.latitude - c.latitude) > 1e-7 || Math.abs(last.longitude - c.longitude) > 1e-7) {
+                            combinedCoords.push(c);
+                          }
+                        });
+                      });
+                      const finalGeom = combinedCoords.length >= 2 ? combinedCoords : altCoords;
                       setResultsByIncident(prev => {
                         const cur = prev[currentIncidentId];
                         if (!cur || !cur.route?.route) return prev;
-                        const existingLegs = cur.route.route.legs || [];
-                        if (!originalLegsByIncident[currentIncidentId] && existingLegs.length > 0) {
-                          setOriginalLegsByIncident(o => ({ ...o, [currentIncidentId]: existingLegs }));
-                        }
-                        const altCoords = candidate.coords.map(pt => ({ latitude: pt[0], longitude: pt[1] }));
-                        const updatedLegs = existingLegs.map((l, idx) => {
-                          if (idx !== legIdx) return l;
-                          return {
-                            ...l,
-                            route_id: candidate.id,
-                            distance_km: candidate.distance_km,
-                            estimated_time_minutes: candidate.estimated_time_minutes,
-                            score: candidate.risk_score,
-                            coordinates: altCoords.length >= 2 ? altCoords : l.coordinates,
-                            is_alt_selected: true,
-                            selected_candidate_key: candKey
-                          };
-                        });
-                        const totalDist = updatedLegs.length > 0
-                          ? Number(updatedLegs.reduce((s, l) => s + Number(l.distance_km || 0), 0).toFixed(2))
-                          : candidate.distance_km;
-                        const totalEta = updatedLegs.length > 0
-                          ? Number(updatedLegs.reduce((s, l) => s + Number(l.estimated_time_minutes || 0), 0).toFixed(2))
-                          : candidate.estimated_time_minutes;
-                        const totalRisk = updatedLegs.length > 0
-                          ? Number(updatedLegs.reduce((s, l) => s + Number(l.score || 0), 0).toFixed(2))
-                          : candidate.risk_score;
-                        const combinedCoords = [];
-                        updatedLegs.forEach(l => {
-                          (l.coordinates || []).forEach(c => {
-                            const last = combinedCoords[combinedCoords.length - 1];
-                            if (!last || Math.abs(last.latitude - c.latitude) > 1e-7 || Math.abs(last.longitude - c.longitude) > 1e-7) {
-                              combinedCoords.push(c);
-                            }
-                          });
-                        });
                         return {
                           ...prev,
                           [currentIncidentId]: {
@@ -1454,12 +1476,26 @@ export default function ResourceRouteOrchestration() {
                                 distance_km: totalDist,
                                 estimated_time_minutes: totalEta,
                                 total_risk_score: totalRisk,
-                                coordinates: combinedCoords.length >= 2 ? combinedCoords : altCoords
+                                coordinates: finalGeom
                               }
                             }
                           }
                         };
                       });
+                      const activeMid = executionResult?.mission?.mission_id || executionResult?.parent_mission_id || executionResult?.phase_a?.mission?.mission_id;
+                      if (activeMid) {
+                        fetch(`http://127.0.0.1:8000/missions/${encodeURIComponent(activeMid)}/active-route`, {
+                          method: 'PATCH',
+                          headers: { 'Content-Type': 'application/json' },
+                          body: JSON.stringify({
+                            route_id: candidate.id,
+                            route_geometry: finalGeom,
+                            eta_minutes: totalEta,
+                            distance_km: totalDist,
+                            leg_index: legIdx
+                          })
+                        }).then(() => setActiveRouteVersion(v => v + 1)).catch(() => {});
+                      }
                     }}
                   />
 

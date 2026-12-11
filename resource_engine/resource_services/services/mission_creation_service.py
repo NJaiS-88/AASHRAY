@@ -59,17 +59,23 @@ class MissionCreationService:
         # flood depth, road condition, and route safety.
 
         if patient_present:
-            return ["AMBULANCE"]
+            return ["AMBULANCE", "RESCUE_TRUCK"]
+
+        if resources.get("boat_water_rescue", 0) > 0:
+            return ["BOAT_RESCUE_UNIT", "RESCUE_TRUCK"]
+
+        if resources.get("heavy_machinery_debris_clearance", 0) > 0:
+            return ["HEAVY_RESCUE", "RESCUE_TRUCK"]
 
         if priority in ["HIGH", "CRITICAL"]:
-            return ["RESCUE_TRUCK"]
+            return ["RESCUE_TRUCK", "HEAVY_RESCUE"]
 
         total_resources = sum(resources.values())
 
         if total_resources > 1000:
-            return ["RESCUE_TRUCK"]
+            return ["RESCUE_TRUCK", "HEAVY_RESCUE"]
 
-        return ["RESCUE_TRUCK"]
+        return ["RESCUE_TRUCK", "AMBULANCE"]
 
     def _create_pickup_sequence(
         self,
