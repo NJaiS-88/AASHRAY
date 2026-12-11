@@ -1409,7 +1409,8 @@ export default function ResourceRouteOrchestration() {
                             route_geometry: combinedCoords,
                             eta_minutes: totalEta,
                             distance_km: totalDist,
-                            leg_index: legIdx
+                            leg_index: legIdx,
+                            leg_geometry: origLegs[legIdx]?.coordinates || []
                           })
                         }).then(() => setActiveRouteVersion(v => v + 1)).catch(() => {});
                       }
@@ -1492,7 +1493,8 @@ export default function ResourceRouteOrchestration() {
                             route_geometry: finalGeom,
                             eta_minutes: totalEta,
                             distance_km: totalDist,
-                            leg_index: legIdx
+                            leg_index: legIdx,
+                            leg_geometry: altCoords
                           })
                         }).then(() => setActiveRouteVersion(v => v + 1)).catch(() => {});
                       }

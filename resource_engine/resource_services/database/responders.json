@@ -1,121 +1,121 @@
 [
   {
     "responder_id": "R001",
-    "name": "Responder 001",
+    "name": "Goregaon Fire & Rescue Station",
     "vehicle_type": "RESCUE_TRUCK",
     "location": {
-      "latitude": 19.08,
-      "longitude": 72.88
+      "latitude": 19.1663,
+      "longitude": 72.8526
     },
     "status": "AVAILABLE"
   },
   {
     "responder_id": "R002",
-    "name": "Responder 002",
+    "name": "Chembur Rapid Trauma Station",
     "vehicle_type": "AMBULANCE",
     "location": {
-      "latitude": 19.06,
-      "longitude": 72.9
+      "latitude": 19.0522,
+      "longitude": 72.9005
     },
     "status": "AVAILABLE"
   },
   {
     "responder_id": "R003",
-    "name": "Responder 003",
+    "name": "Worli Sea Face Fire Station",
     "vehicle_type": "FIRE_TRUCK",
     "location": {
-      "latitude": 19.04,
-      "longitude": 72.84
+      "latitude": 18.9986,
+      "longitude": 72.8174
     },
     "status": "AVAILABLE"
   },
   {
     "responder_id": "R004",
-    "name": "Responder 004",
+    "name": "Mulund West Rescue Brigade",
     "vehicle_type": "RESCUE_TRUCK",
     "location": {
-      "latitude": 19.1,
-      "longitude": 72.86
+      "latitude": 19.1726,
+      "longitude": 72.9425
     },
     "status": "AVAILABLE"
   },
   {
     "responder_id": "R005",
-    "name": "Responder 005",
+    "name": "Wadala East Emergency Ambulance",
     "vehicle_type": "AMBULANCE",
     "location": {
-      "latitude": 19.03,
-      "longitude": 72.87
+      "latitude": 19.0176,
+      "longitude": 72.8855
     },
     "status": "AVAILABLE"
   },
   {
     "responder_id": "R006",
-    "name": "Borivali North Rescue Squad",
+    "name": "Dahisar West Fire & Rescue Station",
     "vehicle_type": "RESCUE_TRUCK",
     "location": {
-      "latitude": 19.2315,
-      "longitude": 72.8542
+      "latitude": 19.2572,
+      "longitude": 72.8465
     },
-    "status": "BUSY"
+    "status": "AVAILABLE"
   },
   {
     "responder_id": "R007",
-    "name": "Borivali Trauma Ambulance",
+    "name": "Kandivali East Civic Trauma Post",
     "vehicle_type": "AMBULANCE",
     "location": {
-      "latitude": 19.2288,
-      "longitude": 72.8591
+      "latitude": 19.2045,
+      "longitude": 72.8742
     },
-    "status": "BUSY"
+    "status": "AVAILABLE"
   },
   {
     "responder_id": "R008",
-    "name": "Andheri West Rapid Flood Boat",
+    "name": "Malad West Coastal Boat Station",
     "vehicle_type": "BOAT_RESCUE_UNIT",
     "location": {
-      "latitude": 19.1204,
-      "longitude": 72.8475
+      "latitude": 19.1865,
+      "longitude": 72.8255
     },
     "status": "AVAILABLE"
   },
   {
     "responder_id": "R009",
-    "name": "Andheri MIDC Heavy Collapse Unit",
+    "name": "Powai Lake Heavy Rescue Hub",
     "vehicle_type": "HEAVY_RESCUE",
     "location": {
-      "latitude": 19.1142,
-      "longitude": 72.869
+      "latitude": 19.1245,
+      "longitude": 72.912
     },
     "status": "AVAILABLE"
   },
   {
     "responder_id": "R010",
-    "name": "Andheri East Medical Response",
+    "name": "Ghatkopar West Emergency Station",
     "vehicle_type": "AMBULANCE",
     "location": {
-      "latitude": 19.1038,
-      "longitude": 72.8865
+      "latitude": 19.0865,
+      "longitude": 72.9165
     },
     "status": "AVAILABLE"
   },
   {
     "responder_id": "R011",
-    "name": "Colaba Coastal Boat Rescue",
+    "name": "Colaba Fire & Coastal Boat Station",
     "vehicle_type": "BOAT_RESCUE_UNIT",
     "location": {
-      "latitude": 18.9218,
-      "longitude": 72.8339
+      "latitude": 18.9152,
+      "longitude": 72.8262
     },
     "status": "AVAILABLE"
   },
   {
     "responder_id": "R012",
-    "name": "Byculla Heavy Rescue & Fire",
+    "name": "Dadar Shivaji Park Rescue Post",
     "vehicle_type": "RESCUE_TRUCK",
     "location": {
-      "latitude": 18.9702,
-      "longitude": 72.8345
+      "latitude": 19.0268,
+      "longitude": 72.826
     },
     "status": "AVAILABLE"
   }

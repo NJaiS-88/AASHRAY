@@ -3,6 +3,31 @@ import { Truck, Navigation, Clock, Radio, CheckCircle2, MapPin } from 'lucide-re
 
 const RESOURCE_ENGINE_URL = 'http://127.0.0.1:8000';
 
+const decodePolylineString = (encoded) => {
+  if (!encoded || typeof encoded !== 'string') return [];
+  const pts = [];
+  let index = 0;
+  let lat = 0;
+  let lng = 0;
+  while (index < encoded.length) {
+    for (const isLng of [false, true]) {
+      let shift = 0;
+      let result = 0;
+      let b;
+      do {
+        b = encoded.charCodeAt(index++) - 63;
+        result |= (b & 0x1f) << shift;
+        shift += 5;
+      } while (b >= 0x20 && index < encoded.length);
+      const d = (result & 1) !== 0 ? ~(result >> 1) : result >> 1;
+      if (isLng) lng += d;
+      else lat += d;
+    }
+    pts.push([lat / 1e5, lng / 1e5]);
+  }
+  return pts;
+};
+
 const toLatLng = (pt) => {
   if (!pt) return null;
   if (Array.isArray(pt) && pt.length >= 2) {
@@ -16,6 +41,24 @@ const toLatLng = (pt) => {
   const lng = Number(pt.longitude ?? pt.lng);
   if (isNaN(lat) || isNaN(lng) || (lat === 0 && lng === 0)) return null;
   return [lat, lng];
+};
+
+const extractRouteGeometry = (rawGeom) => {
+  if (!rawGeom) return [];
+  if (typeof rawGeom === 'string') {
+    return decodePolylineString(rawGeom);
+  }
+  if (!Array.isArray(rawGeom)) return [];
+  const out = [];
+  rawGeom.forEach((item) => {
+    if (typeof item === 'string') {
+      decodePolylineString(item).forEach((p) => out.push(p));
+    } else {
+      const c = toLatLng(item);
+      if (c) out.push(c);
+    }
+  });
+  return out;
 };
 
 const haversineMeters = (p1, p2) => {
@@ -34,7 +77,7 @@ const normalizeTrackingPayload = (raw, orchestration, incident, fallbackMissionI
     const curLat = Number(raw.current_lat ?? raw.currentLocation?.lat ?? raw.responderLocation?.lat);
     const curLng = Number(raw.current_lng ?? raw.currentLocation?.lng ?? raw.responderLocation?.lng);
     const curPos = !isNaN(curLat) && !isNaN(curLng) ? [curLat, curLng] : null;
-    const geom = (raw.active_route_geometry || raw.activeRouteGeometry || []).map(toLatLng).filter(Boolean);
+    const geom = extractRouteGeometry(raw.active_route_geometry || raw.activeRouteGeometry);
     const stops = (raw.stops || []).map((s) => ({
       stopId: s.stop_id || s.stopId,
       stopType: (s.stop_type || s.stopType || '').toUpperCase(),
@@ -58,7 +101,6 @@ const normalizeTrackingPayload = (raw, orchestration, incident, fallbackMissionI
     };
   }
 
-  // Fallback initial build from orchestration object while initial poll resolves
   if (!orchestration) return null;
   const routePlan = orchestration.route?.route || orchestration.route_plan || null;
   const agent = orchestration.agent_assignment || {};
@@ -72,12 +114,30 @@ const normalizeTrackingPayload = (raw, orchestration, incident, fallbackMissionI
     stops.push({
       stopId: agent.responder_id || 'BASE',
       stopType: 'BASE',
-      label: `${agent.responder_id || 'Fleet'} Base`,
+      label: agent.responder_name || `${agent.responder_id || 'Fleet'} Station`,
       latitude: respPos[0],
       longitude: respPos[1],
       status: 'completed',
     });
   }
+
+  // Stitch all legs' road coordinates end-to-end as fallback
+  const stitchedGeom = [];
+  legs.forEach((leg) => {
+    const legPts =
+      Array.isArray(leg.coordinates) && leg.coordinates.length >= 2
+        ? extractRouteGeometry(leg.coordinates)
+        : leg.encoded_polyline || leg.encodedPolyline
+        ? decodePolylineString(leg.encoded_polyline || leg.encodedPolyline)
+        : [];
+    legPts.forEach((pt) => {
+      const prev = stitchedGeom[stitchedGeom.length - 1];
+      if (!prev || Math.abs(prev[0] - pt[0]) > 1e-7 || Math.abs(prev[1] - pt[1]) > 1e-7) {
+        stitchedGeom.push(pt);
+      }
+    });
+  });
+
   const seenWh = new Set();
   legs.forEach((leg, idx) => {
     if ((leg.destination_type || '').toUpperCase() === 'WAREHOUSE' && !seenWh.has(leg.destination_id)) {
@@ -95,6 +155,7 @@ const normalizeTrackingPayload = (raw, orchestration, incident, fallbackMissionI
       }
     }
   });
+
   const incPos =
     toLatLng(orchestration.mission?.destination) ||
     toLatLng(incident ? { latitude: incident.latitude, longitude: incident.longitude } : null) ||
@@ -103,14 +164,14 @@ const normalizeTrackingPayload = (raw, orchestration, incident, fallbackMissionI
     stops.push({
       stopId: 'INCIDENT',
       stopType: 'INCIDENT',
-      label: incident?.locality_name || 'Incident Site',
+      label: incident?.locality_name && incident.locality_name !== 'GPS Coordinates' ? incident.locality_name : 'Incident Site',
       latitude: incPos[0],
       longitude: incPos[1],
       status: seenWh.size === 0 ? 'active' : 'upcoming',
     });
   }
 
-  const geom = (routePlan?.coordinates || []).map(toLatLng).filter(Boolean);
+  const planGeom = stitchedGeom.length >= 2 ? stitchedGeom : extractRouteGeometry(routePlan?.coordinates);
   const firstActive = stops.find((s) => s.status === 'active');
 
   return {
@@ -127,7 +188,7 @@ const normalizeTrackingPayload = (raw, orchestration, incident, fallbackMissionI
     nextStop: firstActive?.stopType === 'WAREHOUSE' ? firstActive.stopId : firstActive?.label || 'Incident Site',
     stops,
     activeRouteId: routePlan?.route_id || (legs[0]?.route_id) || 'primary-route',
-    activeRouteGeometry: geom.length >= 2 ? geom : stops.map((s) => [s.latitude, s.longitude]),
+    activeRouteGeometry: planGeom.length >= 2 ? planGeom : stops.map((s) => [s.latitude, s.longitude]),
     etaMinutes: routePlan?.estimated_time_minutes ?? null,
     updatedAt: null,
   };
@@ -168,7 +229,7 @@ export default function LiveMissionTrackerMap({
     orchestration?.phase_a?.mission?.mission_id ||
     null;
 
-  // Dynamically load Leaflet if needed
+  // Safely load Leaflet CSS + JS without script-tag race conditions
   useEffect(() => {
     if (window.L) {
       setLeafletReady(true);
@@ -180,11 +241,29 @@ export default function LiveMissionTrackerMap({
       link.href = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css';
       document.head.appendChild(link);
     }
-    const script = document.createElement('script');
-    script.src = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';
-    script.async = true;
-    script.onload = () => setLeafletReady(true);
-    document.body.appendChild(script);
+    let script = document.querySelector('script[src*="leaflet.js"]');
+    const onLoad = () => {
+      if (window.L) setLeafletReady(true);
+    };
+    if (!script) {
+      script = document.createElement('script');
+      script.src = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';
+      script.async = true;
+      script.addEventListener('load', onLoad);
+      document.body.appendChild(script);
+    } else {
+      script.addEventListener('load', onLoad);
+    }
+    const pollL = setInterval(() => {
+      if (window.L) {
+        setLeafletReady(true);
+        clearInterval(pollL);
+      }
+    }, 100);
+    return () => {
+      clearInterval(pollL);
+      script?.removeEventListener('load', onLoad);
+    };
   }, []);
 
   // Poll real live tracking every 4 seconds (and immediately on mission change or route promotion)
@@ -207,7 +286,7 @@ export default function LiveMissionTrackerMap({
           setServerTracking(data);
         }
       } catch (_) {
-        // Non-blocking polling fallback
+        // Non-blocking polling
       }
     };
 
@@ -218,6 +297,13 @@ export default function LiveMissionTrackerMap({
       clearInterval(timer);
     };
   }, [resolvedMissionId, refreshTrigger]);
+
+  // Reset cached tracking when switching missions in Admin
+  useEffect(() => {
+    setServerTracking(null);
+    fittedKeyRef.current = null;
+    displayedPosRef.current = null;
+  }, [resolvedMissionId]);
 
   // Visual "Updated Xs ago" ticker (no fake vehicle motion)
   useEffect(() => {
@@ -266,23 +352,54 @@ export default function LiveMissionTrackerMap({
     };
   }, [model?.currentPos?.[0], model?.currentPos?.[1]]);
 
-  // Initialize Leaflet map once
-  useEffect(() => {
-    if (!leafletReady || !mapContainerRef.current || mapRef.current) return;
-    const L = window.L;
-    const map = L.map(mapContainerRef.current, {
-      center: [19.12, 72.86],
-      zoom: 11,
-      zoomControl: true,
-    });
-    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-      attribution: '&copy; OpenStreetMap contributors',
-      maxZoom: 18,
-    }).addTo(map);
-    mapRef.current = map;
-  }, [leafletReady]);
+  const hasModel = Boolean(model);
+  const pixelHeight = mode === 'citizen' ? '380px' : '480px';
 
-  // Draw stop markers (Base, Warehouses, Incident) & fit bounds on mission/route change
+  // Initialize Leaflet map once container AND model exist; invalidateSize + ResizeObserver prevent blank map in flex containers
+  useEffect(() => {
+    if (!leafletReady || !hasModel || !mapContainerRef.current) return;
+    const L = window.L;
+
+    if (!mapRef.current) {
+      const map = L.map(mapContainerRef.current, {
+        center: [19.12, 72.86],
+        zoom: 11,
+        zoomControl: true,
+      });
+      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '&copy; OpenStreetMap contributors',
+        maxZoom: 18,
+      }).addTo(map);
+      mapRef.current = map;
+      setTimeout(() => map.invalidateSize(), 150);
+      setTimeout(() => map.invalidateSize(), 400);
+    }
+
+    const el = mapContainerRef.current;
+    let ro = null;
+    if (typeof ResizeObserver !== 'undefined' && el) {
+      ro = new ResizeObserver(() => {
+        if (mapRef.current) mapRef.current.invalidateSize();
+      });
+      ro.observe(el);
+    }
+
+    return () => {
+      ro?.disconnect();
+    };
+  }, [leafletReady, hasModel]);
+
+  // Clean unmount
+  useEffect(() => {
+    return () => {
+      if (mapRef.current) {
+        mapRef.current.remove();
+        mapRef.current = null;
+      }
+    };
+  }, []);
+
+  // Draw stop markers (Base Station, Warehouses, Incident) & fit bounds cleanly
   useEffect(() => {
     const map = mapRef.current;
     const L = window.L;
@@ -300,12 +417,12 @@ export default function LiveMissionTrackerMap({
       if (st.stopType === 'BASE') {
         const icon = L.divIcon({
           className: 'aashray-live-base',
-          html: `<div style="background:#0F172A;color:#fff;padding:3px 7px;border-radius:6px;font-size:10px;font-weight:700;border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,0.3);white-space:nowrap;">BASE</div>`,
-          iconSize: [44, 20],
-          iconAnchor: [22, 10],
+          html: `<div style="background:#0F172A;color:#fff;padding:3px 8px;border-radius:6px;font-size:10px;font-weight:700;border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,0.3);white-space:nowrap;">BASE • ${st.stopId}</div>`,
+          iconSize: [86, 22],
+          iconAnchor: [43, 11],
         });
         layersRef.current.staticLayers.push(
-          L.marker(pt, { icon }).bindTooltip(st.label, { direction: 'top' }).addTo(map)
+          L.marker(pt, { icon }).bindTooltip(st.label || 'Responder Base Station', { direction: 'top' }).addTo(map)
         );
       } else if (st.stopType === 'WAREHOUSE') {
         const bg =
@@ -323,7 +440,7 @@ export default function LiveMissionTrackerMap({
           iconAnchor: [36, 11],
         });
         layersRef.current.staticLayers.push(
-          L.marker(pt, { icon }).bindTooltip(`${st.label} (${st.status})`, { direction: 'top' }).addTo(map)
+          L.marker(pt, { icon }).bindTooltip(`Supply Depot: ${st.label} (${st.status})`, { direction: 'top' }).addTo(map)
         );
       } else if (st.stopType === 'INCIDENT') {
         const icon = L.divIcon({
@@ -343,16 +460,17 @@ export default function LiveMissionTrackerMap({
 
     model.activeRouteGeometry.forEach((p) => boundsPts.push(p));
 
-    const fitKey = `${model.missionId}::${model.activeRouteId}`;
+    const fitKey = `${model.missionId}::${model.activeRouteId}::${model.activeRouteGeometry.length}`;
     if (boundsPts.length > 0 && fittedKeyRef.current !== fitKey) {
       fittedKeyRef.current = fitKey;
       try {
-        map.fitBounds(L.latLngBounds(boundsPts), { padding: [36, 36], maxZoom: 13 });
+        map.invalidateSize();
+        map.fitBounds(L.latLngBounds(boundsPts), { padding: [40, 40], maxZoom: 14 });
       } catch (_) {}
     }
-  }, [leafletReady, model?.missionId, model?.activeRouteId, JSON.stringify(model?.stops)]);
+  }, [leafletReady, model?.missionId, model?.activeRouteId, model?.activeRouteGeometry?.length, JSON.stringify(model?.stops)]);
 
-  // Draw active route (traveled solid vs remaining dashed) & live vehicle marker at server coordinates
+  // Draw complete stitched multi-leg road route (completed solid emerald vs remaining dashed blue) & responder marker
   useEffect(() => {
     const map = mapRef.current;
     const L = window.L;
@@ -419,16 +537,22 @@ export default function LiveMissionTrackerMap({
     }
   }, [leafletReady, model, renderedPos]);
 
-  if (!model) return null;
+  if (!model) {
+    if (!resolvedMissionId) return null;
+    return (
+      <div className="rounded-xl border border-slate-200 bg-slate-50 px-4 py-6 text-xs text-slate-500 text-center">
+        Connecting live responder tracking feed ({resolvedMissionId})...
+      </div>
+    );
+  }
 
   const updatedAgoSec = model.updatedAt
     ? Math.max(0, Math.round((nowMs - new Date(model.updatedAt).getTime()) / 1000))
     : null;
   const statusCls = STATUS_BADGE[model.status] || 'bg-slate-100 text-slate-700 border-slate-200';
-  const mapHeightCls = mode === 'citizen' ? 'h-[380px]' : 'h-[480px]';
 
   return (
-    <div className="rounded-xl border border-slate-200 bg-white overflow-hidden shadow-xs">
+    <div className="rounded-xl border border-slate-200 bg-white overflow-hidden shadow-xs w-full">
       {/* Slim Header Bar (Outside Map Box) */}
       <div className="px-4 py-2.5 border-b border-slate-200 bg-slate-50/90 flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2">
@@ -446,14 +570,17 @@ export default function LiveMissionTrackerMap({
             Live{updatedAgoSec != null ? ` • Updated ${updatedAgoSec}s ago` : ''}
           </span>
           <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-white border border-slate-200 text-slate-600">
-            Route: {model.activeRouteId}
+            Route: {model.activeRouteId} ({model.activeRouteGeometry.length} pts)
           </span>
         </div>
       </div>
 
-      {/* Isolated z-0 Map Canvas (Zero overlays covering tiles) */}
-      <div className={`relative isolate z-0 overflow-hidden w-full ${mapHeightCls} bg-slate-100`}>
-        <div ref={mapContainerRef} className="w-full h-full" />
+      {/* Isolated z-0 Map Canvas with explicit pixel dimensions (prevents 0px collapse in flex containers) */}
+      <div
+        className="relative isolate z-0 overflow-hidden bg-slate-100"
+        style={{ height: pixelHeight, width: '100%' }}
+      >
+        <div ref={mapContainerRef} style={{ height: pixelHeight, width: '100%' }} />
       </div>
 
       {/* Structured Live Status Footer COMPLETELY BELOW the Map */}
@@ -526,7 +653,7 @@ export default function LiveMissionTrackerMap({
                           : 'text-slate-500'
                       }`}
                     >
-                      {st.stopType === 'BASE' ? 'Base' : st.label}
+                      {st.label}
                     </span>
                   </div>
                   {idx < model.stops.length - 1 && (

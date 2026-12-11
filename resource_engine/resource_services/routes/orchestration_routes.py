@@ -286,10 +286,11 @@ class LocationPingPayload(BaseModel):
 
 class ActiveRouteUpdatePayload(BaseModel):
     route_id: str
-    route_geometry: list
+    route_geometry: list | str
     eta_minutes: float | None = None
     distance_km: float | None = None
     leg_index: int | None = None
+    leg_geometry: list | str | None = None
 
 
 @router.get("/missions/{mission_id}/tracking")
@@ -327,6 +328,8 @@ def patch_mission_active_route(mission_id: str, payload: ActiveRouteUpdatePayloa
         route_geometry=payload.route_geometry,
         eta_minutes=payload.eta_minutes,
         distance_km=payload.distance_km,
+        leg_index=payload.leg_index,
+        leg_geometry=payload.leg_geometry,
     )
     if not rec:
         raise HTTPException(status_code=404, detail=f"Live tracking not found for mission {mission_id}")

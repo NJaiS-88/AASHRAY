@@ -959,13 +959,66 @@ router.get('/:id/live-tracking', protect, async (req, res) => {
             return res.status(404).json({ message: 'No active mission assigned for this report' });
         }
 
-        const trackRes = await fetch(`${RESOURCE_ENGINE_URL}/missions/${encodeURIComponent(missionId)}/tracking`, {
-            signal: AbortSignal.timeout(4000)
-        });
-        if (!trackRes.ok) {
-            return res.status(trackRes.status).json({ message: 'Tracking unavailable' });
+        let t = null;
+        try {
+            const trackRes = await fetch(`${RESOURCE_ENGINE_URL}/missions/${encodeURIComponent(missionId)}/tracking`, {
+                signal: AbortSignal.timeout(4000)
+            });
+            if (trackRes.ok) {
+                t = await trackRes.json();
+            }
+        } catch (_) {}
+
+        if (!t) {
+            // Safe redacted fallback directly from entry.resourceEngineReport
+            const sub = (rer.phase_a?.mission?.mission_id === missionId)
+                ? rer.phase_a
+                : (rer.phase_b?.mission?.mission_id === missionId ? rer.phase_b : rer);
+            const aa = sub.agent_assignment || {};
+            const rRoute = sub.route?.route || {};
+            const legs = Array.isArray(rRoute.legs) ? rRoute.legs : [];
+            const stitched = [];
+            const pushCoord = (lat, lng) => {
+                const a = Number(lat), b = Number(lng);
+                if (isNaN(a) || isNaN(b) || (a === 0 && b === 0)) return;
+                const prev = stitched[stitched.length - 1];
+                if (!prev || Math.abs(prev[0] - a) > 1e-7 || Math.abs(prev[1] - b) > 1e-7) stitched.push([a, b]);
+            };
+            legs.forEach(l => (l.coordinates || []).forEach(c => pushCoord(c.latitude ?? c[0], c.longitude ?? c[1])));
+            if (stitched.length < 2) (rRoute.coordinates || []).forEach(c => pushCoord(c.latitude ?? c[0], c.longitude ?? c[1]));
+            const baseLat = aa.responder_location?.latitude ?? legs[0]?.source_location?.latitude;
+            const baseLng = aa.responder_location?.longitude ?? legs[0]?.source_location?.longitude;
+            if (baseLat == null || baseLng == null) {
+                return res.status(404).json({ message: 'Tracking unavailable' });
+            }
+            const stops = [{ stop_id: aa.responder_id || 'BASE', stop_type: 'BASE', label: aa.responder_name || `${aa.responder_id || 'Unit'} Station`, latitude: baseLat, longitude: baseLng, status: 'completed' }];
+            const seenWh = new Set();
+            legs.forEach((l, i) => {
+                if (String(l.destination_type || '').toUpperCase() === 'WAREHOUSE' && l.destination_id && !seenWh.has(l.destination_id) && l.destination_location) {
+                    seenWh.add(l.destination_id);
+                    stops.push({ stop_id: l.destination_id, stop_type: 'WAREHOUSE', label: l.destination_id, latitude: l.destination_location.latitude, longitude: l.destination_location.longitude, status: seenWh.size === 1 ? 'active' : 'upcoming' });
+                }
+            });
+            const dest = sub.mission?.destination || entry.location;
+            if (dest?.latitude != null || dest?.lat != null) {
+                stops.push({ stop_id: 'INCIDENT', stop_type: 'INCIDENT', label: 'Incident Site', latitude: dest.latitude ?? dest.lat, longitude: dest.longitude ?? dest.lng, status: seenWh.size === 0 ? 'active' : 'upcoming' });
+            }
+            const firstActive = stops.find(s => s.status === 'active') || stops[stops.length - 1];
+            t = {
+                mission_id: missionId,
+                responder_id: aa.responder_id || 'UNASSIGNED',
+                responder_type: aa.responder_type || 'RESCUE_TRUCK',
+                current_lat: baseLat,
+                current_lng: baseLng,
+                status: 'DISPATCHED',
+                next_stop: firstActive?.stop_id === 'INCIDENT' ? 'Incident Site' : (firstActive?.stop_id || 'Incident Site'),
+                stops,
+                active_route_id: rRoute.route_id || legs[0]?.route_id || 'primary-route',
+                active_route_geometry: stitched,
+                eta_minutes: rRoute.estimated_time_minutes ?? null,
+                updated_at: entry.updatedAt || entry.createdAt
+            };
         }
-        const t = await trackRes.json();
 
         return res.json({
             missionId: t.mission_id,

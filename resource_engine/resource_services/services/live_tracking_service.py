@@ -21,13 +21,38 @@ def _haversine_km(lat1: float, lng1: float, lat2: float, lng2: float) -> float:
     return 2 * r * math.asin(math.sqrt(min(1.0, a)))
 
 
-def _normalize_coord(pt: Any) -> dict[str, float] | None:
+def decode_polyline_pairs(encoded: str) -> list[list[float]]:
+    """Decode an encoded Google/OSRM polyline string into [[lat, lng], ...] pairs."""
+    if not encoded or not isinstance(encoded, str):
+        return []
+    coords: list[list[float]] = []
+    idx = lat = lng = 0
+    length = len(encoded)
+    while idx < length:
+        for is_lng in (False, True):
+            shift = result = 0
+            while idx < length:
+                b = ord(encoded[idx]) - 63
+                idx += 1
+                result |= (b & 0x1F) << shift
+                shift += 5
+                if b < 0x20:
+                    break
+            d = ~(result >> 1) if (result & 1) else (result >> 1)
+            if is_lng:
+                lng += d
+            else:
+                lat += d
+        coords.append([round(lat / 1e5, 6), round(lng / 1e5, 6)])
+    return coords
+
+
+def _normalize_coord_pair(pt: Any) -> list[float] | None:
     if isinstance(pt, dict):
         lat = pt.get("latitude", pt.get("lat"))
         lng = pt.get("longitude", pt.get("lng"))
     elif isinstance(pt, (list, tuple)) and len(pt) >= 2:
         a, b = float(pt[0]), float(pt[1])
-        # Handle GeoJSON [lng, lat] vs [lat, lng]
         if abs(a) > 60 and abs(b) <= 60:
             lat, lng = b, a
         else:
@@ -40,22 +65,38 @@ def _normalize_coord(pt: Any) -> dict[str, float] | None:
         return None
     if math.isnan(lat_f) or math.isnan(lng_f) or (lat_f == 0.0 and lng_f == 0.0):
         return None
-    return {"latitude": lat_f, "longitude": lng_f}
+    return [lat_f, lng_f]
 
 
-def _normalize_geometry(raw_pts: list[Any] | None) -> list[dict[str, float]]:
-    out: list[dict[str, float]] = []
+def _normalize_geometry(raw_pts: Any) -> list[list[float]]:
+    if isinstance(raw_pts, str):
+        raw_pts = decode_polyline_pairs(raw_pts)
+    out: list[list[float]] = []
     for pt in raw_pts or []:
-        c = _normalize_coord(pt)
+        c = _normalize_coord_pair(pt)
         if not c:
             continue
         if (
             not out
-            or abs(out[-1]["latitude"] - c["latitude"]) > 1e-7
-            or abs(out[-1]["longitude"] - c["longitude"]) > 1e-7
+            or abs(out[-1][0] - c[0]) > 1e-7
+            or abs(out[-1][1] - c[1]) > 1e-7
         ):
             out.append(c)
     return out
+
+
+def _stitch_leg_geometries(legs_geometries: list[dict[str, Any]]) -> list[list[float]]:
+    stitched: list[list[float]] = []
+    for lg in legs_geometries:
+        coords = _normalize_geometry(lg.get("coordinates"))
+        for c in coords:
+            if (
+                not stitched
+                or abs(stitched[-1][0] - c[0]) > 1e-7
+                or abs(stitched[-1][1] - c[1]) > 1e-7
+            ):
+                stitched.append(c)
+    return stitched
 
 
 class LiveTrackingService:
@@ -67,6 +108,16 @@ class LiveTrackingService:
         self.responders_path = self.database_dir / "responders.json"
         self.live_orch_path = self.database_dir / "live_orchestrations.json"
         self.mission_store = MissionStore(default_missions_path(self.responders_path))
+
+    def _get_responder_name(self, responder_id: str) -> str:
+        try:
+            if self.responders_path.exists():
+                for r in json.loads(self.responders_path.read_text(encoding="utf-8")):
+                    if r.get("responder_id") == responder_id and r.get("name"):
+                        return str(r["name"])
+        except Exception:
+            pass
+        return f"{responder_id} Station"
 
     def _load_all(self) -> dict[str, dict[str, Any]]:
         if not self.tracking_path.exists():
@@ -90,7 +141,6 @@ class LiveTrackingService:
             tmp.unlink(missing_ok=True)
             raise
 
-        # Also mirror live_tracking inside missions.json record if present
         try:
             m_rec = self.mission_store.get(mission_id)
             if m_rec is not None:
@@ -120,6 +170,7 @@ class LiveTrackingService:
 
         responder_id = assignment.get("responder_id") or routing_inputs.get("responder_id") or "UNASSIGNED"
         responder_type = assignment.get("responder_type") or routing_inputs.get("vehicle_type") or "RESCUE_TRUCK"
+        base_name = self._get_responder_name(responder_id)
 
         legs = route_data.get("legs") or []
         wh_allocs = {
@@ -132,16 +183,36 @@ class LiveTrackingService:
             {
                 "stop_id": responder_id,
                 "stop_type": "BASE",
-                "label": f"{responder_id} Base",
+                "label": base_name,
                 "latitude": float(cur_lat),
                 "longitude": float(cur_lng),
                 "status": "completed",
             }
         ]
 
-        # Build warehouse stops from route legs or routing_inputs.pickups
         seen_wh = set()
-        for leg in legs:
+        legs_geometries: list[dict[str, Any]] = []
+        for idx, leg in enumerate(legs):
+            # Extract road-following coordinates per leg, decoding polyline fallback if needed
+            leg_pts = _normalize_geometry(leg.get("coordinates"))
+            if len(leg_pts) < 2:
+                poly = leg.get("encoded_polyline") or leg.get("encodedPolyline")
+                if poly:
+                    leg_pts = _normalize_geometry(decode_polyline_pairs(poly))
+            if len(leg_pts) < 2:
+                sloc = leg.get("source_location") or {}
+                dloc_leg = leg.get("destination_location") or {}
+                if sloc.get("latitude") is not None and dloc_leg.get("latitude") is not None:
+                    leg_pts = _normalize_geometry([sloc, dloc_leg])
+
+            legs_geometries.append(
+                {
+                    "leg_index": leg.get("leg_index", idx),
+                    "route_id": leg.get("route_id") or f"leg-{idx}",
+                    "coordinates": leg_pts,
+                }
+            )
+
             if (leg.get("destination_type") or "").upper() == "WAREHOUSE":
                 wid = leg.get("destination_id")
                 dloc = leg.get("destination_location") or {}
@@ -179,26 +250,28 @@ class LiveTrackingService:
 
         dest = mission.get("destination") or routing_inputs.get("destination") or {}
         if dest.get("latitude") is not None and dest.get("longitude") is not None:
+            dest_label = (
+                locality_name
+                if locality_name and locality_name.lower() not in ("gps coordinates", "unknown")
+                else "Incident Site"
+            )
             stops.append(
                 {
                     "stop_id": "INCIDENT",
                     "stop_type": "INCIDENT",
-                    "label": locality_name or "Incident Site",
+                    "label": dest_label,
                     "latitude": float(dest["latitude"]),
                     "longitude": float(dest["longitude"]),
                     "status": "active" if not seen_wh else "upcoming",
                 }
             )
 
-        # Active route geometry ONLY (never backup or rejected)
-        geometry = _normalize_geometry(route_data.get("coordinates"))
-        if len(geometry) < 2 and legs:
-            raw_leg_pts: list[Any] = []
-            for leg in legs:
-                raw_leg_pts.extend(leg.get("coordinates") or [])
-            geometry = _normalize_geometry(raw_leg_pts)
+        # Stitch ALL legs end-to-end as unambiguous [[lat, lng], ...] road coordinates
+        geometry = _stitch_leg_geometries(legs_geometries) if legs_geometries else []
         if len(geometry) < 2:
-            geometry = [{"latitude": s["latitude"], "longitude": s["longitude"]} for s in stops]
+            geometry = _normalize_geometry(route_data.get("coordinates"))
+        if len(geometry) < 2:
+            geometry = [[s["latitude"], s["longitude"]] for s in stops]
 
         first_active = next((s for s in stops if s["status"] == "active"), stops[-1])
         next_stop = first_active["stop_id"] if first_active["stop_type"] == "WAREHOUSE" else first_active["label"]
@@ -207,12 +280,14 @@ class LiveTrackingService:
             "mission_id": mission_id,
             "responder_id": responder_id,
             "responder_type": responder_type,
+            "responder_base_name": base_name,
             "current_lat": float(cur_lat),
             "current_lng": float(cur_lng),
             "status": "DISPATCHED",
             "next_stop": next_stop,
             "stops": stops,
             "active_route_id": route_data.get("route_id") or (legs[0].get("route_id") if legs else None) or "primary-route",
+            "legs_geometries": legs_geometries,
             "active_route_geometry": geometry,
             "eta_minutes": route_data.get("estimated_time_minutes"),
             "initial_eta_minutes": route_data.get("estimated_time_minutes"),
@@ -246,7 +321,6 @@ class LiveTrackingService:
         if rec:
             return rec
 
-        # Lazy backfill from live_orchestrations.json if present
         if self.live_orch_path.exists():
             try:
                 entries = json.loads(self.live_orch_path.read_text(encoding="utf-8"))
@@ -287,7 +361,6 @@ class LiveTrackingService:
         stops = rec.get("stops") or []
         completed_set = set(completed_stops or [])
 
-        # Determine progress along stops when responder gets within 200m of a stop
         arrived_at_inc = False
         loading_at_wh = None
         for st in stops:
@@ -306,7 +379,6 @@ class LiveTrackingService:
                     prev_st["status"] = "completed"
 
         if not arrived_at_inc:
-            # Find first non-completed stop and mark earlier stops completed if loading_at_wh or completed_set passed
             found_active = False
             for st in stops:
                 if st.get("stop_type") == "BASE":
@@ -360,17 +432,33 @@ class LiveTrackingService:
         self,
         mission_id: str,
         route_id: str,
-        route_geometry: list[Any],
+        route_geometry: Any,
         eta_minutes: float | None = None,
         distance_km: float | None = None,
+        leg_index: int | None = None,
+        leg_geometry: Any = None,
     ) -> dict[str, Any] | None:
         rec = self.get_tracking(mission_id)
         if not rec:
             return None
 
-        norm_geom = _normalize_geometry(route_geometry)
-        if norm_geom:
-            rec["active_route_geometry"] = norm_geom
+        legs_geoms = rec.get("legs_geometries") or []
+
+        if leg_index is not None and 0 <= leg_index < len(legs_geoms):
+            # Swap only the promoted leg inside the multi-leg path and re-stitch end-to-end
+            leg_pts = _normalize_geometry(leg_geometry if leg_geometry is not None else route_geometry)
+            if leg_pts:
+                legs_geoms[leg_index]["route_id"] = route_id
+                legs_geoms[leg_index]["coordinates"] = leg_pts
+                rec["legs_geometries"] = legs_geoms
+                stitched = _stitch_leg_geometries(legs_geoms)
+                if stitched:
+                    rec["active_route_geometry"] = stitched
+        else:
+            norm_geom = _normalize_geometry(route_geometry)
+            if norm_geom:
+                rec["active_route_geometry"] = norm_geom
+
         rec["active_route_id"] = route_id
         if eta_minutes is not None:
             rec["eta_minutes"] = round(float(eta_minutes), 2)
@@ -381,7 +469,6 @@ class LiveTrackingService:
 
         self._save_record(mission_id, rec)
 
-        # Also update live_orchestrations.json route summary if matching mission exists
         if self.live_orch_path.exists():
             try:
                 entries = json.loads(self.live_orch_path.read_text(encoding="utf-8"))
@@ -393,8 +480,9 @@ class LiveTrackingService:
                         r_obj = (fo.get("route") or {}).get("route")
                         if isinstance(r_obj, dict):
                             r_obj["route_id"] = route_id
-                            if norm_geom:
-                                r_obj["coordinates"] = norm_geom
+                            geom_pairs = rec.get("active_route_geometry") or []
+                            if geom_pairs:
+                                r_obj["coordinates"] = [{"latitude": p[0], "longitude": p[1]} for p in geom_pairs]
                             if eta_minutes is not None:
                                 r_obj["estimated_time_minutes"] = round(float(eta_minutes), 2)
                             if distance_km is not None:
